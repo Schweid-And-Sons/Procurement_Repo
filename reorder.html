@@ -312,7 +312,7 @@
 <script>(function(){try{if(localStorage.getItem('wms_theme')==='dark')document.documentElement.classList.add('theme-dark');}catch(e){}})();</script>
 <div class="strip"><div>🛒 <b id="plant-name">NEW JERSEY</b><span class="sub">· Next POs</span></div><span class="tb-right"><button class="tb-btn theme-mini" onclick="toggleThemeMini(event)" title="Night mode">🌙</button><a class="tb-btn" id="plant-switch" href="#" title="Switch plant">⇄</a><a class="tb-btn" href="index.html?menu=1" title="Main menu">⌂ Menu</a></span></div>
 <div class="wrap">
-  <div class="head"><h1>Next POs <span class="ver">v 2026.11.27b</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
+  <div class="head"><h1>Next POs <span class="ver">v 2026.11.30a</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
   <div class="views"><button id="v-pos" class="vw on" onclick="setView('pos')">🛒 Orders</button><button id="v-tdy" class="vw" onclick="setView('tdy')">📝 Today's orders</button><button id="v-chg" class="vw" onclick="setView('chg')">🔄 Changes</button></div>
   <div class="status" id="status">Checking stock, plan and Yooz…</div>
   <div id="body"><div class="loading"><div class="spin"></div>Checking stock, production plan and Yooz POs…<br><span style="font-size:12px;color:var(--text3)">This can take up to a minute the first time.</span></div></div>
@@ -393,7 +393,9 @@ let stDet=false;
 function srcPills(){const d=data,P=[],pill=(c,t,tip)=>P.push(`<span class="pl ${c}"${tip?` title="${esc(tip)}"`:''}>${t}</span>`);
   const today=x=>x&&new Date(x).toDateString()===new Date().toDateString();
   if(d.amCopy)pill('g','✓ Stock: Before 9am copy'+(d.amAt?' '+timeTxt(d.amAt):''));   // After shift started: orders use this morning's copy (+ received after)
-  else pill(d.liveOn?(today(d.stockAt)?'g':'o'):'o',(d.liveOn&&today(d.stockAt)?'✓':'⚠')+' Stock'+(d.stockAt?' '+timeTxt(d.stockAt):''));
+  else if(d.liveOn&&today(d.stockAt))pill('g','✓ Stock '+timeTxt(d.stockAt));
+  // Nov 30 (GA): the screen saved on Sunday night is not a count — the pill shows the last count copy, the save goes in the tip
+  else pill('o','⚠ Last count '+(d.lastCopy?dShort(d.lastCopy):'—'),d.stockAt?'Screen last saved '+new Date(d.stockAt).toLocaleString('en-US'):'');
   pill(d.plan?'g':'o',d.plan?'✓ Plan':'⚠ Plan: none today');
   pill(d.yzErr?'r':d.yzAt?'g':'r',(d.yzErr||!d.yzAt?'✕':'✓')+' Yooz'+(d.yzAt?' '+timeTxt(d.yzAt):''));
   if(d.plannerAt)pill('g','✓ Planner');
@@ -405,7 +407,7 @@ function statusLine(){
   if(!data)return busy?'Checking stock, plan and Yooz…':'';
   if(!stDet)return srcPills();
   const p=[];
-  p.push(data.liveOn?'Stock '+(data.stockAt?timeTxt(data.stockAt):'—'):'<span class="warn">Stock from this device only</span>');
+  p.push(data.liveOn?'Last count '+(data.lastCopy?dShort(data.lastCopy):'—')+' · screen saved '+(data.stockAt?timeTxt(data.stockAt):'—'):'<span class="warn">Stock from this device only</span>');
   p.push(data.plan?'Plan until '+dayTxt(data.plan.end+'T12:00:00').replace(/^\w+, /,''):'<span class="warn">No production plan for today — using usual use only</span>');
   p.push(data.yzAt?'Yooz POs '+timeTxt(data.yzAt):'<span class="bad">Yooz POs not loaded</span>');
   if(data.plannerAt)p.push("John's planner "+timeTxt(data.plannerAt));
@@ -724,7 +726,7 @@ function createdDl(r){const t=ymdL(addDays(0));return (r.orders||[]).filter(o=>o
 function metrics(r){const u=esc(unitOf(r)||''),w=weekData(r),ow=(r.coming||[]).reduce((a,x)=>a+(+x.qty||0),0)+createdDl(r).reduce((a,x)=>a+x.q,0),nl=(r.late||[]).length;
   const d=r.dbar>0?(r.stock/r.dbar):null;
   return `<div class="mx">
-    <div class="m${r.est?' w':''}"><span>${r.est?'📐 Have (est.)':'📦 Have'}</span><b>${n0(r.stock)}</b><i>${r.est?'count '+dShort(r.est.at)+' '+n0(r.est.real)+(r.est.got?' + '+n0(r.est.got):'')+' − '+n0(r.est.used):d!=null&&r.st!=='none'?'≈ '+(d<10?n1(d):n0(d))+' days':u}</i></div>
+    <div class="m${r.est?' w':''}"><span>${r.est?'📐 Have (est.)':'📦 Have'}</span><b>${n0(r.stock)}</b><i>${r.est?(r.est.base==='screen'?'stock left ':'count ')+dShort(r.est.at)+' '+n0(r.est.real)+(r.est.got?' + '+n0(r.est.got):'')+' − '+n0(r.est.used):d!=null&&r.st!=='none'?'≈ '+(d<10?n1(d):n0(d))+' days':u}</i></div>
     <div class="m${nl?' w':''}"><span>🚚 Coming</span><b>${n0(ow)}</b><i>${nl?'⚠ '+nl+' to verify':(r.coming||[]).length?'next '+dayTxt(String(r.coming[0].date).slice(0,10)+'T12:00:00'):createdDl(r).length?'created · '+dayTxt(createdDl(r)[0].d+'T12:00:00'):'none'}</i></div>
     <div class="m"><span>📅 This week</span><b>${w.need?n0(w.need):'—'}</b><i>${w.planRow?"Production Plan":r.dbar>0?'~'+(r.dbar<10?n1(r.dbar):n0(r.dbar))+'/day':''}</i></div>
   </div>`;}
@@ -1329,7 +1331,7 @@ function estAge(rows){const d=Math.max(0,...rows.map(r=>r.est.days||0));
     :d>=3?{c:'o',t:`🟡 The last count was ${d} work days ago — check the big items before ordering.`}:null;}
 function estSection(){const rows=((data&&data.rows)||[]).filter(r=>r.est);
   const today=cntDoneToday();
-  const sub=rows.length?`${estAge(rows)?(estAge(rows).c==='r'?'🔴':'🟡'):'📐'} in use · last count ${dShort(rows[0].est.at)} — the orders above use the estimate`:"✓ today's count is in — orders use the real count";
+  const sub=rows.length?`${estAge(rows)?(estAge(rows).c==='r'?'🔴':'🟡'):'📐'} in use · last count ${dShort(data.lastCopy||rows[0].est.at)} — the orders above use the estimate`:"✓ today's count is in — orders use the real count";
   const list=rows.slice().sort((a,b)=>({red:0,amber:1}[a.st]??2)-({red:0,amber:1}[b.st]??2)).map(r=>{const e=r.est,u=esc(unitOf(r)||'');
     return `<div class="es-r"><div><b>${esc((r.codes||[r.base])[0])}</b> <span class="mut">${esc(r.name||'')}</span></div>
       <div class="es-f"><span>${n0(e.real)}<i>${e.base==='screen'?'stock left':'count'} ${dShort(e.at)}</i></span><span>+ ${n0(e.got||0)}<i>received</i></span><span>− ${n0(e.used)}<i>used · ${e.days} day${e.days>1?'s':''}</i></span><span class="eq">= ${n0(r.stock)}<i>${u} now</i></span></div>
@@ -1406,7 +1408,8 @@ async function buildReport(x){await loadXlsx();
   add('Summary','Report — '+T,['What','Value'],[
     ['Plant',PLANT],['Made',now.toLocaleString('en-US')],['App version',x.v||((data.fp||{}).v)||''],
     ["Today's morning count",cntDoneToday()?'Done — orders use the real count':'Not done — orders use the estimate'],
-    ['Stock from',data.stockAt?new Date(data.stockAt).toLocaleString('en-US'):''],
+    ['Last count (morning copy)',data.lastCopy||''],
+    ['Screen last saved',data.stockAt?new Date(data.stockAt).toLocaleString('en-US'):''],
     ['Production plan',plan?(plan.file||'')+' · day '+plan.day+' · until '+plan.end:'not loaded'],
     ['Yooz POs loaded',data.yzAt?new Date(data.yzAt).toLocaleString('en-US'):(data.yzErr||'')],
     ['Lead times loaded',data.ltAt?new Date(data.ltAt).toLocaleString('en-US'):(data.ltErr||'')],
@@ -1416,7 +1419,7 @@ async function buildReport(x){await loadXlsx();
   add('Next POs','What the app suggests — '+T,
     ['Code','Name','Category','Supplier','Status','Unit','Stock used','Coming (open POs)','Use / work day','Plan need (to plan end)','Plan end','Lead time P90 (days)','Lead time avg','Per pallet','Next order day','Suggested qty','Pallets','Stock note'],
     rows.map(r=>{const o=(r.orders||[]).find(o=>!o.done&&!o.pending)||null;
-      const note=r.am?`Morning count ${r.am.copy} + received after ${r.am.got} (screen ${r.am.screen})`:r.est?`Estimate: count ${r.est.real} on ${r.est.at} − use ${r.est.used} + received ${r.est.got}`:'Live screen';
+      const note=r.am?`Morning count ${r.am.copy} + received after ${r.am.got} (screen ${r.am.screen})`:r.est?`Estimate: ${r.est.base==='screen'?'stock as left':'count'} ${r.est.real} on ${r.est.at} − use ${r.est.used} + received ${r.est.got}`:'Live screen';
       return [r.base,r.name||'',catOf(r),sup(r),r.noOrder?'Not ordered here ('+r.noOrder+')':r.notNeeded?'Not needed here':ST[r.st]||'',unitOf(r),R(r.stock),R(r.open),R(r.dbar!=null?r.dbar:r.rate*7/5),R(r.ptot),r.planEnd||'',R(r.L),R(r.Lavg),r.per||((r.pack||{}).p)||'',
         o?D(o.orderBy):'',o?R(o.qty):'',o&&o.pallets!=null?o.pallets:'',note];}),
     [14,30,10,24,16,8,11,12,11,12,11,10,10,9,12,11,8,55]);
