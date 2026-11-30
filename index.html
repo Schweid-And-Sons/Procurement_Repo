@@ -1657,7 +1657,7 @@ rebuildPhysToSl();
 
 const SUBSTITUTIONS = [
   {code:'BX1000', box:'SS B1 Fresh',                sub:"SS B25 <span class='sub-code'>(BX1100)</span>", note:'Bidirectional · group B1 ↔ B25 ↔ B8'},
-  {code:'BX1003', box:'Ranchers Select',            sub:"B1 Fresh Plain <span class='sub-code'>(BX1025)</span> / B1 IQF Plain <span class='sub-code'>(BX1075)</span>", note:''},
+  {code:'BX1003', box:'Ranchers Select',            sub:"Ranchers Select Large <span class='sub-code'>(BX8200)</span> / B1 Fresh Plain <span class='sub-code'>(BX1025)</span> / B1 IQF Plain <span class='sub-code'>(BX1075)</span>", note:''},   // Nov 30: BX8200 also works (Julian)
   {code:'BX1025', box:'B1 Fresh Plain',             sub:"B1 IQF Plain <span class='sub-code'>(BX1075)</span> / SS B1 Fresh <span class='sub-code'>(BX1000)</span>", note:''},
   {code:'BX1050', box:'SS B1 IQF',                  sub:"B1 LARGE Fresh 10 <span class='sub-code'>(BX1400)</span>", note:"With 'keep frozen' label", red:true},
   {code:'BX1075', box:'B1 IQF Plain',               sub:"B1 Fresh Plain <span class='sub-code'>(BX1025)</span>", note:'Fresh lines only, NOT IQF', red:true},
@@ -8389,7 +8389,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.11.27d';
+const APP_VERSION='2026.11.30a';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
