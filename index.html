@@ -4031,7 +4031,8 @@ const REO_HOLIDAYS=[['2026-01-01','New Year'],['2026-05-25','Memorial Day'],['20
 const REO_CFG_DAY='2000-01-03',REO_MARK_DAY='2000-01-04';
 const REO_SS_DAYS={A:2,B:1,C:1};   // safety stock in days of use, by priority (editable in Next POs → Settings). Nov 18: was A3/B2/C1 — too much;
 // John keeps ~1 day (Sonic / PCA deliver next day, even same day), so a next-day supplier's cushion is at most 1 day (REO_SS_FAST)
-const REO_SS_FAST=1,REO_SS_SONIC=0.5;   // NJ Sonic: same-day delivery (Julian, Nov 20)
+const REO_SS_FAST=1,REO_SS_SONIC=0.5;
+const REO_MIN_BOX={A:1,B:2,C:2},REO_WORKDAYS_YEAR=250;   // Dec 2: minimum stock for boxes, in days of usual use (Settings → Minimum stock)   // NJ Sonic: same-day delivery (Julian, Nov 20)
 /* supplies John orders that Yooz's lead-time data doesn't bring (Nov 19): who supplies them (John's master sheet) */
 const REO_SUPPLY=[[/^L1\d{4}(FRONT|BACK)(-PLAS)?-\d$/,'PACKAGED, LLC'],[/^(H264B\/L|GLOVCOT|1809B|BG1450|M1500|STRWRAP)-\d$/,'BUNZL'],
   [/^(H134XL|H134L|H134\/S|H242\/XL-120C|P400|H219\/B)-\d$/,'AMERISAN'],[/^BG(1000|2000)-\d$/,'IMPERIAL DADE'],
@@ -4489,7 +4490,15 @@ left+=inc-need;r.plan.push({d:ymd(dOf(i)),need,inc,left,src:psrc[ymd(dOf(i))]||n
       // delivers next day → 1 day of cushion is enough; NJ Sonic delivers the same day (ordered in the morning, here at night) → half a day
       const fastCap=currentPlant==='NJ'&&/SONIC/i.test(String(main.vendor))?REO_SS_SONIC:REO_SS_FAST;
       if(!own&&fastSup&&ssd>fastCap){ssd=fastCap;r.ssFast=true;}
-      const ss=ssd*dbar;
+      let ss=ssd*dbar;
+      // 📦 minimum stock for boxes (Dec 2, BX3200 / BX1050 ran out): the plan only shows 2–3 days and a slow box can sit at 0
+      // in it, then use 3× in one day (BX3200 Mon 11/30: plan 275, used 852). A box we use is never planned below
+      // max(1 pallet, N days of its usual use) — usual = last 12 months of Power BI per work day. Settings → Minimum stock.
+      const y12w=kind==='box'&&y12>0?y12/REO_WORKDAYS_YEAR:0;
+      const md=cfg.minDays&&cfg.minDays[cls]!=null?+cfg.minDays[cls]:REO_MIN_BOX[cls];
+      const floor=!own&&y12w>0&&md>0?Math.max(md*y12w,pk?pk.p:0):0;
+      r.minBox=floor?{days:md,use:Math.round(y12w),q:Math.round(floor)}:null;
+      if(floor>ss){ss=floor;r.ssFloor=true;r.ssFast=false;ssd=dbar?ss/dbar:md;}
       const z=REO_Z[cls];r.ssFormulaDays=dbar?Math.min(z*Math.sqrt(Lavg*sd*sd+dbar*dbar*sL*sL)/dbar,30):0;
       r.ss=ss;r.sdays=ssd;
       // 3) the orders. Q = the usual delivery (full pallets); rush only to fill a real gap before a normal PO can arrive.
@@ -6944,6 +6953,10 @@ function openPoReceive(key,opt){
     <div class="po-quick"${isManual?' style="display:none"':''}><button type="button" class="po-btn ok" onclick="poAllEq()">✓ BOL = ${dn>1?'remaining':'PO'} and count = BOL</button><button type="button" class="po-btn bad" onclick="poNotArrived()">✕ Truck did not arrive</button></div>
     <div style="overflow-x:auto"><table class="po-lines"><thead><tr><th>Item</th><th>Ordered</th><th>BOL</th><th>Counted</th><th></th></tr></thead><tbody id="po-lines-body">${lines.map((l,i)=>poRowHtml(l,i,pl[l.code])).join('')}</tbody></table></div>
     <button type="button" class="po-btn" style="margin:4px 0 10px" onclick="poAddExtra()">${isManual?'＋ Add another item':'＋ Item not on the PO'}</button>${dl}
+    <label>📷 BOL / PO photos <span style="font-weight:400;color:var(--text3)">(one photo per page, signed — what came, what's missing, anything extra)</span></label>
+    <div id="po-photos" style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0"></div>
+    <button type="button" class="po-btn" style="margin:0 0 10px" onclick="document.getElementById('po-photo-in').click()">📷 Add photo</button>
+    <input type="file" id="po-photo-in" accept="image/*" capture="environment" multiple style="display:none" onchange="poAddPhotos(this)">
     <label>Notes (BOL #, damage, short pallets…)</label>
     <textarea class="po-note" id="po-note">${poEsc(prev?prev.notes:'')}</textarea>
     <label>Received by</label>
@@ -6953,7 +6966,41 @@ function openPoReceive(key,opt){
   lines.forEach((l,i)=>poUpdDiff(i));
   document.getElementById('po-overlay').classList.remove('hidden');
   if(!lines.length)poAddExtra();
+  _poForm.photos=[];poDrawPhotos();
+  bolGet(key).then(o=>{if(_poForm&&_poForm.key===key&&o&&o.photos){_poForm.photos=o.photos.slice();poDrawPhotos();}}).catch(()=>{});
 }
+/* ---------- 📷 BOL / PO photos (Dec 2, Julian) ----------
+   Shipping takes a photo of each page of the signed BOL / PO. The photos stay on this device (IndexedDB — too big for
+   localStorage), go with the report, and make one PDF named like the scans ("Sonic YZ-26-28510 1130.pdf"). Uploading
+   it to the Procurement BOL folder (Month → Day) comes later with the flow. The lines above are still where
+   Receiving confirms what came, what is missing and what came extra (＋ Item not on the PO). */
+const BOL_DB='wms_bol',BOL_ST='photos';
+function bolDb(){return new Promise((ok,bad)=>{if(!window.indexedDB)return bad(new Error('no IndexedDB'));const q=indexedDB.open(BOL_DB,1);
+  q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains(BOL_ST))d.createObjectStore(BOL_ST,{keyPath:'key'});};q.onsuccess=()=>ok(q.result);q.onerror=()=>bad(q.error);});}
+async function bolGet(key){const d=await bolDb();return new Promise((ok,bad)=>{const t=d.transaction(BOL_ST,'readonly').objectStore(BOL_ST).get(key);t.onsuccess=()=>ok(t.result||null);t.onerror=()=>bad(t.error);});}
+async function bolPut(o){const d=await bolDb();return new Promise((ok,bad)=>{const t=d.transaction(BOL_ST,'readwrite');t.objectStore(BOL_ST).put(o);t.oncomplete=()=>ok();t.onerror=()=>bad(t.error);});}
+async function bolDel(key){const d=await bolDb();return new Promise(ok=>{const t=d.transaction(BOL_ST,'readwrite');t.objectStore(BOL_ST).delete(key);t.oncomplete=()=>ok();t.onerror=()=>ok();});}
+// a phone photo is 3–5 MB → JPEG, longest side 1600 px (still readable), ~200–400 KB
+function bolShrink(file){return new Promise((ok,bad)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({src:c.toDataURL('image/jpeg',0.72),w:c.width,h:c.height,at:new Date().toISOString()});};
+  im.onerror=()=>{URL.revokeObjectURL(u);bad(new Error('could not read the photo'));};im.src=u;});}
+async function poAddPhotos(inp){const fs=[...(inp.files||[])];inp.value='';if(!_poForm||!fs.length)return;
+  for(const f of fs){try{_poForm.photos.push(await bolShrink(f));}catch(e){showToast('⚠ '+e.message,'error');}}
+  poDrawPhotos();}
+function poDrawPhotos(){const el=document.getElementById('po-photos');if(!el||!_poForm)return;const ps=_poForm.photos||[];
+  el.innerHTML=ps.length?ps.map((p,i)=>`<div style="position:relative"><img src="${p.src}" alt="page ${i+1}" style="width:72px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--border)"><button type="button" onclick="_poForm.photos.splice(${i},1);poDrawPhotos()" aria-label="Remove photo" style="position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:12px;border:0;background:#ff3b30;color:#fff;font-weight:700">✕</button><div style="font-size:10px;text-align:center;color:var(--text3)">page ${i+1}</div></div>`).join('')
+    :'<div style="font-size:12px;color:var(--text3)">No photos yet</div>';}
+const bolVendorName=v=>{const k=reoVendorKey(v);return k?k.charAt(0)+k.slice(1).toLowerCase():'PO';};
+const bolFileName=r=>(bolVendorName(r.vendor)+' '+String(r.po||'NO PO').replace(/[\\/:*?"<>|]/g,'')+' '+String(r.due||r.ts).slice(5,10).replace('-','')+(deliveryOf(r.key)>1?' d'+deliveryOf(r.key):'')+'.pdf');
+async function bolPdf(key){const r=poGetR(key);let o=null;try{o=await bolGet(key);}catch(e){}
+  if(!r||!o||!o.photos||!o.photos.length){showToast('No BOL photos on this device for this PO.','error');return;}
+  await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>!!(window.jspdf&&window.jspdf.jsPDF));
+  const pdf=new window.jspdf.jsPDF({orientation:'p',unit:'pt',format:'letter'});
+  o.photos.forEach((p,i)=>{if(i)pdf.addPage('letter','p');const W=572,H=752,k=Math.min(W/p.w,H/p.h);pdf.addImage(p.src,'JPEG',20+(W-p.w*k)/2,20,p.w*k,p.h*k);});
+  const blob=pdf.output('blob'),name=bolFileName(r);
+  try{const file=new File([blob],name,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
 /* ---------- Receiving calendar ----------
    One month at a glance: for each day, the POs that were due and what happened to them
    (✓ received OK · ⚠ differences · ✕ not arrived · ○ not checked yet). Tap a day to open it.
@@ -7136,6 +7183,9 @@ function savePoReceipt(notArrived){
   const all=loadReceipts();
   const r={key:f.key,po:f.po,vendor:f.vendor,due:f.due,plant:currentPlant,ts:new Date().toISOString(),by,notes:nt,notArrived:!!notArrived,inCnt,lines};
   if(f.prev&&(f.prev.spAt||f.prev.remote))r.spPrev=f.prev.spAt||f.prev.ts;   // was in SharePoint before this edit → needs saving again
+  const ph=notArrived?[]:(f.photos||[]);r.photos=ph.length;
+  if(ph.length)bolPut({key:f.key,po:f.po,vendor:f.vendor,due:f.due,plant:currentPlant,photos:ph,at:r.ts}).catch(e=>showToast('⚠ Photos not saved on this device: '+e.message,'error'));
+  else bolDel(f.key).catch(()=>{});
   all[f.key]=r;saveReceipts(all);
   const s=receiptStatus(r);
   const off=lines.filter(l=>lineStatus(l)!=='ok');
@@ -7206,6 +7256,7 @@ function openPoReport(key){
   document.getElementById('po-modal-body').innerHTML=`
     <div class="po-report-wrap">${poReportHtml(r)}</div>
     <div class="po-quick" style="margin-top:10px;align-items:center">${spLine}</div>
+    ${r.notArrived?'':r.photos?`<div class="po-quick" style="margin-top:8px;align-items:center"><span class="po-tag">📷 ${r.photos} BOL photo${r.photos>1?'s':''} on this device</span><button class="po-btn" onclick="bolPdf('${poEsc(key)}')">📄 BOL PDF</button></div>`:`<div class="po-hint" style="margin-top:8px">📷 No BOL photo yet — tap <b>✎ Edit count</b> → <b>📷 Add photo</b>.</div>`}
     <label style="margin-top:8px">Send to <span style="color:var(--text3);font-size:10px">(email of the Procurement team · separate several with commas)</span></label>
     <input type="email" id="po-sendto" value="${poEsc(poSendTo())}" placeholder="name@schweidandsons.com" autocomplete="email" onchange="poSaveSendTo(this.value)">
     <div class="po-quick" style="margin-top:8px"><button class="po-btn pri" onclick="emailPoReport()">✉ Email</button><button class="po-btn pri" style="background:#5059c9" onclick="teamsPoReport()">💬 Teams</button><button class="po-btn" onclick="downloadPoReport()">⬇ Save PDF</button><button class="po-btn" onclick="printPoReport()">🖨 Print</button></div>
@@ -8389,7 +8440,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.11.30b';
+const APP_VERSION='2026.12.02b';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){

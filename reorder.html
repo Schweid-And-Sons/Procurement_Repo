@@ -312,7 +312,7 @@
 <script>(function(){try{if(localStorage.getItem('wms_theme')==='dark')document.documentElement.classList.add('theme-dark');}catch(e){}})();</script>
 <div class="strip"><div>🛒 <b id="plant-name">NEW JERSEY</b><span class="sub">· Next POs</span></div><span class="tb-right"><button class="tb-btn theme-mini" onclick="toggleThemeMini(event)" title="Night mode">🌙</button><a class="tb-btn" id="plant-switch" href="#" title="Switch plant">⇄</a><a class="tb-btn" href="index.html?menu=1" title="Main menu">⌂ Menu</a></span></div>
 <div class="wrap">
-  <div class="head"><h1>Next POs <span class="ver">v 2026.11.30a</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
+  <div class="head"><h1>Next POs <span class="ver">v 2026.12.02a</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
   <div class="views"><button id="v-pos" class="vw on" onclick="setView('pos')">🛒 Orders</button><button id="v-tdy" class="vw" onclick="setView('tdy')">📝 Today's orders</button><button id="v-chg" class="vw" onclick="setView('chg')">🔄 Changes</button></div>
   <div class="status" id="status">Checking stock, plan and Yooz…</div>
   <div id="body"><div class="loading"><div class="spin"></div>Checking stock, production plan and Yooz POs…<br><span style="font-size:12px;color:var(--text3)">This can take up to a minute the first time.</span></div></div>
@@ -321,6 +321,7 @@
     <li><b>What day the boxes are used:</b> the working day <b>before</b> the Inv Date (production runs a day ahead — confirmed with Juan), or the production Day if the order has one.</li>
     <li><b>What we will use:</b> today's production plan, day by day. After the plan ends, what we usually use.</li>
     <li><b>Covered until</b> = the last day we have enough.</li>
+    <li><b>📦 Minimum stock for boxes</b> = a box we use is never planned below 1 pallet or <b>A 1 · B 2 · C 2 days</b> of its usual use (last 12 months), even when the plan shows little. Added Dec 2 after BX3200 and BX1050 ran out.</li>
     <li><b>Safety stock</b> = a cushion so a late truck or an extra run doesn't stop the line, in <b>days of use</b>: by default <b>A 2 · B 1 · C 1</b> (A = most used, like BX1850 and BX1000). <b>Sonic and PCA</b> deliver next day (even same day), so their cushion is <b>1 day</b> at most — about what John keeps. You can change it in ⚙️ Settings (PIN).</li>
     <li><b>Supplier</b> = the one we order from the most in the last 3 months. A <b>rush</b> PO uses the quickest one.</li>
     <li><b>When to order:</b> the supplier's usual delivery time before the day we would dip into the cushion. Orders go on the <b>Friday</b> before; each delivery is set for the day it's needed, <b>never on Monday</b> (moved to the Friday before, or Tuesday). Friday can take bigger deliveries.</li>
@@ -672,7 +673,7 @@ function calcBlock(r){
       ${line('+ Coming by '+dayTxt(c.end+'T12:00:00')+((r.coming||[]).length?' <span class="mut">('+r.coming.map(x=>esc(x.po)+' '+n0(x.qty)).join(', ')+')</span>':''),'+ '+n0(c.have-r.stock))}
       ${line('− Use until '+dayTxt(c.end+'T12:00:00')+' <span class="mut">(sheet)</span>','− '+n0(c.need))}
       ${line('<b>= Left without new POs</b>','<b>'+n0(left)+'</b>',left<0?'neg':'tot')}
-      ${line('Cushion <span class="mut">('+(r.ssFast?(r.sdays<1?'Sonic delivers the same day → half a day':'delivers next day → '+n1(r.sdays)+' day'):'priority '+(r.cls||'—')+' = '+n1(r.sdays)+' days')+' × '+n0(r.dbar)+'/day)</span>',n0(r.ss))}
+      ${line('Cushion <span class="mut">('+(r.ssFloor&&r.minBox?'📦 minimum for boxes = '+n1(r.minBox.days)+' days × '+n0(r.minBox.use)+'/day usual use, at least 1 pallet)</span>':(r.ssFast?(r.sdays<1?'Sonic delivers the same day → half a day':'delivers next day → '+n1(r.sdays)+' day'):'priority '+(r.cls||'—')+' = '+n1(r.sdays)+' days')+' × '+n0(r.dbar)+'/day)</span>'),n0(r.ss))}
       ${line('+ POs below, arriving by then',(c.sug+c.marked)?'+ '+n0(c.sug+c.marked):'0')}
       ${line('<b>= Left with the POs</b>','<b>'+n0(after)+'</b>',after<0?'neg':after>=r.ss?'ok':'tot')}
     </table>`;
@@ -843,7 +844,7 @@ function morningBox(){const rows=(data&&data.rows)||[];if(!rows.length)return ''
 function toolsMenu(){const cfg=(data&&data.cfg)||{days:[]};const t0=addDays(0);
   const rec=(cfg.days||[]).map((on,i)=>on?DAYN[i]:null).filter(Boolean).join(', ')||'none';
   const hol=(cfg.holidays||[]).filter(h=>new Date(h.d+'T00:00:00')>=t0).sort((a,b)=>a.d.localeCompare(b.d))[0];
-  return `<div class="tm" id="tm"><div class="s">Safety stock <b>A ${(cfg.ss||{}).A??2} · B ${(cfg.ss||{}).B??1} · C ${(cfg.ss||{}).C??1} days</b> (Sonic ½ · PCA 1) · We receive <b>${rec}</b>${hol?' · next holiday '+dayTxt(hol.d+'T12:00:00')+' ('+esc(hol.n)+')':''}${data&&data.racks?' · '+data.racks+' rack positions':''}</div>
+  return `<div class="tm" id="tm"><div class="s">Safety stock <b>A ${(cfg.ss||{}).A??2} · B ${(cfg.ss||{}).B??1} · C ${(cfg.ss||{}).C??1} days</b> (Sonic ½ · PCA 1) · Box minimum <b>A ${(cfg.minDays||{}).A??1} · B ${(cfg.minDays||{}).B??2} · C ${(cfg.minDays||{}).C??2} days</b> · We receive <b>${rec}</b>${hol?' · next holiday '+dayTxt(hol.d+'T12:00:00')+' ('+esc(hol.n)+')':''}${data&&data.racks?' · '+data.racks+' rack positions':''}</div>
     <div class="tools"><button class="tool-btn" onclick="openDays()">⚙️ Receiving days & safety stock</button><button class="tool-btn" onclick="openSuppliers()">🏭 Suppliers</button></div>
     <div class="tools" style="margin-top:6px"><span class="s">View on this device:</span><button class="tool-btn${mode()==='ord'?' on':''}" onclick="setMode('ord')">🛒 Ordering</button><button class="tool-btn${mode()==='inv'?' on':''}" onclick="setMode('inv')">📦 Inventory</button></div>
     ${mode()==='ord'?'':`<div class="tools" style="margin-top:6px"><button class="tool-btn" onclick="insSup()">⭐ Supplier scorecard</button><button class="tool-btn" onclick="insWhat()">🔮 What if…</button><button class="tool-btn" onclick="insWeek()">📈 This week (pilot)</button></div>`}</div>`;}
@@ -902,7 +903,7 @@ function friBox(){
   const rc=rows.filter(r=>r.recount);
   const tw=rows.filter(truckWait);
   return `<div class="fri">${body||'<div><b>Nothing to order today or on the next order day.</b></div>'}${tw.length?`<div class="s" style="margin-top:6px;color:var(--warn)">🚚 <b>Check before ordering (${tw.length}):</b> ${tw.map(r=>esc((r.codes||[r.base])[0])).join(', ')} — a PO was due and is not marked received. Enter what arrived and ⟳ Refresh.</div>`:''}${rc.length?`<div class="s" style="margin-top:6px;color:var(--warn)">🔎 <b>Recount before 9 AM (${rc.length}):</b> ${rc.map(r=>esc((r.codes||[r.base])[0])).join(', ')}</div>`:''}
-    <div class="s">Safety stock: <b>A ${(cfg.ss||{}).A??2} · B ${(cfg.ss||{}).B??1} · C ${(cfg.ss||{}).C??1} days · Sonic/PCA max 1</b> · We receive: <b>${rec}</b>${hol?' · next holiday '+dayTxt(hol.d+'T12:00:00')+' ('+esc(hol.n)+')':''}${data.racks?' · Direct Materials has '+data.racks+' rack positions':''}</div>
+    <div class="s">Safety stock: <b>A ${(cfg.ss||{}).A??2} · B ${(cfg.ss||{}).B??1} · C ${(cfg.ss||{}).C??1} days · Sonic/PCA max 1</b> · Box minimum <b>A ${(cfg.minDays||{}).A??1} · B ${(cfg.minDays||{}).B??2} · C ${(cfg.minDays||{}).C??2} days</b> · We receive: <b>${rec}</b>${hol?' · next holiday '+dayTxt(hol.d+'T12:00:00')+' ('+esc(hol.n)+')':''}${data.racks?' · Direct Materials has '+data.racks+' rack positions':''}</div>
     <div class="tools"><button class="tool-btn" onclick="openDays()">⚙️ Receiving days & safety stock</button><button class="tool-btn" onclick="openSuppliers()">🏭 Suppliers</button></div></div>`;
 }
 
@@ -1141,6 +1142,9 @@ function drawDays(){const c=cfgEdit,t0=ymdL(addDays(0));
     <div class="sec" style="margin-top:16px">Safety stock (cushion), in days of use</div>
     <div class="hint">Extra stock so a late truck or an extra run doesn't stop the line. A = most used items.</div>
     <div class="row2">${['A','B','C'].map(k=>`<label style="font-size:13px;font-weight:700">${k}<input type="number" inputmode="decimal" min="0" max="30" step="0.5" value="${(c.ss||{})[k]??({A:2,B:1,C:1})[k]}" onchange="cfgEdit.ss=cfgEdit.ss||{};cfgEdit.ss['${k}']=Math.max(0,+this.value||0)"></label>`).join('')}</div>
+    <div class="sec" style="margin-top:16px">📦 Minimum stock for boxes, in days of usual use</div>
+    <div class="hint">A box we use never goes below this, even if the plan shows little or nothing (Dec 2: BX3200 and BX1050 ran out — the plan only shows 2–3 days). Usual use = last 12 months (Power BI) per work day. Never less than 1 pallet. 0 = off.</div>
+    <div class="row2">${['A','B','C'].map(k=>`<label style="font-size:13px;font-weight:700">${k}<input type="number" inputmode="decimal" min="0" max="10" step="0.5" value="${(c.minDays||{})[k]??({A:1,B:2,C:2})[k]}" onchange="cfgEdit.minDays=Object.assign({A:1,B:2,C:2},cfgEdit.minDays||{});cfgEdit.minDays['${k}']=Math.max(0,+this.value||0)"></label>`).join('')}</div>
     ${Object.keys(c.ssItem||{}).length?`<div class="hint">Items with their own cushion: ${Object.entries(c.ssItem).map(([k,v])=>esc(k)+' '+v+' d <a href="#" onclick="delete cfgEdit.ssItem[\''+esc(k)+'\'];drawDays();return false">✕</a>').join(' · ')}</div>`:''}
     ${ltSection(c)}
     ${data&&data.cfg&&data.cfg.by?`<div class="hint" style="margin-top:12px">Last change: ${esc(data.cfg.by)} · ${timeTxt(data.cfg.at)}</div>`:''}
