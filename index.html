@@ -4441,6 +4441,13 @@ function reorderRows(summary){
       use:hist,rate,have:f.stock+open,L:P90,Lavg,ptot,dmp,pack:pk?{p:pk.p,d:pk.d||0,pal:pk.pal||0,u:pk.u||'boxes'}:null,
       planEnd:dm&&ptot?dm.end:'',name:it?it.name:main.descr};
     r.recount=recount(f.base,kind,pbT?pbT.avg:(iu?iu.rate:(kind==='box'?rate*7/5:rate)),(packFor(f.base,main.vendor)||{}).p||0,(inc[f.base]||[]).filter(x=>x.stale&&!x.partial));
+    // 🔗 Dec 2 (Julian): a plastic label (L18008FRONT-PLAS-4) is the same label as the paper one (L18008FRONT-4) and the
+    // line uses either. Until we know how many labels come per roll / case (asked to Wayne) they can't be added up — the
+    // plastic one counts in single labels, the paper one in rolls — so the plastic one is NOT ordered on its own:
+    // the paper card decides. Its stock is shown on the paper card.
+    const tw=/-PLAS-\d$/.test(f.base)?f.base.replace('-PLAS',''):'';
+    if(tw&&fam[tw]&&!REO_SKIP.test(tw)){r.st='none';r.twin=tw;r.noOrder='Same label as '+tw+' (paper) — usable either way. Ordered with the paper one';return r;}
+    {const pl=fam[f.base.replace(/-(\d)$/,'-PLAS-$1')];if(pl&&pl!==f)r.plas={code:pl.base,stock:Math.round(pl.stock)};}
     const no=REO_NO_ORDER.find(x=>x[0].test(f.base));if(no){r.st='none';r.noOrder=no[1];return r;}
     if(reoNotNeeded(f.base,cfg)){r.st='none';r.notNeeded=true;return r;}   // 🚫 "Not needed here" (set by hand, or off by default in this plant)   // e.g. blue gloves L / S: we only order XL
     if(!(rate>0||ptot>0)){r.st='none';return r;}
@@ -8441,7 +8448,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.02c';
+const APP_VERSION='2026.12.02d';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
