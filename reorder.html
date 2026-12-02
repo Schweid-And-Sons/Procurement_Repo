@@ -312,7 +312,7 @@
 <script>(function(){try{if(localStorage.getItem('wms_theme')==='dark')document.documentElement.classList.add('theme-dark');}catch(e){}})();</script>
 <div class="strip"><div>🛒 <b id="plant-name">NEW JERSEY</b><span class="sub">· Next POs</span></div><span class="tb-right"><button class="tb-btn theme-mini" onclick="toggleThemeMini(event)" title="Night mode">🌙</button><a class="tb-btn" id="plant-switch" href="#" title="Switch plant">⇄</a><a class="tb-btn" href="index.html?menu=1" title="Main menu">⌂ Menu</a></span></div>
 <div class="wrap">
-  <div class="head"><h1>Next POs <span class="ver">v 2026.12.02b</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
+  <div class="head"><h1>Next POs <span class="ver">v 2026.12.02e</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
   <div class="views"><button id="v-pos" class="vw on" onclick="setView('pos')">🛒 Orders</button><button id="v-tdy" class="vw" onclick="setView('tdy')">📝 Today's orders</button><button id="v-chg" class="vw" onclick="setView('chg')">🔄 Changes</button></div>
   <div class="status" id="status">Checking stock, plan and Yooz…</div>
   <div id="body"><div class="loading"><div class="spin"></div>Checking stock, production plan and Yooz POs…<br><span style="font-size:12px;color:var(--text3)">This can take up to a minute the first time.</span></div></div>
@@ -501,6 +501,43 @@ function joinGroup(gi){const g=(window._sg||[])[gi];if(!g)return;const ls=g.line
 /* Nov 24: nobody knows if a due PO came → hide it from the alerts until someone marks it arrived / cancelled (shared) */
 function poDismissR(po){withPin(()=>{if(!confirm('Dismiss '+po+'?\n\nIt leaves this alert until someone marks it arrived or cancelled in Receiving (where it can be restored).'))return;
   sendSave({type:'wms-reorder-mark',key:'DIS|'+String(po).toUpperCase(),mark:{dismiss:true,po:String(po).toUpperCase()}});toast('Dismissed — '+po);});}
+/* Dec 2 (Julian): tick a PO on an item → "covers until …"; tick another one of the same item → "now covers until …".
+   Covered = the stock at night stays ≥ 0 (the cushion is NOT counted; the day it goes below the cushion is shown apart).
+   Base: the 4-week night stock without new POs (count + Yooz POs − plan day by day, then the usual use) + POs already
+   created here that Yooz doesn't show yet + the POs ticked. */
+function covOf(r,extra){   // extra = {ymd: qty} on top of: count + Yooz POs − plan (r.proj.p0) + POs created here not in Yooz yet
+  if(!r.proj||!r.proj.d||!r.proj.p0)return null;
+  const plus=Object.assign({},extra||{}),add=o=>{(o.dl&&o.dl.length?o.dl:[{d:o.arrive,q:o.qty}]).forEach(x=>{const k=ymdL(x.d||o.arrive);plus[k]=(plus[k]||0)+(+x.q||0);});};
+  (r.orders||[]).filter(o=>o.fixed&&o.done&&!o.inYooz).forEach(add);
+  const d=r.proj.d,p0=r.proj.p0,ss=+r.ss||0;let cum=0,end=-1,low='';const st=[];
+  for(let i=0;i<d.length;i++){cum+=plus[d[i]]||0;const v=p0[i]+cum;st.push(v);if(!low&&ss>0&&v<ss)low=d[i];if(v<0&&end<0)end=i;}
+  return {d,st,end,last:end>0?d[end-1]:'',out:end>=0?d[end]:'',low};}
+const covDay=k=>k?dShort(k).replace(/, \w+ /,' '):'';
+const covAdd=(m,o,q)=>{const k=ymdL(o.dl&&o.dl[0]?o.dl[0].d:o.arrive);m[k]=(m[k]||0)+(q==null?(+o.qty||0):q);return m;};
+/* Dec 2 (Julian): tick a PO on an item → "covers until …"; tick another one of the same item → "now covers until …".
+   Covered = the stock at night stays ≥ 0 (the cushion is NOT counted; the day it goes below the cushion is shown apart). */
+function coverSel(r){if(!JOIN.size)return '';
+  const ids=new Set(),ex={};JOIN.forEach(x=>{if(x.base!==r.base)return;const f=findPO(x.base,x.key);if(f.o&&!f.o.done){ids.add(f.o.key);(f.o.dl&&f.o.dl.length?f.o.dl:[{d:f.o.arrive,q:f.o.qty}]).forEach(y=>{const k=ymdL(y.d||f.o.arrive);ex[k]=(ex[k]||0)+(+y.q||0);});}});
+  if(!ids.size)return '';const c=covOf(r,ex);if(!c)return '';
+  const u=unitOf(r)?' '+esc(unitOf(r)):'';
+  const nx=(r.orders||[]).filter(o=>!o.done&&!o.pending&&!ids.has(o.key)).map(o=>ymdL(o.dl&&o.dl[0]?o.dl[0].d:o.arrive)).sort()[0]||'';
+  const who=ids.size>1?'With the '+ids.size+' POs ticked':'With this PO';
+  if(c.end<0)return `<div class="c-sub" style="margin:4px 0;padding:6px 8px;border-radius:8px;background:rgba(22,163,74,.10)">✓ <b>${who}: covers 4+ weeks</b>${c.low?` <span class="mut">(below the cushion from ${covDay(c.low)})</span>`:''}</div>`;
+  const before=nx&&c.out<nx;let miss=0;if(before)for(let i=c.end;i<c.d.length&&c.d[i]<nx;i++)miss=Math.max(miss,-c.st[i]);
+  const warn=before||c.end===0;
+  return `<div class="c-sub" style="margin:4px 0;padding:6px 8px;border-radius:8px;background:${warn?'rgba(255,149,0,.14)':'rgba(22,163,74,.10)'}">${warn?'⚠':'✓'} <b>${who}: ${c.end===0?'not enough for today':'covers until '+covDay(c.last)}</b> · runs out ${covDay(c.out)}${before?` — before the next PO (${covDay(nx)}), missing ~${n0(miss)}${u}`:''}${c.low?` <span class="mut">(below the cushion from ${covDay(c.low)})</span>`:''}</div>`;}
+/* free spots in the warehouse (racks + floor) — null when the map has no data */
+/* Dec 2 (Julian): the floor is not reliable (things from other areas sit there) → free floor spots count HALF.
+   Level: 🟢 Space OK <70% · 🟡 Half full 70–85% · 🟠 Almost full 85–95% · 🔴 Full ≥95% (racks + floor). */
+function spaceInfo(){const sp=data&&data.space;if(!sp||!(sp.rack||sp.floor))return null;
+  const fr=x=>x?Math.max(0,(+x.total||0)-(+x.occ||0)):0,tot=(sp.rack?+sp.rack.total||0:0)+(sp.floor?+sp.floor.total||0:0);if(!tot)return null;
+  const free=Math.round(fr(sp.rack)+fr(sp.floor)*0.5),pct=1-free/tot;
+  const lv=pct<0.70?['🟢','Space OK','#16a34a']:pct<0.85?['🟡','Half full','#ca8a04']:pct<0.95?['🟠','Almost full','#ea580c']:['🔴','Full','#dc2626'];
+  return {free,pct,ic:lv[0],lbl:lv[1],col:lv[2]};}
+function freeSpots(){const x=spaceInfo();return x?x.free:null;}
+function spaceTxt(pal){const x=spaceInfo();if(!x)return '';
+  const over=pal>0&&pal>x.free;
+  return `${x.ic} <b style="color:${x.col}">${x.lbl}</b> <span class="mut">(~${n0(x.free)} spots · floor counted half)</span>${over?' — <b style="color:#dc2626">no room for all of it, check the floor first</b>':x.lbl==='Almost full'||x.lbl==='Full'?' — <b style="color:'+x.col+'">tight, check the floor first</b>':''}`;}
 function joinClear(){JOIN.clear();render();}
 function joinItems(){const out=[];JOIN.forEach((x,id)=>{const {r,o}=findPO(x.base,x.key);if(r&&o&&!o.done)out.push({r,o});else JOIN.delete(id);});return out;}
 function joinBar(){document.querySelectorAll('.joinbar').forEach(e=>e.remove());const it=joinItems();
@@ -510,8 +547,7 @@ function joinBar(){document.querySelectorAll('.joinbar').forEach(e=>e.remove());
   const d=joinDefDay(it);
   // Nov 24: joined POs that were suggested for a later day arrive early → pallets to fit in the warehouse sooner
   let early=0,eDays=0;it.forEach(({r,o})=>{const a=o.dl&&o.dl[0]?ymdL(o.dl[0].d):ymdL(o.orderBy);if(a>d){early+=+o.pallets||0;eDays=Math.max(eDays,Math.round((new Date(a+'T12:00:00')-new Date(d+'T12:00:00'))/864e5));}});
-  const sp=data.space,fr=x=>x?Math.max(0,x.total-x.occ):0,free=sp&&(sp.rack||sp.floor)?fr(sp.rack)+fr(sp.floor):null;   // racks + floor
-  const spTxt=early>=0.5?`<i>⚠ ~${n1(early)} pallet${early>=1.5?'s':''} arrive ${eDays} day${eDays>1?'s':''} early${free!=null?' · ~'+n0(free)+' free spots (racks + floor)':''} — check space in the warehouse</i>`:'';
+  const spTxt=early>=0.5?`<i>⚠ ~${n1(early)} pallet${early>=1.5?'s':''} arrive ${eDays} day${eDays>1?'s':''} early · ${spaceTxt(early)||'check space in the warehouse'}</i>`:(spaceInfo()?`<i>${spaceTxt(pal)}</i>`:'');
   const el=document.createElement('div');el.className='joinbar';
   const lone=it.length===1&&!one;
   el.innerHTML=`<div class="jb-t" onclick="joinSave()"><b>${lone?'☑ 1 line':'✅ Mark '+it.length+' as created'} · <span class="jb-p">~${n1(pal)} pallet${pal>=1.5||pal<0.5?'s':''}</span></b><i>${esc(vName(vk).split(' ·')[0])} · ${lone?'check more lines of this supplier to make one PO — or tap to mark this one':'one PO · arrives ~'+dShort(d)}</i>${spTxt}</div><button onclick="joinClear()">✕</button>`;
@@ -756,6 +792,7 @@ function card(r){
       ${truckTxt(r)}
       <div class="c-main">${mainLine(r)}</div>
       ${nextOrders(r)}
+      ${coverSel(r)}
       ${orderedToday(r)}
     </div><div class="c-r">${wks?`<div class="al wkal" data-a="week">${wks}</div>`:''}${al.map(x=>`<div class="al" data-a="${x.a}">${x.h}</div>`).join('')}</div></div>
     <div class="c-chips">
@@ -1064,7 +1101,12 @@ async function poImage(g,opt){opt=opt||{};if(!g||!g.lines||!g.lines.length)retur
   const bw=(W-56-12)/2;[['ORDER DAY',fmt(od)],['ARRIVAL DAY',arr||'—']].forEach(([l,v],i)=>{const X=28+i*(bw+12);rr(X,126,bw,62,12,'#f2f2f7');t(l,X+14,147,'600 11px '+F,'#777');t(fit(v,bw-28,'800 19px '+F),X+14,174,'800 19px '+F);});
   let Y=222;t('ITEM',32,Y,'600 11px '+F,'#888');t(uni?uni.toUpperCase():'QTY',W-130,Y,'600 11px '+F,'#888','right');t('PALLETS',W-32,Y,'600 11px '+F,'#888','right');
   x.fillStyle='#ddd';x.fillRect(28,Y+8,W-56,2);Y+=10;
-  rows.forEach(v=>{const code=(v.r.codes||[v.r.base])[0];t(code,32,Y+24,'700 16px '+F);t(fit(v.r.name||'',W-240,'12.5px '+F),32,Y+42,'12.5px '+F,'#777');
+  // Dec 2 (Julian): each line says until when it covers (count + POs on the way + this PO − Juan's plan, no cushion)
+  rows.forEach(v=>{const ex={};g.lines.filter(({r})=>r.base===v.r.base).forEach(({o})=>covAdd(ex,o));const cv=covOf(v.r,ex);
+    v.cov=!cv?'':cv.end<0?'covers 4+ weeks':cv.end===0?'⚠ not enough for today':'covers until '+fmt(cv.last);});
+  rows.forEach(v=>{const code=(v.r.codes||[v.r.base])[0];t(code,32,Y+24,'700 16px '+F);
+    const nm=fit(v.r.name||'',W-240-(v.cov?150:0),'12.5px '+F);t(nm,32,Y+42,'12.5px '+F,'#777');
+    if(v.cov){x.font='12.5px '+F;const w0=x.measureText(nm).width;t(' · '+v.cov,32+w0,Y+42,'600 12.5px '+F,/⚠/.test(v.cov)?'#c2410c':'#047857');}
     t(n0(v.q),W-130,Y+28,'500 16px '+F,'#111','right');t(v.pal>=0.05?(Math.abs(v.pal-Math.round(v.pal))<0.05?String(Math.round(v.pal)):n1(v.pal)):'—',W-32,Y+28,'500 16px '+F,'#111','right');
     Y+=54;x.fillStyle='#eee';x.fillRect(28,Y,W-56,1);});
   Y+=30;t('Total',32,Y,'800 17px '+F);t(n0(tq),W-130,Y,'800 17px '+F,'#111','right');t(tp>=0.05?(Math.abs(tp-Math.round(tp))<0.05?String(Math.round(tp)):n1(tp)):'—',W-32,Y,'800 17px '+F,'#111','right');
@@ -1106,10 +1148,16 @@ function editQty(base,key){const {r,o}=findPO(base,key);if(!o)return;
     <div class="row2"><button class="big gray" onclick="stepQty(-1)">− 1 pallet</button><button class="big gray" onclick="stepQty(1)">+ 1 pallet</button></div>
     <input type="number" id="nq" inputmode="numeric" min="0" step="${per}" value="${Math.round(o.qty)}" onkeydown="if(event.key==='Enter')saveQty()">
     <div class="hint" id="nq-p"></div>
+    <div class="hint" id="nq-c" style="font-size:14px;line-height:1.45"></div>
     <button class="big" onclick="saveQty()">Save quantity</button><button class="big gray" onclick="closeSheet()">Cancel</button>`));
   setTimeout(showPal,60);}
 function showPal(){const e=window._edit,el=document.getElementById('nq'),p=document.getElementById('nq-p');if(!e||!el||!p)return;const v=+el.value||0;
-  p.textContent=e.per>1?'= '+Math.ceil(v/e.per-1e-9)+' pallet(s)':'';el.oninput=showPal;}
+  p.textContent=e.per>1?'= '+Math.ceil(v/e.per-1e-9)+' pallet(s)':'';el.oninput=showPal;
+  // Dec 2 (Julian): as the PO image — "order today, delivery …, this covers until …" — live while the quantity changes, + space
+  const cc=document.getElementById('nq-c');if(!cc)return;const o=e.o,r=e.r,arr=ymdL(o.dl&&o.dl[0]?o.dl[0].d:o.arrive);
+  const c=covOf(r,{[arr]:v}),pal=e.per>1?Math.ceil(v/e.per-1e-9):0,fs=freeSpots();
+  cc.innerHTML=!c?'':`🚚 Arrives <b>${covDay(arr)}</b> · ${c.end<0?'<b>covers 4+ weeks</b>':c.end===0?'<b style="color:var(--warn,#c2410c)">not enough for today</b>':'<b>covers until '+covDay(c.last)+'</b> · runs out '+covDay(c.out)}${c.low?' <span class="mut">(below the cushion from '+covDay(c.low)+')</span>':''}`
+    +(pal?`<br>📦 ~${pal} pallet${pal>1?'s':''}${fs!=null?' · '+spaceTxt(pal):''}`:'');}
 function stepQty(n){const e=window._edit,el=document.getElementById('nq');el.value=Math.max(0,Math.ceil((+el.value||0)/e.per-1e-9)*e.per+n*e.per);showPal();}
 function saveQty(){const e=window._edit;let v=+document.getElementById('nq').value;if(!(v>=0)){toast('Type a number');return;}
   v=Math.ceil(v/e.per-1e-9)*e.per;
@@ -1383,7 +1431,9 @@ function row(r){const key=r.base,k=esc(key).replace(/'/g,''),u=esc(unitOf(r)||''
    What production planning changed in Production Plan, by Inv Date. index.html reads each day's last plan (SharePoint,
    last week → today) and compares them. Only days still ahead count; days that appear because the plan reaches
    further are "first planned", not changes. So when someone asks "why so many / so few boxes?", it is here. */
-let view='pos';const chg={h:null,busy:false,err:'',at:0,id:0,want:false,wk:'this',q:''};
+let view='pos';const chg={h:null,busy:false,err:'',at:0,id:0,want:false,wk:'this',q:'',pick:''};
+// Dec 2: live — while Plan changes is open, read the plans again every 5 min (a new plan from Juan shows up by itself)
+setInterval(()=>{if(view==='chg'&&!chg.busy&&document.visibilityState==='visible')askChg();},5*60*1000);
 function setView(v){if(v==='sup'){try{localStorage.setItem('reo_secS','1');}catch(e){}v='pos';}if(v==='chg'&&view!=='chg'){chg.prevSeen=chgSeen();chgSetSeen();}view=v;['pos','tdy','chg'].forEach(k=>{const e=document.getElementById('v-'+k);if(e)e.classList.toggle('on',v===k);});
   if(v==='chg'&&(!chg.h||Date.now()-chg.at>30*60e3))askChg();chgBadge();render();window.scrollTo({top:0});}
 function askChg(){ensureFrame();chg.busy=true;chg.err='';if(!ready){chg.want=true;return;}
@@ -1495,13 +1545,23 @@ function renderChg(){
   if(!chg.h){body.innerHTML=chg.busy?'<div class="loading"><div class="spin"></div>Comparing the daily plans…</div>':'<div class="empty"><b>⚠</b>Could not read the plans. '+esc(chg.err)+' <button class="refresh" onclick="askChg();render()">Try again</button></div>';return;}
   const h=chg.h,wk=chg.wk;
   // per item: only its Inv Dates in the chosen week
-  let its=h.items.map(it=>{const days=it.days.filter(d=>chgWeek(d.inv)===wk);const changed=days.filter(d=>d.ev.length);
+  // Dec 2 (Julian): "vs Yesterday" / "vs Start of week" = today's plan against one older plan, straight (index → planHistory → cmp)
+  const CM=(wk==='yest'||wk==='start')?((h.cmp||{})[wk]||null):wk==='pick'?((h.cmpAll||{})[chg.pick]||null):null;
+  const cmpIts=c=>!c?[]:c.items.map(it=>{const days=it.days.map(d=>({inv:d.inv,first:null,start:d.from,end:d.to,delta:Math.round((d.to-d.from)*100)/100,ev:[{day:c.b.day,at:c.b.at,from:d.from,to:d.to}]}));
+    return {...it,days,changed:days,delta:days.reduce((a,d)=>a+d.delta,0)};});
+  let its=CM||wk==='yest'||wk==='start'||wk==='pick'?cmpIts(CM):h.items.map(it=>{const days=it.days.filter(d=>chgWeek(d.inv)===wk);const changed=days.filter(d=>d.ev.length);
     return {...it,days,changed,delta:changed.reduce((a,d)=>a+d.delta,0)};}).filter(it=>it.days.length);
   if(chg.q)its=its.filter(it=>(it.code+' '+it.name).toLowerCase().includes(chg.q));
   const withCh=its.filter(it=>it.changed.length).sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta));
   const boxes=withCh.filter(it=>chgUnit(it)==='boxes'),up=boxes.reduce((a,it)=>a+Math.max(0,it.delta),0),dn=boxes.reduce((a,it)=>a+Math.min(0,it.delta),0);
-  const nWk=k=>h.items.filter(it=>it.days.some(d=>chgWeek(d.inv)===k&&d.ev.length)).length;
-  const WK=[['last','Last week'],['this','This week'],['next','Next week']];
+  const nWk=k=>k==='pick'?(((h.cmpAll||{})[chg.pick]||{}).items||[]).length:k==='yest'||k==='start'?(((h.cmp||{})[k]||{}).items||[]).length:h.items.filter(it=>it.days.some(d=>chgWeek(d.inv)===k&&d.ev.length)).length;
+  const WK=[['yest','vs Yesterday'],['start','vs Monday'],['pick','📅 Pick a day'],['last','Last week'],['this','This week'],['next','Next week']];
+  const pTxt=x=>x?dShort(x.day).replace(/, \w+ /,' ')+(x.at?' '+timeTxt(x.at):''):'—';
+  const wkSn=k=>{const m=new Date(h.mon+'T12:00:00');if(k==='last')m.setDate(m.getDate()-7);if(k==='next')m.setDate(m.getDate()+7);
+    const a=new Date(m),b=new Date(m);b.setDate(b.getDate()+6);const f=x=>(x.getMonth()+1)+'/'+x.getDate();return f(a)+'–'+f(b);};
+  const cmpLine=CM?`📅 Comparing the plan of <b>${pTxt(CM.a)}</b> → <b>${pTxt(CM.b)}</b> (production days from today on)`
+    :wk==='pick'?'📅 Pick the day to compare with today\'s plan ↓':(wk==='yest'||wk==='start')?'⚠ Not enough saved plans to compare yet.'
+    :`📅 Inv Dates ${wkSn(wk)} · each day: its first plan → the last plan before its production day · plans read: ${h.snaps.length?pTxt(h.snaps[0])+' … '+pTxt(h.snaps[h.snaps.length-1]):'—'}`;
   // Nov 23: one row per item, the days across (Inv Date). Each cell: plan before → now and the difference.
   // Short items always first: the stock doesn't reach the plan (from By item's day-by-day plan). Red cell = it went up and that day is short.
   const R={};((data&&data.rows)||[]).forEach(r=>(r.codes||[r.base]).concat([r.base]).forEach(c=>R[c]=r));
@@ -1531,7 +1591,9 @@ function renderChg(){
   const quiet=its.filter(it=>!it.changed.length);
   body.innerHTML=`<div class="fri" style="line-height:1.5">
       <b>What changed in the ${PLAN_NAME}</b> — by Inv Date (the day on the sheet). One photo of the plan per day (the last one uploaded that day); only days still ahead are compared, so what was already produced is not a change.
-      <div style="margin-top:6px">${boxes.length?`Boxes, ${WK.find(x=>x[0]===wk)[1].toLowerCase()}: <span class="up">${chgSign(up)} more</span> · <span class="dn">${chgSign(dn)} less</span> · ${withCh.length} item(s) changed`:'No changes in this week so far.'}</div>
+      <div style="margin-top:6px">${boxes.length?`Boxes, ${(WK.find(x=>x[0]===wk)||['',''])[1].toLowerCase()}: <span class="up">${chgSign(up)} more</span> · <span class="dn">${chgSign(dn)} less</span> · ${withCh.length} item(s) changed`:'No changes in this week so far.'}</div>
+      <div style="margin-top:6px;font-size:13px">${cmpLine}</div>
+      ${wk==='pick'?`<select style="margin-top:6px;padding:8px;border-radius:10px;border:1px solid var(--border,#ccc);font-size:15px" onchange="chg.pick=this.value;renderChg()"><option value="">— choose a day —</option>${Object.keys(h.cmpAll||{}).sort().reverse().map(dy=>{const sn=(h.snaps||[]).find(x=>x.day===dy);return `<option value="${dy}"${chg.pick===dy?' selected':''}>${esc(pTxt(sn||{day:dy}))}</option>`;}).join('')}</select>`:''}
       <div class="mut" style="font-size:12px;margin-top:4px">Keeps last week and this week. Days that appear because the plan reaches further ahead are "first planned", not a change.</div>
       <div style="margin-top:8px"><button class="refresh" onclick="chgExcel()">⬇ Excel</button></div></div>
     <div class="cats">${WK.map(([k,l])=>`<button class="cat${wk===k?' on':''}" onclick="chg.wk='${k}';renderChg()">${l}<i>${nWk(k)}</i></button>`).join('')}</div>

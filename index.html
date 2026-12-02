@@ -5219,6 +5219,23 @@ async function planHistory(){
     if(!it.code)return;   // only this plant's catalog
     out.items.push({code,name:it.name||'',cat:it.cat||'',days});
   });
+  // Dec 2 (Julian): two straight comparisons — today's plan vs YESTERDAY's plan, and vs the plan at the START of the week
+  // (Monday's last plan; no Monday plan → the first one of the week). Only Inv Dates whose production day is today or later
+  // (what was produced yesterday leaves "Open Cs" — not a change). An Inv Date the older plan did not reach yet = first planned, skipped.
+  const pair=(a,b)=>{if(!a||!b||a===b)return null;const res=[];
+    all.forEach(code=>{const it=items.get(code);if(!it||!it.code)return;const A=a.codes[code]||{},B=b.codes[code]||{},days=[];
+      [...new Set([...Object.keys(A),...Object.keys(B)])].sort().forEach(inv=>{
+        if(inv>a.maxInv)return;if(prodDay(inv)<b.day)return;
+        const f=Math.round((A[inv]||0)*100)/100,t2=Math.round((B[inv]||0)*100)/100;if(Math.abs(t2-f)>=0.5)days.push({inv,from:f,to:t2});});
+      if(days.length)res.push({code,name:it.name||'',cat:it.cat||'',days});});
+    return {a:{day:a.day,at:a.at},b:{day:b.day,at:b.at},items:res};};
+  const B=snaps[snaps.length-1],monIso=iso(mon);
+  const prevS=B?[...snaps].reverse().find(x=>x.day<B.day):null;
+  let wkS=B?(snaps.filter(x=>x.day===monIso).pop()||snaps.find(x=>x.day>=monIso&&x.day<B.day)):null;
+  if(!wkS&&B)wkS=[...snaps].reverse().find(x=>x.day<monIso&&x.day<B.day)||null;
+  out.cmp={yest:pair(prevS,B),start:pair(wkS,B)};
+  // 📅 Pick a day: today's plan against ANY saved day (one photo per day)
+  out.cmpAll={};if(B)snaps.forEach(x=>{if(x.day<B.day){const c=pair(x,B);if(c)out.cmpAll[x.day]=c;}});
   return out;
 }
 async function ensurePlanDm(){
@@ -8448,7 +8465,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.02d';
+const APP_VERSION='2026.12.02f';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
