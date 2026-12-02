@@ -6955,8 +6955,9 @@ function openPoReceive(key,opt){
     <button type="button" class="po-btn" style="margin:4px 0 10px" onclick="poAddExtra()">${isManual?'＋ Add another item':'＋ Item not on the PO'}</button>${dl}
     <label>📷 BOL / PO photos <span style="font-weight:400;color:var(--text3)">(one photo per page, signed — what came, what's missing, anything extra)</span></label>
     <div id="po-photos" style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0"></div>
-    <button type="button" class="po-btn" style="margin:0 0 10px" onclick="document.getElementById('po-photo-in').click()">📷 Add photo</button>
-    <input type="file" id="po-photo-in" accept="image/*" capture="environment" multiple style="display:none" onchange="poAddPhotos(this)">
+    <div class="po-quick" style="margin:0 0 10px"><button type="button" class="po-btn" onclick="document.getElementById('po-photo-in').click()">📷 Camera</button><button type="button" class="po-btn" onclick="document.getElementById('po-photo-pick').click()">🖼 Browse</button></div>
+    <input type="file" id="po-photo-in" accept="image/*" capture="environment" style="display:none" onchange="poAddPhotos(this)">
+    <input type="file" id="po-photo-pick" accept="image/*" multiple style="display:none" onchange="poAddPhotos(this)">
     <label>Notes (BOL #, damage, short pallets…)</label>
     <textarea class="po-note" id="po-note">${poEsc(prev?prev.notes:'')}</textarea>
     <label>Received by</label>
@@ -7256,7 +7257,7 @@ function openPoReport(key){
   document.getElementById('po-modal-body').innerHTML=`
     <div class="po-report-wrap">${poReportHtml(r)}</div>
     <div class="po-quick" style="margin-top:10px;align-items:center">${spLine}</div>
-    ${r.notArrived?'':r.photos?`<div class="po-quick" style="margin-top:8px;align-items:center"><span class="po-tag">📷 ${r.photos} BOL photo${r.photos>1?'s':''} on this device</span><button class="po-btn" onclick="bolPdf('${poEsc(key)}')">📄 BOL PDF</button></div>`:`<div class="po-hint" style="margin-top:8px">📷 No BOL photo yet — tap <b>✎ Edit count</b> → <b>📷 Add photo</b>.</div>`}
+    ${r.notArrived?'':r.photos?`<div class="po-quick" style="margin-top:8px;align-items:center"><span class="po-tag">📷 ${r.photos} BOL photo${r.photos>1?'s':''} on this device</span><button class="po-btn" onclick="bolPdf('${poEsc(key)}')">📄 BOL PDF</button></div>`:`<div class="po-hint" style="margin-top:8px">📷 No BOL photo yet — tap <b>✎ Edit count</b> → <b>📷 Camera</b> or <b>🖼 Browse</b>.</div>`}
     <label style="margin-top:8px">Send to <span style="color:var(--text3);font-size:10px">(email of the Procurement team · separate several with commas)</span></label>
     <input type="email" id="po-sendto" value="${poEsc(poSendTo())}" placeholder="name@schweidandsons.com" autocomplete="email" onchange="poSaveSendTo(this.value)">
     <div class="po-quick" style="margin-top:8px"><button class="po-btn pri" onclick="emailPoReport()">✉ Email</button><button class="po-btn pri" style="background:#5059c9" onclick="teamsPoReport()">💬 Teams</button><button class="po-btn" onclick="downloadPoReport()">⬇ Save PDF</button><button class="po-btn" onclick="printPoReport()">🖨 Print</button></div>
@@ -8440,7 +8441,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.02b';
+const APP_VERSION='2026.12.02c';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
