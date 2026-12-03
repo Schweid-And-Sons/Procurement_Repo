@@ -7206,7 +7206,7 @@ function poRowHtml(l,i,p0){
   p0=p0||{};const it=ITEMS.find(x=>x.code===l.code);const pu=l.extra?0:palletUnits(l.code);
   const inp=(kind,v,ph)=>`<input type="text" class="po-cnt po-${kind}" id="po-${kind}-${i}" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off" placeholder="${ph}" value="${v!=null?v:''}" oninput="this.classList.remove('po-missing');poUpdDiff(${i})">`;
   const bef=_poForm.before[l.code];
-  const item=l.extra?`<div style="position:relative"><input type="text" class="po-xcode" id="po-code-${i}" placeholder="Code or name" value="${poEsc(l.code||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="_poForm.lines[${i}].code=this.value.trim().toUpperCase();poXSearch(${i},this.value)" onfocus="poXSearch(${i},this.value)" onblur="setTimeout(()=>poXHide(${i}),250)"><div class="po-xsug" id="po-xs-${i}" style="display:none"></div></div><span class="po-nm" id="po-xn-${i}">${l.code&&ITEMS.find(x=>x.code===l.code)?poEsc(ITEMS.find(x=>x.code===l.code).name)+' · ':''}Not on the PO <button type="button" class="po-xdel" title="Remove this extra line" onclick="poDelExtra(${i})">✕ Remove</button></span>`
+  const item=l.extra?`<div style="position:relative"><input type="text" class="po-xcode" id="po-code-${i}" placeholder="Item code…" name="wms-item-${i}" value="${poEsc(l.code||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="_poForm.lines[${i}].code=this.value.trim().toUpperCase();poXSearch(${i},this.value)" onfocus="poXSearch(${i},this.value)" onblur="setTimeout(()=>poXHide(${i}),250)"><div class="po-xsug" id="po-xs-${i}" style="display:none"></div></div><span class="po-nm" id="po-xn-${i}">${l.code&&ITEMS.find(x=>x.code===l.code)?poEsc(ITEMS.find(x=>x.code===l.code).name)+' · ':''}Not on the PO <button type="button" class="po-xdel" title="Remove this extra line" onclick="poDelExtra(${i})">✕ Remove</button></span>`
     :`<span class="po-code">${poEsc(l.code)}</span><span class="po-nm">${poEsc(it?it.name:l.desc)}</span>`;
   return `<tr${l.extra?' class="po-extra"':''}><td>${item}</td>
     <td data-l="Ordered">${l.extra?`<input type="text" class="po-cnt po-ord" id="po-ord-${i}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Ordered?" value="${l.ordX!=null?l.ordX:''}" oninput="poUpdDiff(${i})" title="If it IS on the PO, type what was ordered (optional)">`:`<b>${l.ordered!=null?l.ordered.toLocaleString():'—'}</b>`}${pu&&l.ordered!=null?`<span class="po-bef" style="color:var(--accent)">= ${poPalletsTxt(l.code,l.ordered)}</span>`:''}${bef?`<span class="po-bef">already rec. ${bef.toLocaleString()}</span>`:''}</td>
@@ -8562,7 +8562,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.03l';
+const APP_VERSION='2026.12.03m';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
@@ -8573,8 +8573,13 @@ document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
     document.body.classList.toggle('kb-open',kb);
     document.documentElement.style.setProperty('--vvh',vv.height+'px');
     document.documentElement.style.setProperty('--vvt',vv.offsetTop+'px');
-    if(kb){const a=document.activeElement;if(a&&a.closest&&a.closest('.modal'))setTimeout(()=>a.scrollIntoView({block:'center',behavior:'smooth'}),60);}
+    // Dec 3 (Julian): this ran on EVERY keyboard resize (suggestion bar, autofill bar…) while typing → the form jumped.
+    // Now only when the keyboard opens, and only if the box is really hidden behind it.
+    if(kb&&!wasKb){const a=document.activeElement;if(a&&a.closest&&a.closest('.modal'))setTimeout(()=>{const r=a.getBoundingClientRect();
+      if(r.top<vv.offsetTop+8||r.bottom>vv.offsetTop+vv.height-8)a.scrollIntoView({block:'nearest',behavior:'smooth'});},80);}
+    wasKb=kb;
   };
+  let wasKb=false;
   vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);
 })();
 function toggleActions(force){
