@@ -970,8 +970,8 @@
   /* Dec 3 (Julian): on the iPhone, with the keyboard up, the page behind showed between the form and the keyboard and the form
      looked cut in half → while typing, the window fills the whole space above the keyboard (solid background, no gap) */
   @media (max-width:700px){
-    body.kb-open .modal-overlay:not(.hidden){padding:0!important;background:var(--bg,#f2f2f7)!important;}
-    body.kb-open .modal-overlay:not(.hidden)>.modal{height:var(--vvh,100vh)!important;max-height:var(--vvh,100vh)!important;border-radius:0!important;padding-bottom:24px!important;}
+    body.kb-open .modal-overlay:not(.hidden){top:0!important;bottom:0!important;height:auto!important;padding:0!important;align-items:flex-start!important;background:var(--bg,#f2f2f7)!important;}
+    body.kb-open .modal-overlay:not(.hidden)>.modal{margin:var(--vvt,0px) 0 auto 0!important;position:relative!important;top:0!important;bottom:auto!important;height:var(--vvh,100vh)!important;max-height:var(--vvh,100vh)!important;border-radius:0!important;padding-bottom:24px!important;overscroll-behavior:contain;}
   }
   .modal-item-card{flex-direction:row!important;flex-wrap:wrap;align-items:baseline;column-gap:8px;padding:10px 12px!important;}
   .modal-item-card .mic-phys{flex-basis:100%;}
@@ -1179,7 +1179,7 @@
   .po-bef{display:block;font-size:10px;color:var(--text3);font-weight:500;}
   .po-lines tr.po-extra td{background:color-mix(in srgb,#ff9500 8%,transparent);}
   .po-xcode{width:150px!important;margin:0!important;padding:8px 10px!important;font-size:15px!important;}
-  .po-xsug{position:static;width:100%;max-width:420px;background:var(--card,#fff);border:1px solid var(--border,#ccc);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);margin-top:4px}
+  .po-xsug{position:static;width:100%;max-width:420px;max-height:228px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:var(--card,#fff);border:1px solid var(--border,#ccc);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);margin-top:4px}
   .po-xsug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--border,#eee);background:none;padding:10px 12px;font-size:15px;color:inherit}
   .po-xsug button span{display:block;font-size:12px;color:var(--text3,#777);margin-top:2px}
   @media (pointer:coarse){#po-modal-body input,#po-modal-body textarea,#po-modal-body select,.po-lines input.po-cnt{font-size:16px!important}}
@@ -8568,7 +8568,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.03o';
+const APP_VERSION='2026.12.03p';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
