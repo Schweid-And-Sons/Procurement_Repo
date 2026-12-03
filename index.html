@@ -7016,16 +7016,42 @@ async function poAddPhotos(inp){const fs=[...(inp.files||[])];inp.value='';if(!_
 function poDrawPhotos(){const el=document.getElementById('po-photos');if(!el||!_poForm)return;const ps=_poForm.photos||[];
   el.innerHTML=ps.length?ps.map((p,i)=>`<div style="position:relative"><img src="${p.src}" alt="page ${i+1}" style="width:72px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--border)"><button type="button" onclick="_poForm.photos.splice(${i},1);poDrawPhotos()" aria-label="Remove photo" style="position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:12px;border:0;background:#ff3b30;color:#fff;font-weight:700">✕</button><div style="font-size:10px;text-align:center;color:var(--text3)">page ${i+1}</div></div>`).join('')
     :'<div style="font-size:12px;color:var(--text3)">No photos yet</div>';}
-const bolVendorName=v=>{const k=reoVendorKey(v);return k?k.charAt(0)+k.slice(1).toLowerCase():'PO';};
-const bolFileName=r=>(bolVendorName(r.vendor)+' '+String(r.po||'NO PO').replace(/[\\/:*?"<>|]/g,'')+' '+String(r.due||r.ts).slice(5,10).replace('-','')+(deliveryOf(r.key)>1?' d'+deliveryOf(r.key):'')+'.pdf');
-async function bolPdf(key){const r=poGetR(key);let o=null;try{o=await bolGet(key);}catch(e){}
-  if(!r||!o||!o.photos||!o.photos.length){showToast('No BOL photos on this device for this PO.','error');return;}
+/* Dec 3 (Julian): names and folders exactly like each plant already files its BOLs in SharePoint
+   (Sitio de comunicación → Documentos → PROCUREMENT):
+   NJ  NJ BOLs/2026/DECEMBER/DEC 2/               "SONIC PO YZ-26-28236 12.2.26_0001.pdf"   (no PO → "SONIC 12.2.26_0001.pdf")
+   GA  Direct Material Bol's GA/2026/Dec 2026/12-02-2026/   "12-02-2026 sonic PO YZ-26-28525.pdf"   (GA didn't put the PO — now it does)
+   2nd truck of the same PO: _0002 (NJ) / (2) (GA). The day = the day it was received in the app. */
+const BOL_FLOW_URL='';   // ☁️ flow "WMS_BOL_Upload" (HTTP trigger, Julian's account) — paste its URL here; empty = no upload, PDF by hand
+const BOL_MON=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+const bolVendorName=v=>{let k=reoVendorKey(v)||'';if(k==='CRYOVAC'||/SEALED AIR/i.test(v||''))k='SEALED AIR';return k.split(/\s+/).slice(0,2).join(' ')||'PO';};
+function bolInfo(r,plant){const d=new Date(r.ts||Date.now()),y=d.getFullYear(),m=d.getMonth(),dd=d.getDate(),n=deliveryOf(r.key)||1;
+  const po=String(r.po||'').replace(/[\\/:*?"<>|#%]/g,'').trim(),v=bolVendorName(r.vendor);
+  if(plant==='GA'){const ds=String(m+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0')+'-'+y;
+    return {path:"PROCUREMENT/Direct Material Bol's GA/"+y+'/'+BOL_MON[m].slice(0,1)+BOL_MON[m].slice(1,3).toLowerCase()+' '+y+'/'+ds,
+      name:ds+' '+v.toLowerCase()+(po?' PO '+po:'')+(n>1?' ('+n+')':'')+'.pdf'};}
+  const ds=(m+1)+'.'+dd+'.'+String(y).slice(2);
+  return {path:'PROCUREMENT/NJ BOLs/'+y+'/'+BOL_MON[m]+'/'+BOL_MON[m].slice(0,3)+' '+dd,
+    name:v+(po?' PO '+po:'')+' '+ds+'_'+String(n).padStart(4,'0')+'.pdf'};}
+const bolFileName=r=>bolInfo(r,currentPlant).name;
+async function bolMake(key){const r=poGetR(key);let o=null;try{o=await bolGet(key);}catch(e){}
+  if(!r||!o||!o.photos||!o.photos.length)return null;
   await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>!!(window.jspdf&&window.jspdf.jsPDF));
   const pdf=new window.jspdf.jsPDF({orientation:'p',unit:'pt',format:'letter'});
   o.photos.forEach((p,i)=>{if(i)pdf.addPage('letter','p');const W=572,H=752,k=Math.min(W/p.w,H/p.h);pdf.addImage(p.src,'JPEG',20+(W-p.w*k)/2,20,p.w*k,p.h*k);});
-  const blob=pdf.output('blob'),name=bolFileName(r);
-  try{const file=new File([blob],name,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return;}}catch(e){if(e&&e.name==='AbortError')return;}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+  const inf=bolInfo(r,o.plant||currentPlant);return {r,o,blob:pdf.output('blob'),name:inf.name,path:inf.path,plant:o.plant||currentPlant};}
+async function bolPdf(key){const x=await bolMake(key);if(!x){showToast('No BOL photos on this device for this PO.','error');return;}
+  try{const file=new File([x.blob],x.name,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:x.name});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(x.blob);a.download=x.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+// ☁️ send the PDF to the BOL folder of the plant (the flow creates the month/day folders when they don't exist)
+async function bolUpload(key,quiet){if(!BOL_FLOW_URL){if(!quiet)showToast('☁️ The upload flow is not connected yet — use 📄 BOL PDF and upload it by hand.','error');return false;}
+  const x=await bolMake(key);if(!x){if(!quiet)showToast('No BOL photos on this device for this PO.','error');return false;}
+  try{const b64=await new Promise((ok,bad)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=()=>bad(f.error);f.readAsDataURL(x.blob);});
+    const res=await fetch(BOL_FLOW_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plant:x.plant,path:x.path,fileName:x.name,po:x.r.po||'',vendor:x.r.vendor||'',contentBase64:b64})});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    x.o.up={at:new Date().toISOString(),path:x.path+'/'+x.name};await bolPut(x.o);
+    showToast('☁️ BOL saved in SharePoint · '+x.name,'success');try{if(typeof openPoReport==='function'&&document.getElementById('po-overlay')&&!document.getElementById('po-overlay').classList.contains('hidden'))openPoReport(key);}catch(e){}
+    return true;}
+  catch(e){showToast('☁️ Could not upload the BOL ('+e.message+'). Try again with ☁️ Upload, or use 📄 BOL PDF.','error');return false;}}
 /* ---------- Receiving calendar ----------
    One month at a glance: for each day, the POs that were due and what happened to them
    (✓ received OK · ⚠ differences · ✕ not arrived · ○ not checked yet). Tap a day to open it.
@@ -7209,7 +7235,7 @@ function savePoReceipt(notArrived){
   const r={key:f.key,po:f.po,vendor:f.vendor,due:f.due,plant:currentPlant,ts:new Date().toISOString(),by,notes:nt,notArrived:!!notArrived,inCnt,lines};
   if(f.prev&&(f.prev.spAt||f.prev.remote))r.spPrev=f.prev.spAt||f.prev.ts;   // was in SharePoint before this edit → needs saving again
   const ph=notArrived?[]:(f.photos||[]);r.photos=ph.length;
-  if(ph.length)bolPut({key:f.key,po:f.po,vendor:f.vendor,due:f.due,plant:currentPlant,photos:ph,at:r.ts}).catch(e=>showToast('⚠ Photos not saved on this device: '+e.message,'error'));
+  if(ph.length)bolPut({key:f.key,po:f.po,vendor:f.vendor,due:f.due,plant:currentPlant,photos:ph,at:r.ts}).then(()=>{if(BOL_FLOW_URL)setTimeout(()=>bolUpload(f.key,true),300);}).catch(e=>showToast('⚠ Photos not saved on this device: '+e.message,'error'));
   else bolDel(f.key).catch(()=>{});
   all[f.key]=r;saveReceipts(all);
   const s=receiptStatus(r);
@@ -7281,12 +7307,13 @@ function openPoReport(key){
   document.getElementById('po-modal-body').innerHTML=`
     <div class="po-report-wrap">${poReportHtml(r)}</div>
     <div class="po-quick" style="margin-top:10px;align-items:center">${spLine}</div>
-    ${r.notArrived?'':r.photos?`<div class="po-quick" style="margin-top:8px;align-items:center"><span class="po-tag">📷 ${r.photos} BOL photo${r.photos>1?'s':''} on this device</span><button class="po-btn" onclick="bolPdf('${poEsc(key)}')">📄 BOL PDF</button></div>`:`<div class="po-hint" style="margin-top:8px">📷 No BOL photo yet — tap <b>✎ Edit count</b> → <b>📷 Camera</b> or <b>🖼 Browse</b>.</div>`}
+    ${r.notArrived?'':r.photos?`<div class="po-quick" style="margin-top:8px;align-items:center"><span class="po-tag">📷 ${r.photos} BOL photo${r.photos>1?'s':''} on this device</span><button class="po-btn" onclick="bolPdf('${poEsc(key)}')">📄 BOL PDF</button>${BOL_FLOW_URL?`<button class="po-btn" onclick="bolUpload('${poEsc(key)}')">☁️ Upload</button>`:''}<span class="po-tag" id="bol-up-${poEsc(key).replace(/[^A-Za-z0-9]/g,'')}"></span></div>`:`<div class="po-hint" style="margin-top:8px">📷 No BOL photo yet — tap <b>✎ Edit count</b> → <b>📷 Camera</b> or <b>🖼 Browse</b>.</div>`}
     <label style="margin-top:8px">Send to <span style="color:var(--text3);font-size:10px">(email of the Procurement team · separate several with commas)</span></label>
     <input type="email" id="po-sendto" value="${poEsc(poSendTo())}" placeholder="name@schweidandsons.com" autocomplete="email" onchange="poSaveSendTo(this.value)">
     <div class="po-quick" style="margin-top:8px"><button class="po-btn pri" onclick="emailPoReport()">✉ Email</button><button class="po-btn pri" style="background:#5059c9" onclick="teamsPoReport()">💬 Teams</button><button class="po-btn" onclick="downloadPoReport()">⬇ Save PDF</button><button class="po-btn" onclick="printPoReport()">🖨 Print</button></div>
     <div class="modal-actions"><button class="btn-clear" onclick="openPoReceive('${poEsc(key)}',{edit:true})">✎ Edit count</button><button class="po-btn" onclick="poClearReceipt('${poEsc(key)}')" title="Remove this report: the PO is back to To check">↺ Not checked</button>${r.notArrived?'':`<button class="po-btn" onclick="openPoReceive('${poEsc(base)}|d${nextD}',{edit:true})">＋ Another delivery</button>`}<button class="btn-cancel" onclick="closePoModal()">Close</button></div>`;
   document.getElementById('po-overlay').classList.remove('hidden');
+  if(r&&r.photos)bolGet(key).then(o=>{const el=document.getElementById('bol-up-'+String(key).replace(/[^A-Za-z0-9]/g,''));if(el&&o&&o.up)el.textContent='☁️ in SharePoint';}).catch(()=>{});
 }
 async function buildPoPDF(r){
   await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>!!window.html2canvas);
@@ -8465,7 +8492,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.02f';
+const APP_VERSION='2026.12.03a';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
