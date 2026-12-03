@@ -7037,7 +7037,15 @@ async function bolMake(key){const r=poGetR(key);let o=null;try{o=await bolGet(ke
   if(!r||!o||!o.photos||!o.photos.length)return null;
   await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>!!(window.jspdf&&window.jspdf.jsPDF));
   const pdf=new window.jspdf.jsPDF({orientation:'p',unit:'pt',format:'letter'});
-  o.photos.forEach((p,i)=>{if(i)pdf.addPage('letter','p');const W=572,H=752,k=Math.min(W/p.w,H/p.h);pdf.addImage(p.src,'JPEG',20+(W-p.w*k)/2,20,p.w*k,p.h*k);});
+  // Dec 3 (Julian): first the BOL / PO photos (signed paper), then the Receiving report (what came, missing, extra, notes)
+  let first=true;
+  o.photos.forEach(p=>{if(!first)pdf.addPage('letter','p');first=false;const W=572,H=752,k=Math.min(W/p.w,H/p.h);pdf.addImage(p.src,'JPEG',20+(W-p.w*k)/2,20,p.w*k,p.h*k);});
+  try{await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>!!window.html2canvas);
+    const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;width:700px;background:#fff;';
+    host.innerHTML=poReportHtml(r);document.body.appendChild(host);
+    try{const c=await window.html2canvas(host.firstElementChild,{scale:2,backgroundColor:'#ffffff',logging:false});
+      const W=572,h=c.height*W/c.width;if(!first)pdf.addPage('letter','p');pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',20,20,W,Math.min(h,752));first=false;}
+    finally{host.remove();}}catch(e){console.warn('BOL report page',e);}
   const inf=bolInfo(r,o.plant||currentPlant);return {r,o,blob:pdf.output('blob'),name:inf.name,path:inf.path,plant:o.plant||currentPlant};}
 async function bolPdf(key){const x=await bolMake(key);if(!x){showToast('No BOL photos on this device for this PO.','error');return;}
   try{const file=new File([x.blob],x.name,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:x.name});return;}}catch(e){if(e&&e.name==='AbortError')return;}
@@ -8492,7 +8500,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.03b';
+const APP_VERSION='2026.12.03d';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
