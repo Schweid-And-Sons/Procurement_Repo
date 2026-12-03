@@ -7021,7 +7021,7 @@ function poDrawPhotos(){const el=document.getElementById('po-photos');if(!el||!_
    NJ  NJ BOLs/2026/DECEMBER/DEC 2/               "SONIC PO YZ-26-28236 12.2.26_0001.pdf"   (no PO → "SONIC 12.2.26_0001.pdf")
    GA  Direct Material Bol's GA/2026/Dec 2026/12-02-2026/   "12-02-2026 sonic PO YZ-26-28525.pdf"   (GA didn't put the PO — now it does)
    2nd truck of the same PO: _0002 (NJ) / (2) (GA). The day = the day it was received in the app. */
-const BOL_FLOW_URL='';   // ☁️ flow "WMS_BOL_Upload" (HTTP trigger, Julian's account) — paste its URL here; empty = no upload, PDF by hand
+const BOL_FLOW_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/18/workflows/d2a749a2e2e6402b926ae77eabc3b674/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=5rF3rLv6rzrtGYg_dX-XsBjHzlwglQo58U44XLB5Fck';   // ☁️ flow "WMS_BOL_Upload" (HTTP trigger, Julian's account) — paste its URL here; empty = no upload, PDF by hand
 const BOL_MON=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 const bolVendorName=v=>{let k=reoVendorKey(v)||'';if(k==='CRYOVAC'||/SEALED AIR/i.test(v||''))k='SEALED AIR';return k.split(/\s+/).slice(0,2).join(' ')||'PO';};
 function bolInfo(r,plant){const d=new Date(r.ts||Date.now()),y=d.getFullYear(),m=d.getMonth(),dd=d.getDate(),n=deliveryOf(r.key)||1;
@@ -8492,7 +8492,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.03a';
+const APP_VERSION='2026.12.03b';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
