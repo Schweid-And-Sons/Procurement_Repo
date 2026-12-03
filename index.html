@@ -6903,7 +6903,10 @@ function isGhost(r){
 /* Nov 25 (Julian): put a PO back to "To check" (no report) — on every device, through SharePoint */
 /* Dec 3 (Julian): a truck typed by hand (not in Yooz, e.g. a test) couldn't be deleted → removes every delivery of it,
    on every device (same as "Not checked"), and its BOL photos on this device */
-function poDeleteManual(base){const ds=deliveriesFor(base);if(!ds.length)return;const r0=ds[0];
+function poDeleteManual(base){try{poDeleteManual0(base);}catch(e){showToast('Could not delete: '+e.message,'error');}}
+function poDeleteManual0(base){base=baseKeyOf(base);let ds=deliveriesFor(base);
+  if(!ds.length){const r=poGetR(base)||poGetR(_poKey||'');if(r)ds=[r];}
+  if(!ds.length){showToast('This report was not found on this device — tap ⟳ and try again.','error');return;}const r0=ds[0];
   const p=prompt('PIN to DELETE '+r0.po+' ('+r0.vendor+'):','');if(p==null)return;if(p!==getPin()){showToast('Wrong PIN','error');return;}
   if(!confirm('Delete '+r0.po+' ('+r0.vendor+')?\n\nIt is a PO typed by hand (not in Yooz). Its receiving report'+(ds.length>1?'s ('+ds.length+' deliveries)':'')+' disappear on every device. Its BOL PDF is removed from SharePoint too (if this device uploaded it).'))return;
   const all=loadReceipts(),ts=new Date().toISOString(),by=(localStorage.getItem('wms_receiver_name')||''),up=[];
@@ -6917,6 +6920,8 @@ function poDeleteManual(base){const ds=deliveriesFor(base);if(!ds.length)return;
   saveReceipts(all);addLog('RECEIVE','PO '+r0.po+' · '+r0.vendor+' — deleted (typed by hand)');
   closePoModal();renderPoView(true);showToast('🗑 '+r0.po+' deleted','success');
   if(RECEIVING_FLOW_URL)Promise.all(up.map(t=>poUpload(t))).then(()=>{if(currentView==='po')renderPoView(true);}).catch(e=>poUpErr(e));}
+function poIsManualKey(key){try{const b=baseKeyOf(key);if(poGroups(true).concat(poGroups()).some(g=>g.key===b))return false;
+  const r=poGetR(key);return !!r&&(r.lines||[]).every(l=>l.extra);}catch(e){return false;}}
 function poClearReceipt(key){const r=allReceipts()[key];if(!r)return;
   const p=prompt('PIN to put '+r.po+' back to "To check":','');if(p==null)return;if(p!==getPin()){showToast('Wrong PIN','error');return;}
   if(!confirm('Put '+r.po+' ('+r.vendor+') back to "To check"?\n\nThis receiving report is removed on every device. You can check the truck again.'))return;
@@ -7355,7 +7360,7 @@ function openPoReport(key){
     <label style="margin-top:8px">Send to <span style="color:var(--text3);font-size:10px">(email of the Procurement team · separate several with commas)</span></label>
     <input type="email" id="po-sendto" value="${poEsc(poSendTo())}" placeholder="name@schweidandsons.com" autocomplete="email" onchange="poSaveSendTo(this.value)">
     <div class="po-quick" style="margin-top:8px"><button class="po-btn pri" onclick="emailPoReport()">✉ Email</button><button class="po-btn pri" style="background:#5059c9" onclick="teamsPoReport()">💬 Teams</button><button class="po-btn" onclick="downloadPoReport()">⬇ Save PDF</button><button class="po-btn" onclick="printPoReport()">🖨 Print</button></div>
-    <div class="modal-actions"><button class="btn-clear" onclick="openPoReceive('${poEsc(key)}',{edit:true})">✎ Edit count</button><button class="po-btn" onclick="poClearReceipt('${poEsc(key)}')" title="Remove this report: the PO is back to To check">↺ Not checked</button>${r.notArrived?'':`<button class="po-btn" onclick="openPoReceive('${poEsc(base)}|d${nextD}',{edit:true})">＋ Another delivery</button>`}<button class="btn-cancel" onclick="closePoModal()">Close</button></div>`;
+    <div class="modal-actions"><button class="btn-clear" onclick="openPoReceive('${poEsc(key)}',{edit:true})">✎ Edit count</button><button class="po-btn" onclick="poClearReceipt('${poEsc(key)}')" title="Remove this report: the PO is back to To check">↺ Not checked</button>${poIsManualKey(key)?`<button class="po-btn" style="color:var(--danger)" onclick="poDeleteManual('${poEsc(baseKeyOf(key))}')">🗑 Delete (PIN)</button>`:''}${r.notArrived?'':`<button class="po-btn" onclick="openPoReceive('${poEsc(base)}|d${nextD}',{edit:true})">＋ Another delivery</button>`}<button class="btn-cancel" onclick="closePoModal()">Close</button></div>`;
   document.getElementById('po-overlay').classList.remove('hidden');
   if(r&&r.photos)bolGet(key).then(o=>{const el=document.getElementById('bol-up-'+String(key).replace(/[^A-Za-z0-9]/g,''));if(el&&o&&o.up)el.textContent='☁️ in SharePoint';}).catch(()=>{});
 }
@@ -8536,7 +8541,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.03g';
+const APP_VERSION='2026.12.03h';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
