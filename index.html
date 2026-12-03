@@ -1173,13 +1173,13 @@
   .po-bef{display:block;font-size:10px;color:var(--text3);font-weight:500;}
   .po-lines tr.po-extra td{background:color-mix(in srgb,#ff9500 8%,transparent);}
   .po-xcode{width:150px!important;margin:0!important;padding:8px 10px!important;font-size:15px!important;}
-  .po-xsug{position:absolute;left:0;top:100%;z-index:60;width:300px;max-height:280px;overflow:auto;background:var(--card,#fff);border:1px solid var(--border,#ccc);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);margin-top:4px}
+  .po-xsug{position:static;width:100%;max-width:420px;background:var(--card,#fff);border:1px solid var(--border,#ccc);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);margin-top:4px}
   .po-xsug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--border,#eee);background:none;padding:10px 12px;font-size:15px;color:inherit}
   .po-xsug button span{display:block;font-size:12px;color:var(--text3,#777);margin-top:2px}
   @media (pointer:coarse){#po-modal-body input,#po-modal-body textarea,#po-modal-body select,.po-lines input.po-cnt{font-size:16px!important}}
   @media (pointer:fine){   /* PC: smaller, so the code and its name fit */
     .po-xcode{width:170px!important;font-size:13px!important;padding:6px 8px!important}
-    .po-xsug{width:340px}.po-xsug button{font-size:13px;padding:7px 10px}.po-xsug button span{font-size:11.5px}
+    .po-xsug button{font-size:13px;padding:7px 10px}.po-xsug button span{font-size:11.5px}
     .po-extra .po-nm{font-size:11.5px}}
   .po-xs-n{padding:10px 12px;font-size:13px;color:var(--text3,#777)}
   .po-find input{font-size:14px!important;padding:8px 12px!important;height:38px;box-sizing:border-box;}
@@ -1204,7 +1204,7 @@
     .po-lines input.po-cnt{width:calc(100% - 38px)!important;}
     .po-lines td:nth-child(3) input.po-cnt{width:100%!important;}
     .po-lines td:nth-child(2) input.po-cnt{width:96px!important;}   /* Dec 3: "Ordered?" of a line not on the PO took the whole width and squeezed BOL / Count */
-    .po-xcode{width:100%!important;max-width:220px}.po-xsug{width:min(300px,calc(100vw - 60px))}
+    .po-xcode{width:100%!important;max-width:220px}
     .po-lines .po-nm{max-width:none;}
   }
 </style>
@@ -7221,7 +7221,7 @@ function poXSearch(i,v){const box=document.getElementById('po-xs-'+i);if(!box)re
   const m=ITEMS.filter(x=>!x.disc&&(String(x.code).toUpperCase().includes(q)||String(x.name||'').toUpperCase().includes(q)))
     .sort((a,b)=>(String(a.code).toUpperCase().startsWith(q)?0:1)-(String(b.code).toUpperCase().startsWith(q)?0:1)||String(a.code).localeCompare(String(b.code))).slice(0,8);
   if(!m.length){box.innerHTML='<div class="po-xs-n">No item matches</div>';box.style.display='block';return;}
-  box.innerHTML=m.map(x=>`<button type="button" onpointerdown="event.preventDefault();poXPick(${i},'${poEsc(x.code).replace(/'/g,"\\'")}')"><b>${poEsc(x.code)}</b><span>${poEsc(x.name||'')}</span></button>`).join('');box.style.display='block';}
+  box.innerHTML=m.map(x=>`<button type="button" onmousedown="event.preventDefault()" onclick="poXPick(${i},'${poEsc(x.code).replace(/'/g,"\\'")}')"><b>${poEsc(x.code)}</b><span>${poEsc(x.name||'')}</span></button>`).join('');box.style.display='block';}
 function poXHide(i){const b=document.getElementById('po-xs-'+i);if(b)b.style.display='none';}
 function poXPick(i,code){const c=document.getElementById('po-code-'+i);if(c)c.value=code;if(_poForm&&_poForm.lines[i])_poForm.lines[i].code=code;poXHide(i);
   const it=ITEMS.find(x=>x.code===code),n=document.getElementById('po-xn-'+i);if(n&&it)n.firstChild&&n.firstChild.nodeType===3?n.firstChild.textContent=it.name+' · Not on the PO ':n.insertAdjacentText('afterbegin',it.name+' · ');
@@ -8562,7 +8562,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.03m';
+const APP_VERSION='2026.12.03n';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
