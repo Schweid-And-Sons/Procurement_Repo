@@ -1172,7 +1172,11 @@
   .po-st.late{background:color-mix(in srgb,#ff9500 14%,transparent);color:#c76a00;}
   .po-bef{display:block;font-size:10px;color:var(--text3);font-weight:500;}
   .po-lines tr.po-extra td{background:color-mix(in srgb,#ff9500 8%,transparent);}
-  .po-xcode{width:120px!important;margin:0!important;padding:6px 8px!important;font-size:13px!important;}
+  .po-xcode{width:150px!important;margin:0!important;padding:8px 10px!important;font-size:15px!important;}
+  .po-xsug{position:absolute;left:0;top:100%;z-index:60;width:300px;max-height:280px;overflow:auto;background:var(--card,#fff);border:1px solid var(--border,#ccc);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);margin-top:4px}
+  .po-xsug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--border,#eee);background:none;padding:10px 12px;font-size:15px;color:inherit}
+  .po-xsug button span{display:block;font-size:12px;color:var(--text3,#777);margin-top:2px}
+  .po-xs-n{padding:10px 12px;font-size:13px;color:var(--text3,#777)}
   .po-find input{font-size:14px!important;padding:8px 12px!important;height:38px;box-sizing:border-box;}
   .po-find{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;}
   .po-find input[type=text],.po-find input[type=date]{margin:0!important;height:40px!important;padding:0 12px!important;font-size:14px!important;border-radius:10px!important;box-sizing:border-box;width:auto!important;min-width:0;}
@@ -6897,6 +6901,22 @@ function isGhost(r){
   return !!x&&!isPending(x)&&String(x.ts)>=_spSync.from;
 }
 /* Nov 25 (Julian): put a PO back to "To check" (no report) — on every device, through SharePoint */
+/* Dec 3 (Julian): a truck typed by hand (not in Yooz, e.g. a test) couldn't be deleted → removes every delivery of it,
+   on every device (same as "Not checked"), and its BOL photos on this device */
+function poDeleteManual(base){const ds=deliveriesFor(base);if(!ds.length)return;const r0=ds[0];
+  const p=prompt('PIN to DELETE '+r0.po+' ('+r0.vendor+'):','');if(p==null)return;if(p!==getPin()){showToast('Wrong PIN','error');return;}
+  if(!confirm('Delete '+r0.po+' ('+r0.vendor+')?\n\nIt is a PO typed by hand (not in Yooz). Its receiving report'+(ds.length>1?'s ('+ds.length+' deliveries)':'')+' disappear on every device. Its BOL PDF is removed from SharePoint too (if this device uploaded it).'))return;
+  const all=loadReceipts(),ts=new Date().toISOString(),by=(localStorage.getItem('wms_receiver_name')||''),up=[];
+  ds.forEach(r=>{const t={key:r.key,po:r.po,vendor:r.vendor,due:r.due,plant:r.plant||currentPlant,ts,by,notes:'',notArrived:false,cleared:true,lines:[]};all[r.key]=t;up.push(t);
+    // its BOL PDF in SharePoint goes too (only the file the app uploaded — the path is kept on this device), then the photos here
+    bolGet(r.key).then(o=>{const u=o&&o.up&&o.up.path;if(u&&BOL_FLOW_URL){const k=u.lastIndexOf('/');
+        fetch(BOL_FLOW_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',plant:o.plant||currentPlant,path:u.slice(0,k),fileName:u.slice(k+1),po:r.po||'',vendor:r.vendor||'',contentBase64:''})})
+          .then(res=>{if(!res.ok)throw new Error('HTTP '+res.status);showToast('🗑 BOL removed from SharePoint · '+u.slice(k+1),'success');})
+          .catch(e=>showToast('⚠ The BOL is still in SharePoint ('+e.message+') — delete it there: '+u,'error'));}
+      return bolDel(r.key);}).catch(()=>{});});
+  saveReceipts(all);addLog('RECEIVE','PO '+r0.po+' · '+r0.vendor+' — deleted (typed by hand)');
+  closePoModal();renderPoView(true);showToast('🗑 '+r0.po+' deleted','success');
+  if(RECEIVING_FLOW_URL)Promise.all(up.map(t=>poUpload(t))).then(()=>{if(currentView==='po')renderPoView(true);}).catch(e=>poUpErr(e));}
 function poClearReceipt(key){const r=allReceipts()[key];if(!r)return;
   const p=prompt('PIN to put '+r.po+' back to "To check":','');if(p==null)return;if(p!==getPin()){showToast('Wrong PIN','error');return;}
   if(!confirm('Put '+r.po+' ('+r.vendor+') back to "To check"?\n\nThis receiving report is removed on every device. You can check the truck again.'))return;
@@ -6965,13 +6985,16 @@ function openPoReceive(key,opt){
   const lines=(g?g.lines:(src.lines||[]).filter(l=>!l.extra)).map(l=>({code:l.code,raw:l.raw,desc:l.desc,ordered:l.ordered}));
   if(prev)prev.lines.filter(l=>!lines.some(x=>x.code===l.code)).forEach(l=>lines.push({code:l.code,desc:l.desc,ordered:null,ordX:l.extra?null:l.ordered,extra:true}));   // extra / added lines come back on Edit
   const before={};deliveriesFor(base).filter(r=>deliveryOf(r.key)<dn&&!r.notArrived).forEach(r=>r.lines.forEach(l=>{before[l.code]=(before[l.code]||0)+(l.counted||0);}));
-  _poKey=key;_poForm={key,base,dn,po:src.po,vendor:src.vendor,due:src.due,lines,before,prev};
+  // Dec 3 (Julian): a PO typed by hand keeps the vendor typed now (it kept the first one: "Fer" instead of "test")
+  const vend0=isManual&&opt.manual&&opt.manual.vendor?opt.manual.vendor:src.vendor;
+  _poKey=key;_poForm={key,base,dn,po:src.po,vendor:vend0,due:src.due,lines,before,prev};
   let by='';try{by=localStorage.getItem('wms_receiver_name')||'';}catch(e){}
   const pl=prev?Object.fromEntries(prev.lines.map(l=>[l.code,l])):{};
   const dl=`<datalist id="po-items-dl">${ITEMS.filter(i=>!i.disc).map(i=>`<option value="${poEsc(i.code)}">${poEsc(i.name)}</option>`).join('')}</datalist>`;
   document.getElementById('po-modal-body').innerHTML=`
     <h3>Receive · ${poEsc(src.po)}${dn>1?' · delivery '+dn:''}</h3>
-    <div class="modal-loc">${poEsc(src.vendor)} · ${currentPlant} · due ${fmtDay(src.due)}</div>
+    <div class="modal-loc">${isManual?'':poEsc(src.vendor)+' · '}${currentPlant} · due ${fmtDay(src.due)}</div>
+    ${isManual?`<label>Vendor (who sent it)</label><input type="text" id="po-vendor" value="${poEsc(vend0||'')}" autocomplete="off" oninput="_poForm.vendor=this.value.trim()">`:''}
     ${isManual?`<div class="po-hint">This truck is <b>not in the Yooz list</b>. Add each item that came: tap the item box, pick the code, then type the <b>BOL</b> qty (what the paper says) and what you <b>counted</b>.</div>`:''}
     <div class="po-hint"${isManual?' style="display:none"':''}><b>Ordered</b> comes from Yooz. Type the <b>BOL</b> qty (what the supplier says it sent) and what you <b>counted</b>. <b>=</b> copies the BOL into the count.${dn>1?' <b>Already received</b> shows what earlier deliveries brought.':''}</div>${poYoozOther(src.po,lines)}
     <div class="po-quick"${isManual?' style="display:none"':''}><button type="button" class="po-btn ok" onclick="poAllEq()">✓ BOL = ${dn>1?'remaining':'PO'} and count = BOL</button><button type="button" class="po-btn bad" onclick="poNotArrived()">✕ Truck did not arrive</button></div>
@@ -6987,7 +7010,7 @@ function openPoReceive(key,opt){
     <label>Received by</label>
     <input type="text" id="po-by" value="${poEsc(prev&&prev.by?prev.by:by)}" placeholder="Your name" autocomplete="off">
     <div class="modal-actions"><button class="btn-primary" onclick="savePoReceipt()">Save &amp; create report</button><button class="btn-cancel" onclick="closePoModal()">Cancel</button></div>
-    ${isManual?'':`<div style="text-align:right;margin-top:10px"><button class="po-btn" style="color:var(--danger);font-size:12px" onclick="poDeleteWms('${poEsc(baseKeyOf(key))}')">🗑 Delete this PO from the WMS (PIN)</button></div>`}`;
+    <div style="text-align:right;margin-top:10px">${isManual?(prev?`<button class="po-btn" style="color:var(--danger);font-size:12px" onclick="poDeleteManual('${poEsc(baseKeyOf(key))}')">🗑 Delete this report (PIN)</button>`:''):`<button class="po-btn" style="color:var(--danger);font-size:12px" onclick="poDeleteWms('${poEsc(baseKeyOf(key))}')">🗑 Delete this PO from the WMS (PIN)</button>`}</div>`;
   lines.forEach((l,i)=>poUpdDiff(i));
   document.getElementById('po-overlay').classList.remove('hidden');
   if(!lines.length)poAddExtra();
@@ -7157,7 +7180,7 @@ function poRowHtml(l,i,p0){
   p0=p0||{};const it=ITEMS.find(x=>x.code===l.code);const pu=l.extra?0:palletUnits(l.code);
   const inp=(kind,v,ph)=>`<input type="text" class="po-cnt po-${kind}" id="po-${kind}-${i}" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off" placeholder="${ph}" value="${v!=null?v:''}" oninput="this.classList.remove('po-missing');poUpdDiff(${i})">`;
   const bef=_poForm.before[l.code];
-  const item=l.extra?`<input type="text" class="po-xcode" id="po-code-${i}" list="po-items-dl" placeholder="Item code" value="${poEsc(l.code||'')}" autocomplete="off" oninput="_poForm.lines[${i}].code=this.value.trim().toUpperCase()"><span class="po-nm">Not on the PO <button type="button" class="po-xdel" title="Remove this extra line" onclick="poDelExtra(${i})">✕ Remove</button></span>`
+  const item=l.extra?`<div style="position:relative"><input type="text" class="po-xcode" id="po-code-${i}" placeholder="Code or name" value="${poEsc(l.code||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="_poForm.lines[${i}].code=this.value.trim().toUpperCase();poXSearch(${i},this.value)" onfocus="poXSearch(${i},this.value)" onblur="setTimeout(()=>poXHide(${i}),250)"><div class="po-xsug" id="po-xs-${i}" style="display:none"></div></div><span class="po-nm" id="po-xn-${i}">${l.code&&ITEMS.find(x=>x.code===l.code)?poEsc(ITEMS.find(x=>x.code===l.code).name)+' · ':''}Not on the PO <button type="button" class="po-xdel" title="Remove this extra line" onclick="poDelExtra(${i})">✕ Remove</button></span>`
     :`<span class="po-code">${poEsc(l.code)}</span><span class="po-nm">${poEsc(it?it.name:l.desc)}</span>`;
   return `<tr${l.extra?' class="po-extra"':''}><td>${item}</td>
     <td data-l="Ordered">${l.extra?`<input type="text" class="po-cnt po-ord" id="po-ord-${i}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Ordered?" value="${l.ordX!=null?l.ordX:''}" oninput="poUpdDiff(${i})" title="If it IS on the PO, type what was ordered (optional)">`:`<b>${l.ordered!=null?l.ordered.toLocaleString():'—'}</b>`}${pu&&l.ordered!=null?`<span class="po-bef" style="color:var(--accent)">= ${poPalletsTxt(l.code,l.ordered)}</span>`:''}${bef?`<span class="po-bef">already rec. ${bef.toLocaleString()}</span>`:''}</td>
@@ -7165,6 +7188,18 @@ function poRowHtml(l,i,p0){
     <td data-l="Counted" style="white-space:nowrap">${inp('cnt',p0.counted,'Count')}<button type="button" class="po-eq" title="Counted = BOL" onclick="poSetEq(${i})">=</button>${pu?`<div class="po-pal">or <input type="text" id="po-pal-${i}" inputmode="decimal" placeholder="pallets" value="${p0.counted!=null?(p0.counted/pu):''}" oninput="poFromPallets(${i})"> pallets × ${pu.toLocaleString()}</div>`:''}</td>
     <td><span class="po-d" id="po-d-${i}"></span></td></tr>`;
 }
+/* Dec 3 (Julian): the iPad / iPhone keyboard shows the datalist codes but tapping them didn't pick → own list under the box:
+   type part of the code or the name, tap the item */
+function poXSearch(i,v){const box=document.getElementById('po-xs-'+i);if(!box)return;const q=String(v||'').trim().toUpperCase();
+  if(!q){box.style.display='none';box.innerHTML='';return;}
+  const m=ITEMS.filter(x=>!x.disc&&(String(x.code).toUpperCase().includes(q)||String(x.name||'').toUpperCase().includes(q)))
+    .sort((a,b)=>(String(a.code).toUpperCase().startsWith(q)?0:1)-(String(b.code).toUpperCase().startsWith(q)?0:1)||String(a.code).localeCompare(String(b.code))).slice(0,8);
+  if(!m.length){box.innerHTML='<div class="po-xs-n">No item matches</div>';box.style.display='block';return;}
+  box.innerHTML=m.map(x=>`<button type="button" onpointerdown="event.preventDefault();poXPick(${i},'${poEsc(x.code).replace(/'/g,"\\'")}')"><b>${poEsc(x.code)}</b><span>${poEsc(x.name||'')}</span></button>`).join('');box.style.display='block';}
+function poXHide(i){const b=document.getElementById('po-xs-'+i);if(b)b.style.display='none';}
+function poXPick(i,code){const c=document.getElementById('po-code-'+i);if(c)c.value=code;if(_poForm&&_poForm.lines[i])_poForm.lines[i].code=code;poXHide(i);
+  const it=ITEMS.find(x=>x.code===code),n=document.getElementById('po-xn-'+i);if(n&&it)n.firstChild&&n.firstChild.nodeType===3?n.firstChild.textContent=it.name+' · Not on the PO ':n.insertAdjacentText('afterbegin',it.name+' · ');
+  try{poUpdDiff(i);}catch(e){}const b=document.getElementById('po-bol-'+i)||document.getElementById('po-ord-'+i);if(b)setTimeout(()=>b.focus(),60);}
 function poDelExtra(i){const l=_poForm&&_poForm.lines[i];if(!l||!l.extra)return;l.removed=true;   // Nov 25: an extra line added by mistake
   const c=document.getElementById('po-code-'+i),tr=c&&c.closest('tr');if(tr)tr.remove();}
 /* Nov 25 (Julian): SL1050-1 was on PO 28483 but not in the form → show the PO lines Yooz has that the WMS couldn't use
@@ -7206,6 +7241,7 @@ function poNotArrived(){
   savePoReceipt(true);
 }
 function savePoReceipt(notArrived){
+  {const vi=document.getElementById('po-vendor');if(vi&&!vi.value.trim()){showToast('Type the vendor (who sent it).','error');vi.focus();return;}}
   const f=_poForm;if(!f)return;
   const by=(document.getElementById('po-by').value||'').trim();
   const notes=(document.getElementById('po-note').value||'').trim();
@@ -8500,7 +8536,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.03d';
+const APP_VERSION='2026.12.03g';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
