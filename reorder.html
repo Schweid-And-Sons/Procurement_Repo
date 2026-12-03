@@ -177,8 +177,7 @@
   .c-orders .late{color:var(--danger);font-weight:700;}
   .c-alert{font-size:13px;font-weight:700;color:var(--danger);margin-top:6px;}
   .c-more{border:none;background:none;color:var(--accent);font-weight:600;font-size:13px;padding:8px 0 0;cursor:pointer;}
-  /* card layout (Nov 21): what to order and the POs first; alerts as small chips on the phone (tap = open),
-     in a right column on a wide screen. Real buttons with space between them. */
+  /* card layout: what to order and the POs first; alerts as small chips on the phone (tap = open), in a right column on a wide screen. Real buttons with space between them. */
   .truck{margin:8px 0 2px;padding:9px 11px;border-radius:10px;font-size:13.5px;line-height:1.45;background:color-mix(in srgb,var(--warn) 15%,transparent);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);color:var(--text);}
   .mx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 6px;}
   .mx .m{background:var(--surface2);border-radius:10px;padding:7px 9px;min-width:0;}
@@ -209,7 +208,7 @@
   .ob-q{margin-left:auto;font-size:13px;}.ob-x{font-size:12.5px;color:var(--text2);padding-top:4px;}
   .td-sps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.td-sp{background:var(--surface2);border-radius:999px;padding:4px 10px;font-size:13px}
   .td-l{margin:6px 0 2px}.td-r{display:flex;align-items:center;gap:8px;border-top:1px solid var(--border);padding:6px 0;font-size:14px}.td-r>span:first-child{flex:1 1 55%;min-width:0}
-  .td-q{font-size:13px;flex:0 1 45%;text-align:right;white-space:normal}   /* Nov 25: on a phone the item name was squeezed to one word per line */.td-u{border:0;background:rgba(128,128,128,.12);border-radius:8px;padding:4px 9px;cursor:pointer;color:inherit}
+  .td-q{font-size:13px;flex:0 1 45%;text-align:right;white-space:normal}   /* on a phone the item name was squeezed to one word per line */.td-u{border:0;background:rgba(128,128,128,.12);border-radius:8px;padding:4px 9px;cursor:pointer;color:inherit}
   .ob-none{padding:10px 12px;color:var(--success);font-weight:700;}
   .ob-sup{font-size:16px;font-weight:800;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}.ob-sup span{font-size:12.5px;font-weight:500;color:var(--text3);}
   .ob-d{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:rgba(128,128,128,.07);}.ob-dh{display:flex;align-items:center;gap:10px;}
@@ -316,7 +315,7 @@
 <script>(function(){try{if(localStorage.getItem('wms_theme')==='dark')document.documentElement.classList.add('theme-dark');}catch(e){}})();</script>
 <div class="strip"><div>🛒 <b id="plant-name">NEW JERSEY</b><span class="sub">· Next POs</span></div><span class="tb-right"><button class="tb-btn theme-mini" onclick="toggleThemeMini(event)" title="Night mode">🌙</button><a class="tb-btn" id="plant-switch" href="#" title="Switch plant">⇄</a><a class="tb-btn" href="index.html?menu=1" title="Main menu">⌂ Menu</a></span></div>
 <div class="wrap">
-  <div class="head"><h1>Next POs <span class="ver">v 2026.12.03e</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
+  <div class="head"><h1>Next POs <span class="ver">v 2026.12.03f</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
   <div class="views"><button id="v-pos" class="vw on" onclick="setView('pos')">🛒 Orders</button><button id="v-tdy" class="vw" onclick="setView('tdy')">📝 Today's orders</button><button id="v-chg" class="vw" onclick="setView('chg')">🔄 Changes</button></div>
   <div class="status" id="status">Checking stock, plan and Yooz…</div>
   <div id="body"><div class="loading"><div class="spin"></div>Checking stock, production plan and Yooz POs…<br><span style="font-size:12px;color:var(--text3)">This can take up to a minute the first time.</span></div></div>
@@ -340,12 +339,7 @@
 </div>
 <iframe id="helper" title="data" style="display:none" aria-hidden="true"></iframe>
 <script>
-/* =====================================================================
-   WMS · NEXT POs (reorder.html)
-   Read only. The numbers come from Inventory (index.html), loaded hidden with ?reorderdata=XX:
-   it refreshes the live stock, today's plan, the Yooz POs and the lead times, does the math
-   (reorderRows in index.html) and sends the result here. This page only shows it.
-   ===================================================================== */
+/* html) Read only.html) and sends the result here. This page only shows it. */
 const PLANT=(()=>{const q=(new URLSearchParams(location.search).get('plant')||'').toUpperCase();
   if(q==='NJ'||q==='GA'){try{localStorage.setItem('reorder_plant',q);}catch(e){}return q;}
   try{const r=localStorage.getItem('reorder_plant');if(r==='NJ'||r==='GA')return r;}catch(e){}return 'NJ';})();
@@ -353,7 +347,7 @@ document.getElementById('plant-name').textContent=PLANT==='NJ'?'NEW JERSEY':'GEO
 document.documentElement.style.setProperty('--plant',PLANT==='NJ'?'#1d4ed8':'#15803d');
 (o=>{const a=document.getElementById('plant-switch');a.textContent='⇄ '+o;a.href='reorder.html?plant='+o;})(PLANT==='NJ'?'GA':'NJ');
 
-/* Nov 25 (Julian): show the Sonic code first (BX7500-1 + BX7500PCA-1) — Sonic is the one we recommend; PCA-only items (BX7700PCA) stay as they are */
+/* show the Sonic code first (BX7500-1 + BX7500PCA-1) — Sonic is the one we recommend; PCA-only items (BX7700PCA) stay as they are */
 function sonicFirst(d){try{(d&&d.rows||[]).forEach(r=>{if(Array.isArray(r.codes)&&r.codes.length>1)r.codes.sort((a,b)=>(/PCA/i.test(a)?1:0)-(/PCA/i.test(b)?1:0));});}catch(e){}}
 let data=null,tab=null,cat='ALL',q='',open=new Set(),reqId=0,busy=false,ready=false,pendingAsk=null;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -363,8 +357,7 @@ const dayTxt=d=>new Date(d).toLocaleDateString('en-US',{weekday:'short',month:'s
 const timeTxt=t=>{if(!t)return '';const d=new Date(t);if(isNaN(d))return '';const today=new Date().toDateString()===d.toDateString();
   return today?d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString('en-US',{month:'short',day:'numeric'});};
 
-/* talk to the hidden Inventory helper. It is only loaded when needed: coming back within 10 minutes
-   shows the last result at once, with no loading at all (⟳ Refresh always gets fresh data). */
+/* talk to the hidden Inventory helper. It is only loaded when needed: coming back within 10 minutes shows the last result at once, with no loading at all (⟳ Refresh always gets fresh data). */
 const FRESH_MS=10*60e3;
 const frame=document.getElementById('helper');
 let lastAt=0,frameOn=false,queue=[],bootT=0,bootS=null;
@@ -376,7 +369,7 @@ window.addEventListener('message',ev=>{
   if(m.type==='wms-reorder-report-data'&&m.id===rep.id){rep.busy=false;buildReport(m).catch(e=>toast('⚠ '+e.message));return;}
   if(m.type==='wms-reorder-data'&&m.id===reqId){busy=!!m.partial;data=m;sonicFirst(data);
     if(m.saveErr)toast('⚠ '+m.saveErr);else if(m.saved)toast(m.saved==='cfg'?'✓ Settings saved for every device':'✓ Saved for every device');
-    if(!tab)tab='all';   // Nov 23: open on All — urgent first, then this week (Urgent alone repeated To order today)
+    if(!tab)tab='all';   // open on All — urgent first, then this week (Urgent alone repeated To order today)
     if(!m.partial){lastAt=Date.now();try{localStorage.setItem('reorder_last_'+PLANT,JSON.stringify({at:lastAt,data:m}));}catch(e){}}
     render();}
 });
@@ -393,13 +386,13 @@ function setTab(t){tab=t;render();window.scrollTo({top:0});}
 function toggle(code){open.has(code)?open.delete(code):open.add(code);render();}
 function onSearch(v){q=v.trim().toLowerCase();render(true);}
 
-/* sources as small pills: green = loaded, orange = missing or old, red = failed. Tap → the full detail (Nov 21) */
+/* sources as small pills: green = loaded, orange = missing or old, red = failed. Tap → the full detail */
 let stDet=false;
 function srcPills(){const d=data,P=[],pill=(c,t,tip)=>P.push(`<span class="pl ${c}"${tip?` title="${esc(tip)}"`:''}>${t}</span>`);
   const today=x=>x&&new Date(x).toDateString()===new Date().toDateString();
   if(d.amCopy)pill('g','✓ Stock: Before 9am copy'+(d.amAt?' '+timeTxt(d.amAt):''));   // After shift started: orders use this morning's copy (+ received after)
   else if(d.liveOn&&today(d.stockAt))pill('g','✓ Stock '+timeTxt(d.stockAt));
-  // Nov 30 (GA): the screen saved on Sunday night is not a count — the pill shows the last count copy, the save goes in the tip
+  // GA: the screen saved on Sunday night is not a count — the pill shows the last count copy, the save goes in the tip
   else pill('o','⚠ Last count '+(d.lastCopy?dShort(d.lastCopy):'—'),d.stockAt?'Screen last saved '+new Date(d.stockAt).toLocaleString('en-US'):'');
   pill(d.plan?'g':'o',d.plan?'✓ Plan':'⚠ Plan: none today');
   pill(d.yzErr?'r':d.yzAt?'g':'r',(d.yzErr||!d.yzAt?'✕':'✓')+' Yooz'+(d.yzAt?' '+timeTxt(d.yzAt):''));
@@ -421,7 +414,7 @@ function statusLine(){
   if(data.err)p.push('<span class="bad">'+esc(data.err)+'</span>');
   if(data.ltAt)p.push('Lead times '+timeTxt(data.ltAt));
   if(data.potAt)p.push("Eleni's PO Tracker "+timeTxt(data.potAt));
-  // Nov 24: this device's fingerprint — if two devices show different numbers, compare these lines
+  // this device's fingerprint — if two devices show different numbers, compare these lines
   if(data.fp){const f=data.fp,tt=x=>x?timeTxt(x):'—';
     p.push('<b>This device</b>: WMS v '+esc(f.v)+' · Next POs '+((document.querySelector('.ver')||{}).textContent||'')+' · clock '+esc(f.clock.slice(0,24))+(f.tz?' ('+esc(f.tz)+')':''));
     p.push('Plan '+esc(String(f.plan).slice(0,10))+' loaded '+tt(String(f.plan).slice(11))+' · morning copies '+tt(f.counts)+' (newest '+esc(f.am||'—')+')'+(f.turno?' · shift '+esc(f.turno):'')+' · marks '+f.marks+(f.q?' · <span class="bad">'+f.q+' not sent</span>':''));}
@@ -435,19 +428,16 @@ function statusLine(){
 }
 const CATS=[['ALL','All'],['BOXES','Boxes'],['TRAYS','Trays'],['FILM','Film'],['SLEEVES','Sleeves'],['PATTY PAPER','Patty paper'],['LABELS','Labels'],['PPE','PPE'],['OTHER','Other']];
 const catOf=r=>{const c=String(r.cat||'').toUpperCase();return CATS.some(x=>x[0]===c)?c:'OTHER';};
-// Dec 3 (Julian): boxes are ordered in 🎯 Order by days to cover → they leave the item-by-item list
+// boxes are ordered in 🎯 Order by days to cover → they leave the item-by-item list
 const inCat=r=>catOf(r)!=='BOXES'&&(cat==='ALL'||cat==='BOXES'||catOf(r)===cat);
-const unitOf=r=>(r.pack&&r.pack.u)||(catOf(r)==='BOXES'?'boxes':'cases');   // Julian counts everything else in cases (Nov 19)
+const unitOf=r=>(r.pack&&r.pack.u)||(catOf(r)==='BOXES'?'boxes':'cases');   // everything else is counted in cases
 /* "~1,500 boxes · 3 pallets" */
 function qtyTxt(r,qty,pal){let u=unitOf(r);if(u==='pallets'&&Math.round(qty)===1)u='pallet';let t='~'+n0(qty)+(u?' '+u:'');
-  if(pal&&!/^pallet/.test(u)){const p=Math.round(pal*10)/10,pt=Number.isInteger(p)?n0(p):'~'+n1(p);t+=' · '+pt+' pallet'+(p>1?'s':'');}return t;}   // Nov 23: 9.7222… pallets
+  if(pal&&!/^pallet/.test(u)){const p=Math.round(pal*10)/10,pt=Number.isInteger(p)?n0(p):'~'+n1(p);t+=' · '+pt+' pallet'+(p>1?'s':'');}return t;}   // 9.7222… pallets
 function setCat(c){cat=c;const k=counts();if(tab==='now'&&!k.red)tab=k.amber?'week':'all';render();}
 const addDays=n=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return d;};
 /* POs placed and arriving the same day are one delivery: show them together */
-/* Nov 24 (Julian: "4th PO changes value when marked — dangerous"): a NEW suggestion can have the same key as a PO
-   already marked (same item, same order day). It used to be merged into the created one (1,000 showed as 2,000) and
-   "Mark created" could act on the wrong PO. Now suggestions never merge into a marked PO, and a suggestion that
-   collides with one gets its own key — each PO is marked on its own, with its own quantity. */
+/* a NEW suggestion can have the same key as a PO already marked (same item, same order day). */
 function groupOrders(os){const out=[];const fixedKeys=new Set((os||[]).filter(o=>o.fixed).map(o=>o.key));
   (os||[]).forEach(o0=>{let o=o0;if(!o.fixed&&fixedKeys.has(o.key))o=Object.assign({},o0,{key:o0.key+'|+'+ymdL(o0.arrive)});
   const l=out.find(x=>x.key&&x.key===o.key&&!x.fixed);
@@ -456,7 +446,7 @@ function groupOrders(os){const out=[];const fixedKeys=new Set((os||[]).filter(o=
   else if(o.fixed)out.push({...o,n:1,dl:(o.dl||[]).map(x=>({d:new Date(x.d+'T00:00:00'),q:x.q}))});
   else out.push({...o,n:1,dl:[{d:new Date(o.arrive),q:o.qty}]});});
   return out.sort((a,b)=>new Date(a.orderBy)-new Date(b.orderBy));}
-/* one PO, deliveries on several days (how John splits a Friday order over the week) */
+/* one PO, deliveries on several days */
 function dlTxt(o){if(o.rush&&o.needBy)return 'must be IN by '+dayTxt(o.arrive)+' (we run out '+dayTxt(o.needBy+'T12:00:00')+')';return o.dl.length<2?'arrives ~'+dayTxt(o.dl[0]?o.dl[0].d:o.arrive):'deliveries '+o.dl.map(x=>dayTxt(x.d)+' ~'+n0(x.q)).join(' · ');}
 function mainLine(r){
   const all=groupOrders(r.orders),o=all.find(x=>!x.done&&!x.pending);
@@ -469,10 +459,7 @@ function mainLine(r){
   if(new Date(o.orderBy)<=addDays(0))return 'Order today'+q;
   return whenTxt(o)+dayTxt(o.orderBy)+q;
 }
-/* on hand, on the way and daily use — always visible on the card (Julian, Nov 19: sleeves / patty paper showed the suggestion but not the stock) */
-function stockLine(r){const u=unitOf(r)?' '+esc(unitOf(r)):'';const ow=(r.coming||[]).reduce((a,x)=>a+(+x.qty||0),0);
-  const d=r.dbar>0?(r.stock/r.dbar):null;
-  return `<div class="c-sub" style="margin:2px 0 4px">📦 On hand <b>${n0(r.stock)}</b>${u}${d!=null&&r.st!=='none'?` <span class="mut">(≈ ${d<10?n1(d):n0(d)} days)</span>`:''}${r.plas?` · 🔗 also <b>${n0(r.plas.stock)}</b> plastic (${esc(r.plas.code)}, usable too)`:''}${ow?` · on the way <b>${n0(ow)}</b>`:''}${r.dbar>0&&r.st!=='none'?` · uses ~${r.dbar<10?n1(r.dbar):n0(r.dbar)}/day`:''}</div>`;}
+/* on hand, on the way and daily use — always visible on the card */
 function subLine(r){
   if(r.notNeeded)return 'No orders are suggested for this item in '+PLANT+'. Tap “Needed again” if the product is made here again.';
   if(r.twin)return '🔗 '+esc(r.noOrder);
@@ -486,9 +473,7 @@ function subLine(r){
 const whenTxt=o=>o.fri?(new Date(o.orderBy).getDay()===5?'Friday order · ':'Order day (holiday Friday) · '):'Order by ';
 const ordTxt=['1st','2nd','3rd','4th','5th','6th'];
 const moreOpen=new Set();
-/* Nov 23 (Julian): join POs into ONE "Mark as created". Check ☐ the POs (any day, any item) of the SAME supplier;
-   from the 2nd check on, their own "Mark created" hides and one green bar marks them all together — one PO, arriving
-   on the earliest date of the ones joined (or today). Another supplier can't be checked while one is selected. */
+/* join POs into ONE "Mark as created". */
 const JOIN=new Map();
 function joinVk(r,o){return vKey(o.vendor||(o.rush&&o.via)||(r.main||{}).vendor||r.vendor||'');}
 function joinTap(base,key){const {r,o}=findPO(base,key);if(!o)return;const id=base+'|'+key;
@@ -503,7 +488,7 @@ function joinGroup(gi){const g=(window._sg||[])[gi];if(!g)return;const ls=g.line
   const vk=joinVk(ls[0].r,ls[0].o),first=[...JOIN.values()][0];
   if(first&&first.vk!==vk){toast('Only POs of the same supplier can be joined ('+first.vk+')');return;}
   ls.forEach(x=>JOIN.set(x.r.base+'|'+x.o.key,{base:x.r.base,key:x.o.key,vk}));render();}
-/* Nov 24: nobody knows if a due PO came → hide it from the alerts until someone marks it arrived / cancelled (shared) */
+/* nobody knows if a due PO came → hide it from the alerts until someone marks it arrived / cancelled (shared) */
 function poDismissR(po){withPin(()=>{if(!confirm('Dismiss '+po+'?\n\nIt leaves this alert until someone marks it arrived or cancelled in Receiving (where it can be restored).'))return;
   sendSave({type:'wms-reorder-mark',key:'DIS|'+String(po).toUpperCase(),mark:{dismiss:true,po:String(po).toUpperCase()}});toast('Dismissed — '+po);});}
 function covOf(r,extra){   // extra = {ymd: qty} on top of: count + Yooz POs − plan (r.proj.p0) + POs created here not in Yooz yet
@@ -515,8 +500,7 @@ function covOf(r,extra){   // extra = {ymd: qty} on top of: count + Yooz POs −
   return {d,st,end,last:end>0?d[end-1]:'',out:end>=0?d[end]:'',low};}
 const covDay=k=>k?dShort(k).replace(/, \w+ /,' '):'';
 const covAdd=(m,o,q)=>{const k=ymdL(o.dl&&o.dl[0]?o.dl[0].d:o.arrive);m[k]=(m[k]||0)+(q==null?(+o.qty||0):q);return m;};
-/* Dec 2 (Julian): tick a PO on an item → "covers until …"; tick another one of the same item → "now covers until …".
-   Covered = the stock at night stays ≥ 0 (the cushion is NOT counted; the day it goes below the cushion is shown apart). */
+/* tick a PO on an item → "covers until …"; tick another one of the same item → "now covers until …". Covered = the stock at night stays ≥ 0 (the cushion is NOT counted; the day it goes below the cushion is shown apart). */
 function coverSel(r){if(!JOIN.size)return '';
   const ids=new Set(),ex={};JOIN.forEach(x=>{if(x.base!==r.base)return;const f=findPO(x.base,x.key);if(f.o&&!f.o.done){ids.add(f.o.key);(f.o.dl&&f.o.dl.length?f.o.dl:[{d:f.o.arrive,q:f.o.qty}]).forEach(y=>{const k=ymdL(y.d||f.o.arrive);ex[k]=(ex[k]||0)+(+y.q||0);});}});
   if(!ids.size)return '';const c=covOf(r,ex);if(!c)return '';
@@ -529,8 +513,7 @@ function coverSel(r){if(!JOIN.size)return '';
   const warn=before||c.end===0;if(!warn)return '';
   return `<div class="c-sub" style="margin:4px 0;padding:6px 8px;border-radius:8px;background:${warn?'rgba(255,149,0,.14)':'rgba(22,163,74,.10)'}">${warn?'⚠':'✓'} <b>${who}: ${c.end===0?'not enough for today':'covers until '+covDay(c.last)}</b> · runs out ${covDay(c.out)}${before?` — before the next PO (${covDay(nx)}), missing ~${n0(miss)}${u}`:''}${c.low?` <span class="mut">(below the cushion from ${covDay(c.low)})</span>`:''}</div>`;}
 /* free spots in the warehouse (racks + floor) — null when the map has no data */
-/* Dec 2 (Julian): the floor is not reliable (things from other areas sit there) → free floor spots count HALF.
-   Level: 🟢 Space OK <70% · 🟡 Half full 70–85% · 🟠 Almost full 85–95% · 🔴 Full ≥95% (racks + floor). */
+/* the floor is not reliable (things from other areas sit there) → free floor spots count HALF. Level: 🟢 Space OK <70% · 🟡 Half full 70–85% · 🟠 Almost full 85–95% · 🔴 Full ≥95% (racks + floor). */
 function spaceInfo(){const sp=data&&data.space;if(!sp||!(sp.rack||sp.floor))return null;
   const fr=x=>x?Math.max(0,(+x.total||0)-(+x.occ||0)):0,tot=(sp.rack?+sp.rack.total||0:0)+(sp.floor?+sp.floor.total||0:0);if(!tot)return null;
   const free=Math.round(fr(sp.rack)+fr(sp.floor)*0.5),pct=1-free/tot;
@@ -544,17 +527,17 @@ function joinClear(){JOIN.clear();render();}
 function joinItems(){const out=[];JOIN.forEach((x,id)=>{const {r,o}=findPO(x.base,x.key);if(r&&o&&!o.done)out.push({r,o});else JOIN.delete(id);});return out;}
 function joinBar(){document.querySelectorAll('.joinbar').forEach(e=>e.remove());const it=joinItems();
   const one=it.length===1&&joinExisting(joinVk(it[0].r,it[0].o)).length>0;   // 1 line + a PO already created → can be added to it
-  document.body.classList.toggle('has-join',it.length>=1);if(!it.length)return;   // Nov 25 (Julian): the bar shows from the 1st check → pallets add up as she checks
+  document.body.classList.toggle('has-join',it.length>=1);if(!it.length)return;   // the bar shows from the 1st check → pallets add up as she checks
   const vk=joinVk(it[0].r,it[0].o),pal=it.reduce((a,{o})=>a+(+o.pallets||0),0);
   const d=joinDefDay(it);
-  // Nov 24: joined POs that were suggested for a later day arrive early → pallets to fit in the warehouse sooner
+  // joined POs that were suggested for a later day arrive early → pallets to fit in the warehouse sooner
   let early=0,eDays=0;it.forEach(({r,o})=>{const a=o.dl&&o.dl[0]?ymdL(o.dl[0].d):ymdL(o.orderBy);if(a>d){early+=+o.pallets||0;eDays=Math.max(eDays,Math.round((new Date(a+'T12:00:00')-new Date(d+'T12:00:00'))/864e5));}});
   const spTxt=early>=0.5?`<i>⚠ ~${n1(early)} pallet${early>=1.5?'s':''} arrive ${eDays} day${eDays>1?'s':''} early · ${spaceTxt(early)||'check space in the warehouse'}</i>`:(spaceInfo()?`<i>${spaceTxt(pal)}</i>`:'');
   const el=document.createElement('div');el.className='joinbar';
   const lone=it.length===1&&!one;
   el.innerHTML=`<div class="jb-t" onclick="joinSave()"><b>${lone?'☑ 1 line':'✅ Mark '+it.length+' as created'} · <span class="jb-p">~${n1(pal)} pallet${pal>=1.5||pal<0.5?'s':''}</span></b><i>${esc(vName(vk).split(' ·')[0])} · ${lone?'check more lines of this supplier to make one PO — or tap to mark this one':'one PO · arrives ~'+dShort(d)}</i>${spTxt}</div><button onclick="joinClear()">✕</button>`;
   document.body.appendChild(el);}
-/* Nov 24 (Julian): type only the last 3 digits of the PO — the rest comes from the newest PO number the app knows */
+/* type only the last 3 digits of the PO — the rest comes from the newest PO number the app knows */
 function poNorm(v){v=String(v||'').trim().toUpperCase();if(!v)return '';const yy=new Date().getFullYear()%100,last=+((data&&data.lastPo)||0);
   if(/^\d{1,4}$/.test(v)&&last){const s=String(last);let n=+(s.slice(0,5-v.length)+v);if(n<last-500)n+=Math.pow(10,v.length);return 'YZ-'+yy+'-'+String(n).padStart(5,'0');}
   if(/^\d{5}$/.test(v))return 'YZ-'+yy+'-'+v;return v;}
@@ -565,9 +548,8 @@ function joinExisting(vk){const M={};((data&&data.rows)||[]).forEach(r=>(r.order
   if(vKey(o.vendor||(r.main||{}).vendor||'')!==vk)return;const P=String(o.po).toUpperCase(),d=o.dl&&o.dl[0]?ymdL(o.dl[0].d||o.dl[0]):'';
   const x=M[P]||(M[P]={po:P,day:d,n:0});x.n++;if(d&&(!x.day||d<x.day))x.day=d;}));
   const t0=ymdL(new Date(Date.now()-3*864e5));return Object.values(M).filter(x=>!x.day||x.day>=t0).sort((a,b)=>String(b.po).localeCompare(String(a.po)));}
-/* Nov 24 (Julian): if Eleni joins POs, she is bringing them all at once — by default TODAY (Sonic delivers the same day;
-   another supplier: the earliest day of the ones joined). She can pick the day it should arrive. */
-function joinDefDay(it){return ymdL(new Date());}   // Nov 24 (Julian): joined = it comes TODAY; another day → the calendar
+/* joining POs brings them all at once — by default TODAY (Sonic delivers the same day; another supplier: the earliest day of the ones joined). The day can be picked it should arrive. */
+function joinDefDay(it){return ymdL(new Date());}   // joined = it comes TODAY; another day → the calendar
 function joinSave(){const it=joinItems();if(!it.length)return;
   const d=joinDefDay(it),t0=ymdL(new Date()),opts=[t0];   // only Today + the calendar
   window._joinDay=d;
@@ -580,7 +562,7 @@ function joinSave(){const it=joinItems();if(!it.length)return;
     <div class="hint" style="margin-top:10px">Yooz PO # (optional)</div><input type="text" id="po-j" placeholder="${esc(poPh())}" oninput="poHint('po-j')"><div class="mut" id="po-j-h" style="font-size:12px;margin-top:4px"></div>
     <div class="row2" style="margin-top:10px"><button class="big gray" onclick="joinImage()">🖼 Image</button><button class="big gray" onclick="joinExcel()">⬇ Excel (for Yooz)</button></div>
     <div class="row2"><button class="big gray" onclick="closeSheet()">Cancel</button><button class="big" onclick="joinDo(window._joinDay)">Mark created</button></div>`));}
-/* Nov 25 (Julian): the lines checked ☐ (one PO) as an Excel, to type the PO in Yooz — they arrive together on the day picked */
+/* the lines checked ☐ (one PO) as an Excel, to type the PO in Yooz — they arrive together on the day picked */
 function joinExcel(){const it=joinItems();if(!it.length)return;const k=joinVk(it[0].r,it[0].o);
   poExcelG({k,raw:String(it[0].o.vendor||(it[0].r.main||{}).vendor||k),day:ymdL(new Date()),lines:it},window._joinDay||ymdL(new Date()));}
 function joinUseEx(i){const x=(window._joinEx||[])[i];if(!x)return;const el=document.getElementById('po-j');if(el)el.value=x.po;poHint('po-j');if(x.day)joinPickDay(x.day);toast('Added to '+x.po+' — same arrival day');}
@@ -602,7 +584,7 @@ function stateChipsBase(r,o,k,b){
   return `<div class="o-acts">${main}<button class="st dots" onclick="this.parentNode.classList.toggle('mo')" aria-label="More">⋯</button>${x}</div>`;}
 function nextOrders(r){
   const os=groupOrders(r.orders);if(!os.length)return '';
-  // Dec 2 (Julian): ticked POs of this item add up IN the item — 1st: "(≈ 5 days) · covers until Mon 7", 2nd: "+≈ 1 day → ≈ 6 days together · covers until Tue 8"
+  // ticked POs of this item add up IN the item — 1st: "(≈ 5 days) · covers until Mon 7", 2nd: "+≈ 1 day → ≈ 6 days together · covers until Tue 8"
   const tick={};{let n=0,days=0;const ex={};os.forEach(o=>{if(o.done||!JOIN.has(r.base+'|'+o.key))return;n++;days+=r.dbar?o.qty/r.dbar:0;covAdd(ex,o);
     const c=covOf(r,Object.assign({},ex));tick[o.key]={n,days,c:!c?'':c.end<0?'covers 4+ weeks':c.end===0?'⚠ not enough for today':'covers until '+covDay(c.last)};});}
   const showN=moreOpen.has(r.base)?6:2;
@@ -614,32 +596,26 @@ function nextOrders(r){
     const ddTxt=tk?` <span class="o-cov">${tk.n>1?'+≈ '+n1(dd)+' days → <b>≈ '+n1(tk.days)+' days together</b>':'(≈ '+n1(dd)+' days of use)'}${tk.c?' · <b>'+tk.c+'</b>':''}</span>`:dd>=0.5?' <span style="color:var(--text3)">(≈ '+n1(dd)+' days of use)</span>':'';
     return `<div class="o-row${o.done?' done':''}${tk?' tk':''}"><b>${ordTxt[i]||(i+1)+'th'} PO</b> · ${when} · ${qtyTxt(r,o.qty,o.pallets)}${ddTxt}${!o.done?` <button class="o-how" onclick="howPO('${esc(r.base)}','${esc(o.key)}')">🧮 How?</button>`:''}${o.rush?' <span class="late">rush'+(o.via?' ('+esc(o.via)+')':'')+' — ask for the earliest delivery</span>':''} · ${dlTxt(o)} ${tag}${stateChips(r,o)}</div>`;}).join('');
   const more=os.length>2?`<button class="c-more" onclick="moreOpen.has('${esc(r.base)}')?moreOpen.delete('${esc(r.base)}'):moreOpen.add('${esc(r.base)}');render()">${moreOpen.has(r.base)?'Show fewer POs ▴':'Show '+(Math.min(os.length,6)-2)+' more PO(s) ahead ▾'}</button>`:'';
-  // Nov 24: tell her POs can be joined (only while nothing is joined yet and this item has a PO not created)
+  // tell her POs can be joined (only while nothing is joined yet and this item has a PO not created)
   const tip=os.some(o=>!o.done)&&JOIN.size<2?`<div class="o-tip">☐ <b>Tip:</b> you can join POs into one — check the box of each PO (any day, any item of the same supplier) and use the green bar.</div>`:'';
   return '<div class="c-orders">'+rows+more+tip+'</div>';
 }
-/* overdue POs (Eleni's PO Tracker: estimated day passed, no received date) */
+/* overdue POs */
 function lateTxt(r){const L=r.late||[];if(!L.length)return '';const u=esc(unitOf(r));   // on its own item, so no PO gets lost
   return `<div class="c-sub" style="color:var(--text2);font-size:12.5px;margin:2px 0">${L.map(x=>
     x.early?`📦 PO ${esc(x.po)}${x.sup?' ('+esc(x.sup)+')':''} · ${n0(x.qty)} ${u} due ${dayTxt(x.eta+'T12:00:00')} · <b>looks like it came early</b> (the count went up by about that much) → <b>not counted as coming</b>. Record it in Receiving.`
     :`⏳ PO ${esc(x.po)}${x.sup?' ('+esc(x.sup)+')':''} · ${x.partial?lateWhat(x,u)+' — not counted':n0(x.qty)+' '+u+' · was due '+dayTxt(x.eta+'T12:00:00')+' → <b>not counted</b> (only what is in the count)'}`).join('<br>')}
     <br><span style="color:var(--text3)">Verify it arrived complete: if it came, it must be in the count (and marked in Receiving); if not, ask the supplier.</span></div>`;}
-/* 🚚 Check the truck before ordering (Nov 21): a PO that was due and is NOT marked received is not counted (if it is not
-   in the count, it does not exist), but if the item is to be ordered today the card says so first — the truck may be on
-   its way or may have come in parts (Nov 20: ordered at 9 AM while 2 of 3 parts had not been entered yet).
-   The stock is the LIVE count of the day: whatever is entered later shows on ⟳ Refresh. */
+/* 🚚 Check the truck before ordering: a PO that was due and is NOT marked received is not counted (if it is not in the count, it does not exist), but if the item is to be ordered today the card says so first — the truck may be on… */
 function lateWhat(x,u){
   if(x.partial)return x.rec>0?`<b>${n0(x.qty)} of ${n0(x.ord)} ${u} missing</b> (${n0(x.rec)} arrived)`:`<b>${n0(x.ord)} ${u} never arrived</b>`;
   return `${n0(x.qty)} ${u} was due ${dayTxt(x.eta+'T12:00:00')} and is <b>not marked received</b>`;}
-/* 📋 POs in Eleni's PO Tracker that Yooz doesn't show yet (Yooz reaches us a day later): the app doesn't know their
-   boxes, so they are NOT counted — check them before ordering from that supplier (Nov 21). */
+/* 📋 POs in the PO Tracker that Yooz doesn't show yet (Yooz reaches us a day later): the app doesn't know their boxes, so they are NOT counted — check them before ordering from that supplier. */
 function tonlyHtml(sup){const t=((data&&data.tonly)||[]).filter(x=>!sup||String(x.sup).toUpperCase()===String(sup).toUpperCase());if(!t.length)return '';
   return `<div class="truck">📋 <b>In Eleni's PO Tracker but not in Yooz yet:</b> ${t.map(x=>`${esc(x.sup)} ${esc(x.po)}${x.total?' ($'+n0(x.total)+')':''} · due ${dayTxt(x.due+'T12:00:00')}`).join('; ')} — its boxes are <b>not counted</b>. Check what it brings before ordering.</div>`;}
 function truckWait(r){return (r.late||[]).length&&(r.orders||[]).some(o=>!o.done&&!o.pending&&new Date(o.orderBy)<=addDays(0));}
 function truckTxt(r){if(!truckWait(r))return '';const u=esc(unitOf(r)||'');
   return `<div class="truck">🚚 <b>Check before ordering:</b> ${(r.late||[]).map(x=>`PO ${esc(x.po)}${x.sup?' ('+esc(x.sup)+')':''} · ${lateWhat(x,u)}`).join('; ')}. Verify it arrived (or ask the supplier); if it came, enter it in the count and tap ⟳ Refresh before ordering.</div>`;}
-function cardTxt(r){const c=r.cards||{};const ks=Object.keys(c);if(!ks.length)return '';
-  return `<div class="c-vend"><b>This month (Eleni's PO Tracker):</b> ${ks.map(k=>{const v=c[k];return `${esc(k)} · ${v.days!=null?'~'+v.days+' days order→received':''}${v.onTime!=null?' · '+v.onTime+'% on the estimated day':''}${v.shortPct!=null?' · '+v.shortPct+'% of POs came short':''} · ${v.pos} POs`;}).join(' &nbsp;|&nbsp; ')}</div>`;}
 /* supplier report card for the plant */
 function openSuppliers(){
   const S=(data&&data.suppliers)||{};const ks=Object.keys(S).sort((a,b)=>S[b].pos-S[a].pos);
@@ -689,7 +665,7 @@ function drawTooBig(){const t=window._tb,r=t.r;
 function saveTooBig(mode){const t=window._tb,c=t.cfg;
   if(mode==='item')c.ssItem[t.r.base]=t.v;else if(mode==='reset')delete c.ssItem[t.r.base];else{c.ss[t.r.cls||'C']=t.v;delete c.ssItem[t.r.base];}
   closeSheet();sendSave({type:'wms-reorder-cfg',cfg:c});}
-/* ---------- Details: 1) Production Plan day by day  2) the calculation  3) suggestions ---------- */
+/* Details: 1) Production Plan day by day 2) the calculation 3) suggestions */
 /* where the daily use comes from: boxes = Production Plan; trays = plan, then the counts; the rest = only the counts */
 function useBlock(r){const u=unitOf(r)||'',iu=r.iu;
   if(r.pbi){const p=r.pbi;
@@ -741,9 +717,9 @@ function suggestions(r){
 }
 function facts(r){const m=r.main||{};
   return `<div class="blk-n" style="margin-top:6px">${esc(m.vendor||'')}${r.Lavg?' · ~'+Math.round(r.Lavg)+' days':''}${m.onTime!=null?' · '+m.onTime+'% on time':''}${r.pack?' · '+n0(r.pack.p)+' per pallet':''}${r.cls?' · priority '+r.cls:''}${r.y12?' · last 12 months '+n0(r.y12):''}</div>`;}
-/* items that do the same job: order either one (Julian, Nov 19: tape M1500 / M1150 — no need to bring both) */
+/* items that do the same job: order either one */
 const SAME_USE=[['M1500','M1150']];
-/* machine tape, meters per case (6 rolls × 1,500 m / 6 × 914 m) — Julian counts cases (Nov 19) */
+/* machine tape, meters per case (6 rolls × 1,500 m / 6 × 914 m) — counted in cases */
 const TAPE_M_CASE={M1500:9000,M1150:5484};
 function sameTxt(r){const b=String(r.base).replace(/-\d+$/,''),g=SAME_USE.find(x=>x.includes(b));if(!g)return '';
   const others=(data.rows||[]).filter(x=>x.base!==r.base&&g.includes(String(x.base).replace(/-\d+$/,'')));
@@ -751,15 +727,14 @@ function sameTxt(r){const b=String(r.base).replace(/-\d+$/,''),g=SAME_USE.find(x
   const mB=TAPE_M_CASE[b];   // tape: the other one's stock in cases of THIS one (same meters)
   return `<div class="c-sub" style="background:rgba(37,99,235,.08);border-radius:10px;padding:6px 10px;margin:4px 0;font-size:13px">🔁 <b>Same use as ${esc(oth)}</b> — either one works, order only one.${others.map(x=>{const mO=TAPE_M_CASE[String(x.base).replace(/-\d+$/,'')];
     return ` ${esc(x.base)} in stock: <b>${n0(x.stock)}</b> cases${mB&&mO?` = ${n0(x.stock*mO)} m ≈ <b>${n1(x.stock*mO/mB)}</b> cases of ${esc(b)}`:''}.`;}).join('')} Use what's on hand first.</div>`;}
-/* 📦 Have · 🚚 Coming · 📅 Need this week (Nov 21) + the week, side by side, with the planning's own dates (Inv Date)
-   so it reads like Juan's sheet. Display only — the calculation does not change. */
+/* 📦 Have · 🚚 Coming · 📅 Need this week + the week, side by side, with the planning's own dates (Inv Date) so it reads like the sheet. Display only — the calculation does not change. */
 function weekDays(){const out=[],hol=new Set(((data&&data.cfg&&data.cfg.holidays)||[]).map(h=>h.d));const d=addDays(0);
   while(out.length<5){const w=d.getDay(),k=ymdL(d);if(w>0&&w<6&&!hol.has(k))out.push(k);d.setDate(d.getDate()+1);}return out;}
 function weekData(r){const days=weekDays(),plan={},arr={},wk=new Set(days);let planRow=false;
   if(r.kind!=='inv'&&r.plan&&r.ptot){planRow=true;
     r.plan.forEach(x=>{const s=x.src||{};let used=false;Object.entries(s).forEach(([k,v])=>{if(/^\d{4}-/.test(k)){plan[k]=(plan[k]||0)+(+v||0);used=true;}});
       if(!used&&x.need>0)plan[x.d]=(plan[x.d]||0)+x.need;});}
-  // Nov 25 (Julian): a Saturday / day off that HAS plan (or a truck) shows too — the strip used to show Mon–Fri only
+  // a Saturday / day off that HAS plan (or a truck) shows too — the strip used to show Mon–Fri only
   {const last=days[days.length-1];Object.keys(plan).forEach(k=>{if(k>=days[0]&&k<=last&&plan[k]>0&&!wk.has(k)){days.push(k);wk.add(k);}});
    (r.coming||[]).map(x=>String(x.date).slice(0,10)).concat(createdDl(r).map(x=>x.d)).forEach(k=>{if(k>=days[0]&&k<=last&&!wk.has(k)){days.push(k);wk.add(k);}});days.sort();}
   (r.coming||[]).forEach(x=>{const k=String(x.date).slice(0,10);if(wk.has(k))arr[k]=(arr[k]||0)+(+x.qty||0);});
@@ -775,13 +750,13 @@ function metrics(r){const u=esc(unitOf(r)||''),w=weekData(r),ow=(r.coming||[]).r
     <div class="m${nl?' w':''}"><span>🚚 Coming</span><b>${n0(ow)}</b><i>${nl?'⚠ '+nl+' to verify':(r.coming||[]).length?'next '+dayTxt(String(r.coming[0].date).slice(0,10)+'T12:00:00'):createdDl(r).length?'created · '+dayTxt(createdDl(r)[0].d+'T12:00:00'):'none'}</i></div>
     <div class="m"><span>📅 This week</span><b>${w.need?n0(w.need):'—'}</b><i>${w.planRow?"Production Plan":r.dbar>0?'~'+(r.dbar<10?n1(r.dbar):n0(r.dbar))+'/day':''}</i></div>
   </div>${srcLine(r,w)}`;}
-/* Dec 2 (Julian, for Jonathan): where each number comes from, always visible under the 3 boxes */
+/* where each number comes from, always visible under the 3 boxes */
 function srcLine(r,w){const lc=data&&data.lastCopy?dShort(data.lastCopy).replace(/, \w+ /,' '):'';
   const pos=[...new Set((r.coming||[]).map(x=>x.po).filter(Boolean))].slice(0,3);
   const use=w&&w.planRow?"📅 Juan's plan (Input sheet)":r.kind==='inv'?'📈 daily counts (use between counts)':r.dbar>0?'📈 usual use':'';
   const cush=r.minBox&&r.ssFloor?'📊 Power BI 12 months':r.ss>0?'📅 plan average':'';
   return `<div class="src">📋 Have: ${r.est?'count + receipts − use':'morning count'}${lc?' '+lc:''} · 🚚 Coming: Yooz${pos.length?' '+pos.map(esc).join(', '):''}${use?' · Use: '+use:''}${cush?' · Cushion: '+cush:''}</div>`;}
-/* Dec 2 (Julian, for Jonathan): "🧮 How?" on a PO — the order in plain numbers, with where each one comes from */
+/* "🧮 How?" on a PO — the order in plain numbers, with where each one comes from */
 function howPO(base,key){const {r,o}=findPO(base,key);if(!r||!o||!r.proj||!r.proj.d)return;
   const d=r.proj.d,p0=r.proj.p0,u=esc(unitOf(r)||''),ix=k=>{const i=d.indexOf(k);return i<0?(k<d[0]?0:d.length):i;};
   const arr=ymdL(o.dl&&o.dl[0]?o.dl[0].d:o.arrive),ia=ix(arr);
@@ -846,76 +821,31 @@ function chipT(btn,a){const c=btn.closest('.card'),el=c.querySelector('.al[data-
   const on=!el.classList.contains('on');el.classList.toggle('on',on);btn.classList.toggle('on',on);}
 /* what to order today and on the next order day (Friday, or the workday before if Friday is a holiday), in pallets */
 const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-/* ☀️ Your morning (Nov 21): 3 things, each ticks itself — count, trucks to verify, POs to make. Tap = filter the list */
-function nextCountDay(){const hol=new Set(((data&&data.cfg&&data.cfg.holidays)||[]).map(h=>h.d)),n=new Date(),d=new Date(n);d.setHours(0,0,0,0);
-  const ok=x=>x.getDay()>0&&x.getDay()<6&&!hol.has(ymdL(x));
-  if(ok(d)&&n.getHours()<9)return d;do{d.setDate(d.getDate()+1);}while(!ok(d));return d;}
+/* ☀️ Your morning: 3 things, each ticks itself — count, trucks to verify, POs to make. Tap = filter the list */
 function sumOrders(rows,pred){let items=0,pal=0,noPal=0;rows.forEach(r=>{const os=(r.orders||[]).filter(o=>!o.done&&!o.pending&&pred(o));if(!os.length)return;items++;
   os.forEach(o=>{if(o.pallets)pal+=o.pallets;else noPal++;});});return {items,pal,noPal};}
-/* 🛒 To order today (Nov 21) — for Eleni: what to order, from whom, one button per supplier.
-   Her 2 steps: ① ✅ Create PO (marks every line, for every device) ② put the Yooz PO in the PO Tracker.
-   Each supplier ticks itself: created → has a PO # → the PO is in the tracker. Tap an item = Juan's week for it. */
+/* 🛒 To order today — what to order, from whom, one button per supplier. 2 steps: ① ✅ Create PO (marks every line, for every device) ② put the Yooz PO in the PO Tracker. */
 function ordersBox(){const rows=(data&&data.rows)||[];if(!rows.length)return '';
   const t0=ymdL(new Date()),all=supAll(),gs=all.filter(g=>g.day===t0);
   const trk=new Set((data.trk||[]).map(x=>String(x).toUpperCase()));
   const today=cntDoneToday();
   const rc=[];   // counts are checked in the inventory now (🔎 Check)
-  // POs that were due (last 5 days) and nobody marked received: we don't know if they are in the inventory (Nov 20: 3 deliveries)
+  // POs that were due (last 5 days) and nobody marked received: we don't know if they are in the inventory
   const lim=ymdL(addDays(-5)),LP={};rows.forEach(r=>(r.late||[]).forEach(x=>{if(!x.eta||x.eta<lim)return;const k=x.po;
     (LP[k]=LP[k]||{po:x.po,sup:x.sup,eta:x.eta,ls:[]}).ls.push(esc((r.codes||[r.base])[0])+' '+(x.early?n0(x.qty)+' (came early?)':x.partial?(x.rec>0?n0(x.qty)+' of '+n0(x.ord)+' missing':n0(x.ord)+' never arrived'):n0(x.qty)));}));
   const lp=Object.values(LP).sort((a,b)=>a.eta.localeCompare(b.eta));
   const lpw=lp.length?`<div class="ob-w">🚚 <b>${lp.length} PO${lp.length>1?'s were':' was'} due and ${lp.length>1?'are':'is'} not verified</b> — we don't know if ${lp.length>1?'they are':'it is'} in the inventory. Verify before ordering.
     <details class="ob-l" style="margin:6px 0 0"><summary>See which ▾</summary>${lp.map(x=>`<div class="ob-it" style="font-size:13px"><b>${esc(x.po)}</b>${x.sup?' · '+esc(x.sup):''} · due ${dShort(x.eta)} <button class="st" style="float:right;padding:3px 9px;font-size:12px" onclick="poDismissR('${esc(x.po)}')">🙈 Dismiss</button><br><span class="mut">${x.ls.join(' · ')}</span></div>`).join('')}</details></div>`:'';
   const warn=lpw+(!today?`<div class="ob-w">⚠ <b>Today's inventory count isn't in yet</b> — on hand is <b>📐 estimated</b> (last count + what was received − the use of the work days since then). See “No count today?” below. Order after the count, or check the numbers.${(()=>{const er=rows.filter(r=>r.est);const a=er.length?estAge(er):null;return a?'<br><b>'+a.t+'</b>':'';})()}</div>`:'');
-  // Nov 25 (Julian): the old box added up every PO of the day per supplier (Sonic "149 pallets") and looked like ONE order.
+  // the old box added up every PO of the day per supplier (Sonic "149 pallets") and looked like ONE order.
   // Now: one block per supplier and, inside, one PO per ARRIVAL DAY (what she really types in Yooz) with its own button.
   window._obG=[];
-  const grp=(g)=>{const D={};g.lines.forEach(x=>{const a=x.o.dl&&x.o.dl[0]?ymdL(x.o.dl[0].d):ymdL(x.o.orderBy);(D[a]=D[a]||[]).push(x);});
-    const days=Object.keys(D).sort();
-    const sub=days.map(a=>{const ls=D[a],sg={k:g.k,raw:g.raw,day:g.day,arr:a,lines:ls},i=window._obG.push(sg)-1;
-      const open=ls.filter(x=>!x.o.done&&!x.o.pending),pend=ls.filter(x=>x.o.pending),pal=palSum(sg);
-      const pos=[...new Set(ls.map(x=>x.o.po).filter(Boolean))],po=pos[0]||'';
-      const st=open.length||pend.length?'todo':!po?'nopo':!trk.has(po.toUpperCase())?'notrk':'done';
-      const btn=st==='todo'?`<button class="ob-b" onclick="event.stopPropagation();poAllG(window._obG[${i}],'done')">✅ Mark as created</button>`
-        :st==='nopo'?`<button class="ob-b2" onclick="event.stopPropagation();addPoNumG(window._obG[${i}])">＃ Add Yooz PO #</button>`
-        :st==='notrk'?`<span class="ob-s">📋 Put <b>${esc(po)}</b> in the PO Tracker</span>`:`<span class="ob-s ok">✓ ${esc(po)} · in the tracker</span>`;
-      const rush=ls.some(x=>x.o.rush);
-      const M={};ls.forEach(({r,o})=>{const x=M[r.base]||(M[r.base]={r,q:0,pal:0,os:[]});x.q+=+o.qty||0;x.pal+=+o.pallets||0;x.os.push(o);});   // same item twice in one PO → one line
-      const items=Object.values(M).map(({r,q,pal,os})=>{const d=r.dbar>0?r.stock/r.dbar:null,rs=os.some(o=>o.rush);
-        return `<details class="ob-it"><summary><b>${esc((r.codes||[r.base])[0])}</b> <span class="mut">${esc(r.name||'')}</span><span class="ob-q">${qtyTxt(r,q,pal||undefined)}${rs?' · <b style="color:var(--danger)">rush</b>':''}${os.every(o=>o.done)?' ✅':os.some(o=>o.pending)?' ⏳':''}</span></summary>
-        <div class="ob-x">On hand <b>${n0(r.stock)}</b>${d!=null?' ('+n1(d)+' days)':''}.${os.map(o=>'<br>'+(os.length>1?n0(o.qty)+': ':'')+dlTxt(o)+(o.rush?' — ask for the earliest delivery':'')).join('')}${truckTxt(r)}${weekStrip(r)}</div></details>`;}).join('');
-      return `<div class="ob-d ${st}"><div class="ob-dh"><span class="mb-c">${st==='done'?'✓':st==='todo'?'○':'◐'}</span>
-        <div class="ob-n"><b>${a<=t0?'Arrives today':'Arrives '+dShort(a)}</b>${rush&&a<=t0?' <b style="color:var(--danger)">· rush</b>':''}<i>${ls.length} item${ls.length>1?'s':''}${pal>=0.5?' · ~'+n0(pal)+' pallet'+(pal>=1.5?'s':''):''}</i></div>${btn}</div>
-        <div class="ob-l">${items}</div></div>`;}).join('');
-    const allDone=g.lines.every(x=>x.o.done);
-    return `<div class="ob-g${allDone?' done':''}"><div class="ob-sup">${esc(vName(g.k,g.raw).split(' ·')[0])}<span>${days.length>1?days.length+' POs — one per arrival day':'1 PO'}</span></div>${sub}</div>`;};
   const done=gs.length&&gs.every(g=>g.lines.every(x=>x.o.done)&&g.lines.some(x=>x.o.po)&&g.lines.filter(x=>x.o.po).every(x=>trk.has(String(x.o.po).toUpperCase())));
-  // Nov 25 (Julian): the "To order today" list is gone (it looked like one huge order) — only By item / By supplier.
+  // the "To order today" list is gone (it looked like one huge order) — only By item / By supplier.
   // The alerts stay: trucks that were due and are not verified, and today's count not in yet.
   return warn?`<div class="mb">${warn}</div>`:'';}
 /* a created PO without its Yooz number: add it (every line of that supplier, every device) */
-/* Nov 24: other created lines of the same supplier still without a PO # (other days she may have joined into this PO) */
-function poOthers(g){const mine=new Set(g.lines.map(x=>x.o.key)),out=[];
-  ((data&&data.rows)||[]).forEach(r=>(r.orders||[]).forEach(o=>{if(!o.done||o.po||mine.has(o.key))return;
-    if(vKey(o.vendor||(o.rush&&o.via)||(r.main||{}).vendor||r.vendor||'')!==g.k)return;out.push({r,o});}));return out;}
-function addPoNum(gi){addPoNumG((window._sg||[])[gi]);}
-function addPoNumG(g){if(!g)return;const ot=poOthers(g);window._poOt=ot;
-  withPin(()=>sheet(`<h2>＃ Yooz PO # — ${esc(vName(g.k,g.raw).split(' ·')[0])}</h2><input type="text" id="po-n2" placeholder="${esc(poPh())}" oninput="poHint('po-n2')"><div class="mut" id="po-n2-h" style="font-size:12px;margin-top:4px"></div>
-    ${ot.length?`<div class="hint" style="margin-top:10px">Also in this PO? (other ${esc(vName(g.k,g.raw).split(' ·')[0])} lines created without a PO #)</div>
-      ${ot.map(({r,o},i)=>`<label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-size:14px"><input type="checkbox" class="po-ot" data-i="${i}" checked> <b>${esc((r.codes||[r.base])[0])}</b> ${n0(o.qty)} <span class="mut">· ${dlTxt(o)}</span></label>`).join('')}`:''}
-    <div class="row2"><button class="big gray" onclick="closeSheet()">Cancel</button><button class="big" onclick="(()=>{const v=document.getElementById('po-n2').value.trim().toUpperCase();if(!v)return;
-      const po=poNorm(v);const list=g.lines.filter(x=>x.o.done).map(({r,o})=>({key:o.key,mark:markOf(r,o,{po,keepWho:true,by:o.by,at:o.at})}));
-      document.querySelectorAll('.po-ot:checked').forEach(c=>{const x=(window._poOt||[])[+c.dataset.i];if(x)list.push({key:x.o.key,mark:markOf(x.r,x.o,{po,keepWho:true,by:x.o.by,at:x.o.at})});});
-      if(list.length)sendSave({type:'wms-reorder-mark',list});closeSheet();toast('PO # saved — '+po);})()">Save</button></div>`));}
-function morningBox(){const rows=(data&&data.rows)||[];if(!rows.length)return '';
-  const rc=rows.filter(r=>r.recount),tw=rows.filter(truckWait),td=sumOrders(rows,o=>new Date(o.orderBy)<=addDays(0));
-  const today=data.stockAt&&new Date(data.stockAt).toDateString()===new Date().toDateString(),cd=nextCountDay();
-  const it=(done,txt,sub,f)=>`<button class="mb-i${done?' ok':''}${tab===f?' on':''}" onclick="setTab('${f}')"><span class="mb-c">${done?'✓':'○'}</span><span class="mb-t">${txt}${sub?`<i>${sub}</i>`:''}</span><span class="mb-g">›</span></button>`;
-  return `<div class="mb"><div class="mb-h">☀️ Your morning</div>
-    ${it(!rc.length,rc.length?`📋 Make a count before 9 AM for ${dayTxt(cd)} · <b>${rc.length} item${rc.length>1?'s':''}</b>`:'📋 Counts look right',today?'Stock updated today '+timeTxt(data.stockAt)+' — today\'s count is used to calculate use and orders':'Today\'s count is used to calculate use and orders','cnt')}
-    ${it(!tw.length,tw.length?`🚚 Verify ${tw.length} truck${tw.length>1?'s':''} before ordering`:'🚚 No trucks to verify',tw.length?tw.map(r=>esc((r.codes||[r.base])[0])).slice(0,5).join(', ')+(tw.length>5?'…':''):'','trk')}
-    ${it(!td.items,td.items?`🛒 Order ${td.items} item${td.items>1?'s':''} today · ~${n0(td.pal)} pallets`:'🛒 Nothing left to order today',td.noPal?'+'+td.noPal+' without pallet size':'','now')}
-  </div>`;}
+/* other created lines of the same supplier still without a PO # (other days she may have joined into this PO) */
 function toolsMenu(){const cfg=(data&&data.cfg)||{days:[]};const t0=addDays(0);
   const rec=(cfg.days||[]).map((on,i)=>on?DAYN[i]:null).filter(Boolean).join(', ')||'none';
   const hol=(cfg.holidays||[]).filter(h=>new Date(h.d+'T00:00:00')>=t0).sort((a,b)=>a.d.localeCompare(b.d))[0];
@@ -960,29 +890,8 @@ function insWeek(){const m=(data&&data.mk)||{},rows=(data&&data.rows)||[];
 function bandOff(id){try{return (JSON.parse(localStorage.getItem('reo_bands')||'{}'))[id];}catch(e){return false;}}
 function bandClose(id){try{const o=JSON.parse(localStorage.getItem('reo_bands')||'{}');o[id]=1;localStorage.setItem('reo_bands',JSON.stringify(o));}catch(e){}render();}
 function band(html,id){if(!html||bandOff(id))return '';return `<div class="band">${html}<button class="band-x" onclick="bandClose('${id}')" aria-label="Close">✕</button></div>`;}
-function friBox(){
-  const rows=(data&&data.rows)||[];if(!rows.length)return '';
-  const t0=addDays(0);
-  const nextDay=rows.flatMap(r=>(r.orders||[]).filter(o=>!o.done&&o.fri&&new Date(o.orderBy)>t0).map(o=>+new Date(o.orderBy))).sort((a,b)=>a-b)[0];
-  const sum=pred=>{let items=0,pal=0,noPal=0;rows.forEach(r=>{const os=(r.orders||[]).filter(o=>!o.done&&!o.pending&&pred(o));if(!os.length)return;items++;
-    os.forEach(o=>{if(o.pallets)pal+=o.pallets;else noPal++;});});return {items,pal,noPal};};
-  const td=sum(o=>new Date(o.orderBy)<=t0),nx=nextDay?sum(o=>+new Date(o.orderBy)===nextDay):null;
-  const line=(lbl,x)=>x&&x.items?`<div><b>${lbl}:</b> ${x.items} item${x.items>1?'s':''} · ~${n0(x.pal)} pallets${x.noPal?' (+'+x.noPal+' without pallet size)':''}</div>`:'';
-  const nd=nextDay?new Date(nextDay):null;
-  let nTo=0,nPe=0,nDo=0;rows.forEach(r=>groupOrders(r.orders).forEach(o=>{if(o.done)nDo++;else if(o.pending)nPe++;else if(new Date(o.orderBy)<=addDays(7))nTo++;}));
-  const stLine=`<div class="s" style="margin-bottom:4px">Next 7 days: <b>${nTo}</b> not ordered · <b style="color:var(--warn)">${nPe}</b> pending · <b style="color:var(--success)">${nDo}</b> created</div>`;
-  const body=stLine+line('Order today',td)+(nd?line((nd.getDay()===5?'Friday order':'Order day')+' ('+dayTxt(nd)+')',nx):'');
-  const cfg=data.cfg||{days:[]};
-  const rec=cfg.days.map((on,i)=>on?DAYN[i]:null).filter(Boolean).join(', ')||'none';
-  const hol=(cfg.holidays||[]).filter(h=>new Date(h.d+'T00:00:00')>=t0).sort((a,b)=>a.d.localeCompare(b.d))[0];
-  const rc=rows.filter(r=>r.recount);
-  const tw=rows.filter(truckWait);
-  return `<div class="fri">${body||'<div><b>Nothing to order today or on the next order day.</b></div>'}${tw.length?`<div class="s" style="margin-top:6px;color:var(--warn)">🚚 <b>Check before ordering (${tw.length}):</b> ${tw.map(r=>esc((r.codes||[r.base])[0])).join(', ')} — a PO was due and is not marked received. Enter what arrived and ⟳ Refresh.</div>`:''}${rc.length?`<div class="s" style="margin-top:6px;color:var(--warn)">🔎 <b>Recount before 9 AM (${rc.length}):</b> ${rc.map(r=>esc((r.codes||[r.base])[0])).join(', ')}</div>`:''}
-    <div class="s">Safety stock: <b>A ${(cfg.ss||{}).A??2} · B ${(cfg.ss||{}).B??1} · C ${(cfg.ss||{}).C??1} days · Sonic/PCA max 1</b> · Box minimum <b>A ${(cfg.minDays||{}).A??1} · B ${(cfg.minDays||{}).B??2} · C ${(cfg.minDays||{}).C??2} days</b> · We receive: <b>${rec}</b>${hol?' · next holiday '+dayTxt(hol.d+'T12:00:00')+' ('+esc(hol.n)+')':''}${data.racks?' · Direct Materials has '+data.racks+' rack positions':''}</div>
-    <div class="tools"><button class="tool-btn" onclick="openDays()">⚙️ Receiving days & safety stock</button><button class="tool-btn" onclick="openSuppliers()">🏭 Suppliers</button></div></div>`;
-}
 
-/* ---------- small helpers: toast, bottom sheet, PIN ---------- */
+/* small helpers: toast, bottom sheet, PIN */
 function toast(t){const u=document.querySelector('.toast.undo');if(u&&/Saved|Saving/.test(t)){u.querySelector('span').textContent=' · '+t.replace(/ for every device/,'');return;}const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500);}
 function sheet(html){closeSheet();const o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=e=>{if(e.target===o)closeSheet();};
   o.innerHTML='<div class="sheet">'+html+'</div>';document.body.appendChild(o);const f=o.querySelector('input');if(f)setTimeout(()=>f.focus(),50);}
@@ -999,42 +908,20 @@ function checkPin(){const v=document.getElementById('pin').value.trim();if(v!==P
   try{sessionStorage.setItem('reo_pin','ok');}catch(e){}closeSheet();const cb=window._afterPin;window._afterPin=null;if(cb)cb();}
 function sendSave(msg){if(!ready){ensureFrame();queue.push(msg);busy=true;render();toast('Saving…');return;}busy=true;reqId++;msg.id=reqId;frame.contentWindow.postMessage(msg,location.origin);render();}
 
-/* ---------- PO actions: created in Yooz / change quantity / undo ---------- */
+/* PO actions: created in Yooz / change quantity / undo */
 const ymdL=d=>{if(typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d))return d;   // a plain day stays that day (new Date('2026-11-24') is UTC → Nov 23 in NJ)
   d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 function findPO(base,key){const r=(data.rows||[]).find(x=>x.base===base);if(!r)return {};const o=groupOrders(r.orders).find(x=>x.key===key);return {r,o};}
 function markOf(r,o,extra){return Object.assign({base:r.base,ob:ymdL(o.orderBy),qty:o.qty,dl:o.dl.map(x=>({d:ymdL(x.d),q:x.q})),rush:!!o.rush,early:!!o.early,fri:!!o.fri,edited:!!o.edited,done:!!o.done,pending:!!o.pending},o.vendor?{vendor:o.vendor}:{},o.po?{po:o.po}:{},o.manual?{manual:true}:{},extra);}
-/* "📝 We ordered…": write down what was really ordered (any amount, any delivery day). It counts as coming on every
-   device; the app then shows only what is STILL missing — e.g. 4,000 ordered in the morning, the plan grew at noon. */
-/* 🚫 Not needed here: stops the suggestions for an item in this plant (labels in NJ, a product no longer made);
-   kept in All items, greyed out, and turned back on with one tap. Saved in Settings → same on every device (PIN). */
+/* "📝 We ordered…": write down what was really ordered (any amount, any delivery day).g. 4,000 ordered in the morning, the plan grew at noon. */
+/* 🚫 Not needed here: stops the suggestions for an item in this plant (labels in NJ, a product no longer made); kept in All items, greyed out, and turned back on with one tap. */
 function toggleNeed(base){const r=(data.rows||[]).find(x=>x.base===base);if(!r)return;
   withPin(()=>{const prev=JSON.parse(JSON.stringify(data.cfg||{})),c=JSON.parse(JSON.stringify(prev));c.noNeed=c.noNeed||{};c.need=c.need||{};const was=!!r.notNeeded;
     if(was){delete c.noNeed[base];c.need[base]=true;}          // on again (also for items off by default in this plant)
     else{c.noNeed[base]=true;delete c.need[base];}
     sendSave({type:'wms-reorder-cfg',cfg:c});
     undoToast((was?'↩ Needed again · ':'🚫 Not needed in '+PLANT+' · ')+esc((r.codes||[r.base])[0]),()=>sendSave({type:'wms-reorder-cfg',cfg:prev}));});}
-function iOrdered(base){const r=(data.rows||[]).find(x=>x.base===base);if(!r)return;
-  const per=r.per||1,u=unitOf(r)||'units',o=groupOrders(r.orders).find(x=>!x.done&&!x.pending);
-  const d0=o&&o.dl&&o.dl[0]?ymdL(o.dl[0].d):ymdL(addDays(1));
-  window._io={r,per};
-  withPin(()=>sheet(`<h2>📝 We ordered…</h2><div class="hint"><b>${esc(r.codes.join(' + '))}</b> · write what was really ordered in Yooz. It counts as coming on every device, and the app will show only what is still missing.</div>
-    <div class="row2"><button class="big gray" onclick="ioStep(-1)">− 1 pallet</button><button class="big gray" onclick="ioStep(1)">+ 1 pallet</button></div>
-    <input type="number" id="io-q" inputmode="numeric" min="0" step="${per}" value="${o?Math.round(o.qty):per}" oninput="ioPal()">
-    <div class="hint" id="io-p"></div>
-    <div class="hint" style="margin:6px 0 0">Arrives on</div><input type="date" id="io-d" value="${d0}">
-    <input type="text" id="io-po" placeholder="Yooz PO # (optional)">
-    <button class="big" onclick="ioSave()">Save</button><button class="big gray" onclick="closeSheet()">Cancel</button>`));
-  setTimeout(ioPal,60);}
-function ioPal(){const e=window._io,v=+document.getElementById('io-q').value||0;document.getElementById('io-p').textContent=(e.per>1?'= '+Math.ceil(v/e.per-1e-9)+' pallet(s) · ':'')+n0(v)+' '+(unitOf(e.r)||'');}
-function ioStep(n){const e=window._io,el=document.getElementById('io-q');el.value=Math.max(0,Math.ceil((+el.value||0)/e.per-1e-9)*e.per+n*e.per);ioPal();}
-function ioSave(){const e=window._io;const q=+document.getElementById('io-q').value,d=document.getElementById('io-d').value,po=document.getElementById('io-po').value.trim();
-  if(!(q>0)||!d){toast('Type the quantity and the day');return;}
-  const t=ymdL(addDays(0)),key=e.r.base+'|'+t+'|M'+Date.now();
-  closeSheet();sendSave({type:'wms-reorder-mark',key,mark:{base:e.r.base,ob:t,qty:q,dl:[{d,q}],done:true,manual:true,po}});}
-/* ---------- 📝 Manual orders (Nov 25, Julian): POs made by hand — like filling a little sheet: item · qty · arrival · PO #.
-   Each line is saved like "We ordered…" (counts as coming on every device, the next orders are recalculated from it);
-   the app groups them by supplier and PO by itself (Today's orders, Receiving). ---------- */
+/* 📝 Manual orders: POs made by hand — like filling a little sheet: item · qty · arrival · PO #. */
 function moItems(){return (data&&data.rows||[]).filter(r=>!r.notNeeded||true);}
 function moFind(t){t=String(t||'').toUpperCase().replace(/\s+/g,'');if(!t)return null;const rows=moItems();
   const ex=rows.find(r=>r.base.toUpperCase()===t||(r.codes||[]).some(c=>String(c).toUpperCase()===t));if(ex)return ex;
@@ -1070,13 +957,13 @@ function moHint(i){const x=window._mo.rows[i],el=document.getElementById('mo-n'+
   const q=+String(x.q).replace(/[^\d.]/g,'')||0,per=r.per||0;
   const dj=moDupOf(i);
   el.innerHTML=(dj>=0?`<span style="color:var(--warn);font-weight:700">⚠ Also on line ${dj+1}</span> · `:'')+`<b>${esc((r.codes||[r.base]).join(' + '))}</b> · ${esc(r.name||'')} · <span class="mut">${esc(moSup(r))}</span>${q&&per>1?' · <b>'+n1(q/per)+' pallet'+(q/per>=1.5?'s':'')+'</b>':''}${moPo(x)?' · PO '+esc(poNorm(moPo(x)))+(x.po?'':' <span class="mut">(for all)</span>'):''}`;}
-/* Qty ⇄ Pallets (Nov 25): type pallets → boxes = pallets × per pallet; type boxes → pallets */
+/* Qty ⇄ Pallets: type pallets → boxes = pallets × per pallet; type boxes → pallets */
 function moPer(i){const x=window._mo.rows[i];const r=x.r||moFind(x.c);return r&&r.per>1?r.per:0;}
 function moPalFromQ(i){const p=moPer(i),el=document.getElementById('mo-p'+i);if(!el||document.activeElement===el)return;const q=+String(window._mo.rows[i].q).replace(/[^\d.]/g,'')||0;
   el.value=p&&q?String(Math.round(q/p*10)/10):'';el.disabled=!p;el.placeholder=p?'0':'—';}
 function moQFromPal(i,v){const p=moPer(i);if(!p)return;const n=+String(v).replace(',','.').replace(/[^\d.]/g,'');const q=n?Math.round(n*p):'';
   window._mo.rows[i].q=String(q);const qe=document.getElementById('mo-q'+i);if(qe)qe.value=q;moHint(i);moTotal();}
-/* Nov 25: the same item twice → just a heads-up (OK), it doesn't stop the list */
+/* the same item twice → just a heads-up (OK), it doesn't stop the list */
 function moDupOf(i){const m=window._mo,x=m.rows[i],r=x&&(x.r||moFind(x.c));if(!r)return -1;return m.rows.findIndex((y,j)=>j!==i&&(y.r||moFind(y.c))===r);}
 function moDup(i){const j=moDupOf(i);if(j<0)return;const r=window._mo.rows[i].r||moFind(window._mo.rows[i].c);
   alert('Heads-up: '+(r.codes||[r.base])[0]+' is already in this list (line '+(j+1)+').\n\nIf it is a second delivery or another PO, that is fine — both lines will be saved.');}
@@ -1112,9 +999,7 @@ function moSave(){const m=window._mo;m.rows.forEach((x,i)=>moHint(i));
     closeSheet();window._mo=null;sendSave({type:'wms-reorder-mark',list});
     undoToast('📝 '+list.length+' line(s) saved as ordered — they count as coming',()=>sendSave({type:'wms-reorder-mark',list:list.map(x=>({key:x.key,mark:null}))}));});}
 
-/* ---------- 🖼 PO card image (Nov 25, Julian): the same card we shared in Teams — supplier, order day, arrival day,
-   items (code · description · qty · pallets), total. Drawn on a canvas (no library, works offline); on a phone it
-   opens the share sheet (Teams, Messages…), on a PC it downloads the PNG. ---------- */
+/* 🖼 PO card image: the same card we shared in Teams — supplier, order day, arrival day, items (code · description · qty · pallets), total. */
 async function poImage(g,opt){opt=opt||{};if(!g||!g.lines||!g.lines.length)return;
   const W=560,S=2,F='-apple-system,"Segoe UI",Inter,Arial,sans-serif',k=g.k||'',sup=vName(k,g.raw||k).split(' ·')[0];
   const col=/SONIC/.test(k)?'#1d4ed8':/PCA/.test(k)?'#b45309':/CRYO/.test(k)?'#047857':'#4b5563';
@@ -1137,7 +1022,7 @@ async function poImage(g,opt){opt=opt||{};if(!g||!g.lines||!g.lines.length)retur
   const bw=(W-56-12)/2;[['ORDER DAY',fmt(od)],['ARRIVAL DAY',arr||'—']].forEach(([l,v],i)=>{const X=28+i*(bw+12);rr(X,126,bw,62,12,'#f2f2f7');t(l,X+14,147,'600 11px '+F,'#777');t(fit(v,bw-28,'800 19px '+F),X+14,174,'800 19px '+F);});
   let Y=222;t('ITEM',32,Y,'600 11px '+F,'#888');t(uni?uni.toUpperCase():'QTY',W-130,Y,'600 11px '+F,'#888','right');t('PALLETS',W-32,Y,'600 11px '+F,'#888','right');
   x.fillStyle='#ddd';x.fillRect(28,Y+8,W-56,2);Y+=10;
-  // Dec 2 (Julian): each line says until when it covers (count + POs on the way + this PO − Juan's plan, no cushion)
+  // each line says until when it covers
   rows.forEach(v=>{const ex=Object.assign({},((opt.covEx||{})[v.r.base])||{});g.lines.filter(({r})=>r.base===v.r.base).forEach(({o})=>covAdd(ex,o));const cv=covOf(v.r,ex);
     v.cov=!cv?'':cv.end<0?'covers 4+ weeks':cv.end===0?'⚠ not enough for today':'covers until '+fmt(cv.last);});
   rows.forEach(v=>{const code=(v.r.codes||[v.r.base])[0];t(code,32,Y+24,'700 16px '+F);
@@ -1189,7 +1074,7 @@ function editQty(base,key){const {r,o}=findPO(base,key);if(!o)return;
   setTimeout(showPal,60);}
 function showPal(){const e=window._edit,el=document.getElementById('nq'),p=document.getElementById('nq-p');if(!e||!el||!p)return;const v=+el.value||0;
   p.textContent=e.per>1?'= '+Math.ceil(v/e.per-1e-9)+' pallet(s)':'';el.oninput=showPal;
-  // Dec 2 (Julian): as the PO image — "order today, delivery …, this covers until …" — live while the quantity changes, + space
+  // as the PO image — "order today, delivery …, this covers until …" — live while the quantity changes, + space
   const cc=document.getElementById('nq-c');if(!cc)return;const o=e.o,r=e.r,arr=ymdL(o.dl&&o.dl[0]?o.dl[0].d:o.arrive);
   const c=covOf(r,{[arr]:v}),pal=e.per>1?Math.ceil(v/e.per-1e-9):0,fs=freeSpots();
   cc.innerHTML=!c?'':`🚚 Arrives <b>${covDay(arr)}</b> · ${c.end<0?'<b>covers 4+ weeks</b>':c.end===0?'<b style="color:var(--warn,#c2410c)">not enough for today</b>':'<b>covers until '+covDay(c.last)+'</b> · runs out '+covDay(c.out)}${c.low?' <span class="mut">(below the cushion from '+covDay(c.low)+')</span>':''}`
@@ -1203,7 +1088,7 @@ function saveQty(){const e=window._edit;let v=+document.getElementById('nq').val
   const o=Object.assign({},e.o,{qty:v,dl:dl.filter(x=>x.q>0).length?dl.filter(x=>x.q>0):[{d:e.o.dl[0].d,q:v}]});
   closeSheet();sendSave({type:'wms-reorder-mark',key:e.o.key,mark:markOf(e.r,o,{edited:true,qty:v})});}
 
-/* ---------- receiving days (shared) ---------- */
+/* receiving days (shared) */
 let cfgEdit=null;
 function openDays(){cfgEdit=JSON.parse(JSON.stringify((data&&data.cfg)||{days:[false,false,true,true,true,true,false],holidays:[],extra:{}}));cfgEdit.extra=cfgEdit.extra||{};cfgEdit.ss=cfgEdit.ss||{A:2,B:1,C:1};cfgEdit.ssItem=cfgEdit.ssItem||{};cfgEdit.ltSup=cfgEdit.ltSup||{};cfgEdit.ltFast=cfgEdit.ltFast||{};cfgEdit.ltItem=cfgEdit.ltItem||{};cfgEdit.noProd=(cfgEdit.noProd||[]).filter(d=>d>=ymdL(addDays(-14)));drawDays();}
 function drawDays(){const c=cfgEdit,t0=ymdL(addDays(0));
@@ -1242,7 +1127,7 @@ function ltSection(c){const sup={};(data&&data.rows||[]).forEach(r=>{const k=r.v
     const med=v.days.length?v.days.slice().sort((a,b)=>a-b)[Math.floor(v.days.length/2)]:0;
     return `<div><span><b>${esc(k)}</b> <span style="color:var(--text3)">${v.yooz?'from Yooz ~'+n0(med)+' d':''}${v.yooz&&v.man?' · ':''}${v.man?v.man+' item(s) set by hand':''}</span></span>${v.man?`<input type="number" inputmode="numeric" min="1" max="90" style="width:70px" value="${(c.ltSup||{})[k]||''}" placeholder="7" onchange="cfgEdit.ltSup['${esc(k)}']=+this.value||undefined">`:''}</div>`;}).join('');
   const it=Object.entries(c.ltItem||{});
-  // ⚡ suppliers that deliver when we ask (Nov 25) — saved for every device
+  // ⚡ suppliers that deliver when we ask — saved for every device
   const FD=PLANT==='NJ'?{SONIC:0,PCA:1}:{SONIC:1,PCA:1},fk=[...new Set(Object.keys(FD).concat(Object.keys(c.ltFast||{})))];
   const fv=k=>{const x=(c.ltFast||{})[k];return x===undefined?FD[k]:x;};
   const opt=(k,v,t)=>`<option value="${v}"${String(fv(k)??'')===String(v)?' selected':''}>${t}</option>`;
@@ -1264,37 +1149,9 @@ function addNoProd(){const d=document.getElementById('npd').value;if(!d){toast('
 function addEx(on){const d=document.getElementById('xd').value;if(!d){toast('Pick a date');return;}cfgEdit.extra[d]=on;drawDays();}
 function saveDays(){const c=cfgEdit;withPin(()=>{closeSheet();sendSave({type:'wms-reorder-cfg',cfg:c});});}
 
-/* ---------- Print: big, clear list grouped by order day (landscape; "Save as PDF" works too) ---------- */
-function printList(){
-  if(!data||!(data.rows||[]).length){toast('Nothing to print yet');return;}
-  const groups={};
-  (data.rows||[]).filter(inCat).forEach(r=>groupOrders(r.orders).forEach(o=>{if(o.done)return;   // created POs are done: not printed
-    const k=ymdL(new Date(o.orderBy)<addDays(0)?addDays(0):o.orderBy);(groups[k]=groups[k]||[]).push({r,o});}));
-  const days=Object.keys(groups).sort().slice(0,4);
-  if(!days.length){toast('No POs to print');return;}
-  const t0=ymdL(addDays(0));
-  let h=`<h1>Next POs · ${PLANT==='NJ'?'New Jersey':'Georgia'}${cat!=='ALL'?' · '+esc(CATS.find(c=>c[0]===cat)[1]):''}</h1>
-    <div class="meta">Printed ${new Date().toLocaleString('en-US')} · Safety stock A ${((data.cfg||{}).ss||{}).A??2} · B ${((data.cfg||{}).ss||{}).B??1} · C ${((data.cfg||{}).ss||{}).C??1} days · Guide only — the official PO is made in Yooz</div>`;
-  days.forEach(d=>{
-    const list=groups[d].sort((a,b)=>(b.o.rush?1:0)-(a.o.rush?1:0)||String(a.r.cls).localeCompare(String(b.r.cls))||a.r.base.localeCompare(b.r.base));
-    const pal=list.reduce((a,x)=>a+(x.o.pallets||0),0);
-    h+=`<h2>${d===t0?'ORDER TODAY':'Order by'} · ${dayTxt(d+'T12:00:00')} — ${list.length} item${list.length>1?'s':''} · ${n0(pal)} pallets</h2>
-      <table><tr><th>✓</th><th>Code</th><th style="text-align:right">Quantity</th><th>Unit</th><th style="text-align:center">Pallets</th><th>Deliveries</th><th>Supplier</th><th>Prio.</th><th>Note</th></tr>`;
-    list.forEach(({r,o})=>{h+=`<tr class="${o.rush?'rush':''}"><td class="box">☐</td><td class="code">${esc((r.codes||[r.base]).join(' + '))}<div style="font-size:8pt;font-weight:400">${esc(r.name||'')}</div></td>
-      <td class="qty">${n0(o.qty)}</td><td>${esc(unitOf(r))}</td><td class="pal">${o.pallets||'—'}</td>
-      <td>${o.dl.map(x=>dayTxt(x.d)+': '+n0(x.q)).join('<br>')}</td>
-      <td>${esc((r.main||{}).vendor||'')}</td><td>${r.cls?'<span class="cls">'+r.cls+'</span>':''}</td>
-      <td>${o.rush?'<b>RUSH</b> — earliest delivery':''}${o.pending?'⏳ Pending':''}${o.edited?' · qty changed':''}${r.noPack?' · check qty (no pallet size)':''}</td></tr>`;});
-    h+=`<tr class="tot"><td></td><td>Total</td><td></td><td></td><td class="pal">${n0(pal)}</td><td colspan="4"></td></tr></table>`;
-  });
-  h+=`<div class="foot">☐ = tick when the PO is created in Yooz (then mark it ✅ Created in the app) · Rush rows in red · Direct Materials has ${data.racks||'—'} rack positions</div>`;
-  let el=document.getElementById('print');if(!el){el=document.createElement('div');el.id='print';document.body.appendChild(el);}
-  el.innerHTML=h;setTimeout(()=>window.print(),50);
-}
+/* Print: big, clear list grouped by order day (landscape; "Save as PDF" works too) */
 
-/* ---------- ✏️ Power BI: trays used (Nov 20) ----------
-   Julian filters Power BI by a date range (last 4 weeks to yesterday) and types how many T2000 and T2100 were used.
-   The app divides by the production days of that range (Mon–Fri, no holidays). Saved for every device of this plant (PIN). */
+/* ✏️ Power BI: trays used: filter Power BI by a date range (last 4 weeks to yesterday) and types how many T2000 and T2100 were used. */
 function pbiProdDays(f,t){const hol=new Set(((data&&data.cfg&&data.cfg.holidays)||[]).map(h=>h.d));let n=0;
   if(!f||!t||t<f)return 0;for(let d=new Date(f+'T12:00:00');ymdL(d)<=t;d.setDate(d.getDate()+1)){const w=d.getDay();if(w>0&&w<6&&!hol.has(ymdL(d)))n++;}return n;}
 function pbiRange(){const t=new Date();t.setDate(t.getDate()-1);const f=new Date(t);f.setDate(f.getDate()-27);return [ymdL(f),ymdL(t)];}
@@ -1320,30 +1177,10 @@ function pbiSave(){const f=document.getElementById('pbf').value,t=document.getEl
   c.pbi={from:f,to:t,days:n,T2000:Math.round(a),T2100:Math.round(b),at:new Date().toISOString()};
   withPin(()=>{closeSheet();sendSave({type:'wms-reorder-cfg',cfg:c});toast('✓ Trays: T2000 '+n0(a/n)+'/day · T2100 '+n0(b/n)+'/day');});}
 
-/* ---------- Excel: the POs to create (to share) ---------- */
+/* Excel: the POs to create (to share) */
 const XLSX_SRC='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',XLSX_SRI='sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==';
 function loadXlsx(){return new Promise((ok,bad)=>{if(window.XLSX)return ok();const sc=document.createElement('script');sc.src=XLSX_SRC;sc.integrity=XLSX_SRI;sc.crossOrigin='anonymous';sc.referrerPolicy='no-referrer';
   sc.onload=()=>ok();sc.onerror=()=>bad(new Error('could not load the Excel tool'));document.head.appendChild(sc);});}
-async function exportExcel(){
-  if(!data||!(data.rows||[]).length){toast('Nothing to export yet');return;}
-  try{await loadXlsx();}catch(e){toast('⚠ '+e.message);return;}
-  // what to order first and together: code · quantity · unit · pallets; then when, status and the rest
-  const head=['Code','Quantity','Unit','Pallets','Order by','Deliveries','Status','Supplier','Priority','Rush','Description','Category','Covered until','On hand','On the way','Uses per day','Days of stock','Use from','Changed / created by'];
-  const out=[];
-  (data.rows||[]).filter(inCat).forEach(r=>groupOrders(r.orders).forEach(o=>{
-    out.push([(r.codes||[r.base]).join(' + '),Math.round(o.qty),unitOf(r),o.pallets||'',ymdL(o.orderBy),o.dl.map(x=>ymdL(x.d)+' '+n0(x.q)).join(' | '),
-      o.done?'Created':o.pending?'Pending':o.edited?'Not ordered (qty changed)':'Not ordered',(r.main||{}).vendor||'',r.cls||'',o.rush?'YES':'',r.name||'',catOf(r),
-      r.coverDay==null?'6+ weeks':ymdL(addDays(Math.max(0,r.coverDay-1))),Math.round(r.stock||0),Math.round((r.coming||[]).reduce((a,x)=>a+(+x.qty||0),0)),
-      r.dbar>0?Math.round(r.dbar*10)/10:'',r.dbar>0?Math.round(r.stock/r.dbar*10)/10:'',r.kind==='box'?"Production Plan":r.pbi?"Production Plan + Power BI ("+r.pbi.days+' production days)':r.iu?'Morning counts ('+r.iu.days+' days)':r.kind==='tray'?"Production Plan":'Yooz received (30 days)',o.by?(o.by+' '+(o.at?new Date(o.at).toLocaleString('en-US'):'')):'']);}));
-  if(!out.length){toast('No POs to export');return;}
-  out.sort((a,b)=>a[4].localeCompare(b[4])||a[0].localeCompare(b[0]));
-  const title=['Schweid & Sons · Next POs · '+(PLANT==='NJ'?'New Jersey':'Georgia')+(cat!=='ALL'?' · '+cat:'')+' · '+new Date().toLocaleString('en-US')];
-  const ws=XLSX.utils.aoa_to_sheet([title,['Guide only — the official PO is made in Yooz.'],[],head].concat(out));
-  ws['!cols']=[24,10,8,8,11,40,14,16,8,6,30,12,13,10,10,11,10,20,26].map(w=>({wch:w}));
-  ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:3,c:0},e:{r:3+out.length,c:head.length-1}})};
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Next POs');
-  XLSX.writeFile(wb,'Next_POs_'+PLANT+'_'+ymdL(new Date())+'.xlsx');toast('⬇ Excel downloaded');
-}
 /* "How it works" — a real example with today's numbers (the first item that has a PO to make) */
 function howExample(){
   const el=document.getElementById('howEx');if(!el)return;
@@ -1395,7 +1232,7 @@ function render(keepFocus){
   if(keepFocus&&document.getElementById('list')){document.getElementById('list').innerHTML=list;return;}
   const bands=band(tonlyHtml(),'tonly:'+((data.tonly||[]).map(x=>x.po).join(',')))+chgBar()+pbiBar();
   const sec=(id,def)=>{try{const v=localStorage.getItem(id);return v==null?def:v==='1';}catch(e){return def;}};
-  // Nov 21: both lists always start closed (only a search opens the item list; "By supplier" from a link opens once)
+  // both lists always start closed (only a search opens the item list; "By supplier" from a link opens once)
   // open/closed is kept while the page is open (a refresh doesn't close what you opened), never across visits
   const SO=window._secOpen=window._secOpen||{I:false,S:false};try{if(localStorage.getItem('reo_secS')==='1'){SO.S=true;localStorage.removeItem('reo_secS');}}catch(e){}
   const oI=SO.I||!!q,oS=SO.S;
@@ -1407,13 +1244,7 @@ function render(keepFocus){
     +`<button class="mo-btn" style="margin-top:12px" onclick="exportReport()"><b>⬇ Export report</b><span>Excel of ${PLANT}: stock, plan, open POs, received, what the app suggests</span></button>`;
   const sd=document.getElementById('secS');if(sd&&!oS)sd.addEventListener('toggle',()=>{if(sd.open){const z=document.getElementById('supLazy');if(z)z.outerHTML=supHtml();}},{once:true});
 }
-/* ---------- 🎯 Order by days to cover (Dec 3, Julian) ----------
-   Instead of ticking PO by PO: pick a supplier, the arrival day and how many PRODUCTION days to cover.
-   For each item of that supplier the app works out the quantity (Juan's plan day by day, then the usual use)
-   so the stock never goes below 0 in those days and ends with the item's cushion; rounded up to full pallets.
-   📦 One delivery = everything arrives that day · 🚚 Daily = split so each production day gets what it needs
-   (Jonathan's way, to not fill the warehouse). Space check with the levels; image for Teams; "Save as ordered"
-   writes them as manual POs (they count as coming, the suggestions recalculate). The old PO-by-PO list stays. */
+/* 🎯 Order by days to cover Instead of ticking PO by PO: pick a supplier, the arrival day and how many PRODUCTION days to cover. */
 const COV={k:'',n:0,mode:'one',arr:'',off:new Set()};
 function covRows(k){return ((data&&data.rows)||[]).filter(r=>!r.twin&&!r.noOrder&&!r.notNeeded&&r.st!=='none'&&r.proj&&r.proj.d&&vKey((r.main||{}).vendor||r.vendor||'')===k);}
 function covSups(){const M={};((data&&data.rows)||[]).forEach(r=>{if(r.twin||r.noOrder||r.notNeeded||r.st==='none'||!r.proj)return;
@@ -1514,13 +1345,10 @@ function covSaveGo(){const x=window._covL;if(!x)return;const po=poNorm((document
   const list=x.L.lines.map(({r,o},i)=>({key:r.base+'|'+x.od+'|C'+x.ts+'-'+i,mark:Object.assign({base:r.base,ob:x.od,qty:o.qty,dl:o.dl,done:true,manual:true},po?{po}:{},o.vendor?{vendor:o.vendor}:{})}));
   closeSheet();window._covL=null;COV.off.clear();sendSave({type:'wms-reorder-mark',list});
   undoToast('✅ '+list.length+' item(s) saved as ordered — they count as coming',()=>sendSave({type:'wms-reorder-mark',list:list.map(y=>({key:y.key,mark:null}))}));}
-/* 📐 No count today? (Nov 21) — when nobody could count (day off, sick…), the orders use an estimate:
-   last count + what shipping received in Receiving − the use of the work days since then. This section shows it item by item. */
+/* 📐 No count today? — when nobody could count (day off, sick…), the orders use an estimate: last count + what shipping received in Receiving − the use of the work days since then. This section shows it item by item. */
 function cntDoneToday(){if(data&&data.cntDone!=null)return !!data.cntDone;if(data&&data.cntN!=null)return data.cntN>=(data.cntMin||10);
   return !!(data&&data.stockAt&&new Date(data.stockAt).toDateString()===new Date().toDateString());}
 /* today's count done / not done — by hand when the app can't tell (a Saturday with a partial count, etc.). Shared, PIN */
-function setCntDay(done){const c=JSON.parse(JSON.stringify((data&&data.cfg)||{days:[false,false,true,true,true,true,false],holidays:[],extra:{}}));
-  c.cntDay={day:ymdL(new Date()),done};withPin(()=>{sendSave({type:'wms-reorder-cfg',cfg:c});toast(done?"✓ Today's count: done — orders use the real count":"📐 Today's count: not done — orders use the estimate");});}
 /* how old the base count is (work days): 1–2 fine · 3–5 check the big items · 6+ rough */
 function estAge(rows){const d=Math.max(0,...rows.map(r=>r.est.days||0));
   return d>=6?{c:'r',t:`🔴 The last count was ${d} work days ago — the estimate is rough. Count the items you're about to order.`}
@@ -1569,12 +1397,9 @@ function row(r){const key=r.base,k=esc(key).replace(/'/g,''),u=esc(unitOf(r)||''
       <div class="rs">${r.est?'📐 ~':''}${n0(r.stock)} ${u}${d!=null?' · '+(d<10?n1(d):n0(d))+' days':''} · supplier ${L} day${L>1?'s':''} · <span class="cf ${cf[0]}" title="how sure the daily use is">●</span> ${cf[1]}</div></div>
     <div class="ra">${act2}<span class="chev">${isOpen?'▴':'›'}</span></div></div>
     ${isOpen?`<div class="rx">${tab==='cnt'&&r.recount?countCard(r):card(r)}</div>`:''}</div>`;}
-/* ===================== 🔄 PLAN CHANGES =====================
-   What production planning changed in Production Plan, by Inv Date. index.html reads each day's last plan (SharePoint,
-   last week → today) and compares them. Only days still ahead count; days that appear because the plan reaches
-   further are "first planned", not changes. So when someone asks "why so many / so few boxes?", it is here. */
+/* 🔄 PLAN CHANGES What production planning changed in Production Plan, by Inv Date.html reads each day's last plan (SharePoint, last week → today) and compares them. */
 let view='pos';const chg={h:null,busy:false,err:'',at:0,id:0,want:false,wk:'pick',q:'',pick:''};
-// Dec 2: live — while Plan changes is open, read the plans again every 5 min (a new plan from Juan shows up by itself)
+// live — while Plan changes is open, read the plans again every 5 min
 setInterval(()=>{if(view==='chg'&&!chg.busy&&document.visibilityState==='visible')askChg();},5*60*1000);
 function setView(v){if(v==='sup'){try{localStorage.setItem('reo_secS','1');}catch(e){}v='pos';}if(v==='chg'&&view!=='chg'){chg.prevSeen=chgSeen();chgSetSeen();}view=v;['pos','tdy','chg'].forEach(k=>{const e=document.getElementById('v-'+k);if(e)e.classList.toggle('on',v===k);});
   if(v==='chg'&&(!chg.h||Date.now()-chg.at>30*60e3))askChg();chgBadge();render();window.scrollTo({top:0});}
@@ -1584,8 +1409,7 @@ const dShort=d=>dayTxt(d+'T12:00:00');
 function chgWeek(inv){const h=chg.h;const m=new Date(h.mon+'T12:00:00'),d=new Date(inv+'T12:00:00');const w=Math.floor((d-m)/(7*864e5));return w<0?'last':w===0?'this':'next';}
 function chgUnit(it){const c=String(it.cat||'').toUpperCase();return c==='BOXES'?'boxes':c==='TRAYS'?'trays':c==='FILM'?'m':c==='PATTY PAPER'||c==='SLEEVES'?'cases':'';}
 function chgSign(n){return (n>0?'+':n<0?'−':'')+n0(Math.abs(n));}
-/* ⬇ Export report (Nov 27): one Excel per plant with everything behind Next POs, to check line by line what the
-   app suggests — the stock it used, the plan by day, what is coming, what was received (14 days) and the settings. */
+/* ⬇ Export report: one Excel per plant with everything behind Next POs, to check line by line what the app suggests — the stock it used, the plan by day, what is coming, what was received (14 days) and the settings. */
 const rep={id:0,busy:false,want:false};
 function sendRep(){rep.id=Date.now();rep.busy=true;frame.contentWindow.postMessage({type:'wms-reorder-report',id:rep.id},location.origin);}
 function exportReport(){if(!data){toast('Wait until the data loads');return;}if(rep.busy){toast('Preparing…');return;}
@@ -1639,7 +1463,7 @@ async function buildReport(x){await loadXlsx();
   add('Received','Receiving — last 14 days — '+T,['Checked','PO #','Supplier','Due','Code','Description','Ordered','BOL','Counted','BOL vs PO','Count vs BOL','Line','Report','Arrived?','Notes'],rc,[11,14,22,11,14,28,9,9,9,9,10,12,16,12,30]);
   // 7. Stock — what is on the screen now, code by code
   add('Stock now','Inventory on the screen (live) — '+T,['Code','Name','Category','Qty (as counted)','Locations'],(x.items||[]).map(i=>[i.code,i.name,i.cat,R(i.qty),i.locs]),[14,32,12,14,10]);
-  // 8. Plan — Juan's plan by day (boxes / sleeves; trays in trays)
+  // 8. Plan — the plan by day (boxes / sleeves; trays in trays)
   if(plan&&plan.codes){const days=[...new Set(Object.values(plan.codes).flatMap(o=>Object.keys(o.d||{})))].sort();
     add('Plan by day','Production plan by day — '+(plan.file||'')+' — '+T,['Code','Total'].concat(days.map(d=>dayTxt(d+'T12:00:00'))),
       Object.entries(plan.codes).sort((a,b)=>a[0].localeCompare(b[0])).map(([c,o])=>[c,R(o.t)].concat(days.map(d=>R((o.d||{})[d])||''))),[14,10].concat(days.map(()=>11)));}
@@ -1659,11 +1483,9 @@ async function buildReport(x){await loadXlsx();
     ['Lead time by item',Object.entries(c.ltItem||{}).map(([k,v])=>k+': '+v).join(' · ')],
     ['Safety stock',typeof c.ss==='object'?JSON.stringify(c.ss):(c.ss??'')]],[28,90]);
   XLSX.writeFile(wb,'Report_'+PLANT+'_'+ymdL(now)+'.xlsx');toast('⬇ Report downloaded');}
-/* 🔔 Plan changes notice (Nov 20, for Eleni): Reorder reads the plan changes in the background (on open and every
-   30 min) and shows how many are new since this device last opened 🔄 Changes: a number on the tab and a bar on By item.
-   Only inside the app — no emails or Teams messages. New = a change saved after the last visit (first time: since today 00:00). */
-const NOSUB=['BX7700-1','BX7700PCA-1','BX3200-1'];   // boxes with no substitute (Julian, Nov 23) — short = critical
-/* the planning file's own name (Nov 23: not a person's name — it's the company's plan) */
+/* 🔔 Plan changes notice: Reorder reads the plan changes in the background (on open and every 30 min) and shows how many are new since this device last opened 🔄 Changes: a number on the tab and a bar on By item. */
+const NOSUB=['BX7700-1','BX7700PCA-1','BX3200-1'];   // boxes with no substitute — short = critical
+/* the planning file's own name */
 const PLAN_NAME=PLANT==='GA'?'ATL Daily Production Plan':'NJ Daily Production Plan';
 const CHG_SEEN_K='reo_chgseen_'+PLANT;
 function chgSeen(){try{const v=localStorage.getItem(CHG_SEEN_K);if(v)return v;}catch(e){}const t=new Date();t.setHours(0,0,0,0);return t.toISOString();}
@@ -1687,8 +1509,8 @@ function renderChg(){
   if(!chg.h){body.innerHTML=chg.busy?'<div class="loading"><div class="spin"></div>Comparing the daily plans…</div>':'<div class="empty"><b>⚠</b>Could not read the plans. '+esc(chg.err)+' <button class="refresh" onclick="askChg();render()">Try again</button></div>';return;}
   const h=chg.h;let wk=chg.wk;
   // per item: only its Inv Dates in the chosen week
-  // Dec 2 (Julian): "vs Yesterday" / "vs Start of week" = today's plan against one older plan, straight (index → planHistory → cmp)
-  wk=chg.wk='pick';   // Dec 3 (Julian): one view only — today's plan vs the day you pick (yesterday by default)
+  // "vs Yesterday" / "vs Start of week" = today's plan against one older plan, straight (index → planHistory → cmp)
+  wk=chg.wk='pick';   // one view only — today's plan vs the day you pick (yesterday by default)
   if(!chg.pick||!(h.cmpAll||{})[chg.pick])chg.pick=(h.cmp&&h.cmp.yest&&h.cmp.yest.a)?h.cmp.yest.a.day:(Object.keys(h.cmpAll||{}).sort().pop()||'');
   const CM=wk==='pick'?((h.cmpAll||{})[chg.pick]||null):null;
   const cmpIts=c=>!c?[]:c.items.map(it=>{const days=it.days.map(d=>({inv:d.inv,first:null,start:d.from,end:d.to,delta:Math.round((d.to-d.from)*100)/100,ev:[{day:c.b.day,at:c.b.at,from:d.from,to:d.to}]}));
@@ -1698,7 +1520,6 @@ function renderChg(){
   if(chg.q)its=its.filter(it=>(it.code+' '+it.name).toLowerCase().includes(chg.q));
   const withCh=its.filter(it=>it.changed.length).sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta));
   const boxes=withCh.filter(it=>chgUnit(it)==='boxes'),up=boxes.reduce((a,it)=>a+Math.max(0,it.delta),0),dn=boxes.reduce((a,it)=>a+Math.min(0,it.delta),0);
-  const nWk=k=>k==='pick'?(((h.cmpAll||{})[chg.pick]||{}).items||[]).length:k==='yest'||k==='start'?(((h.cmp||{})[k]||{}).items||[]).length:h.items.filter(it=>it.days.some(d=>chgWeek(d.inv)===k&&d.ev.length)).length;
   const cD=c=>c&&c.a?(d=>{const x=new Date(d+'T12:00:00');return x.toLocaleDateString('en-US',{weekday:'short'})+' '+(x.getMonth()+1)+'/'+x.getDate();})(c.a.day):'';
   const WK=[['pick',CM?'Today vs '+cD(CM)+' ▾':'Today vs … ▾'],['last','Last week'],['this','This week'],['next','Next week']];
   const pTxt=x=>{if(!x)return '—';const t=x.at?new Date(x.at):null;return dShort(x.day).replace(/, \w+ /,' ')+(t&&!isNaN(t)?' '+t.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'');};
@@ -1707,7 +1528,7 @@ function renderChg(){
   const cmpLine=CM?`📅 Comparing the plan of <b>${pTxt(CM.a)}</b> → <b>${pTxt(CM.b)}</b> (production days from today on)`
     :wk==='pick'?'⚠ Not enough saved plans to compare yet.'
     :`📅 Inv Dates ${wkSn(wk)} · each day: its first plan → the last plan before its production day · plans read: ${h.snaps.length?pTxt(h.snaps[0])+' … '+pTxt(h.snaps[h.snaps.length-1]):'—'}`;
-  // Nov 23: one row per item, the days across (Inv Date). Each cell: plan before → now and the difference.
+  // one row per item, the days across (Inv Date). Each cell: plan before → now and the difference.
   // Short items always first: the stock doesn't reach the plan (from By item's day-by-day plan). Red cell = it went up and that day is short.
   const R={};((data&&data.rows)||[]).forEach(r=>(r.codes||[r.base]).concat([r.base]).forEach(c=>R[c]=r));
   const shortOf=it=>{const r=R[it.code];if(!r||!r.plan)return null;const x=r.plan.find(p=>p.left<0);if(!x)return null;
@@ -1754,7 +1575,7 @@ async function chgExcel(){if(!chg.h)return;try{await loadXlsx();}catch(e){toast(
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Plan changes');XLSX.writeFile(wb,'Plan_changes_'+PLANT+'_'+ymdL(new Date())+'.xlsx');toast('⬇ Excel downloaded');}
 
 
-/* ===================== 🔎 RECOUNT ===================== the last morning count looks wrong (index.html: recount) */
+/* 🔎 RECOUNT the last morning count looks wrong (index.html: recount) */
 /* 🔎 check these counts — what the count should be (yesterday − use + arrived) vs what it is */
 const cntOkK='reo_cntok_'+PLANT;
 function cntOk(r){try{const o=JSON.parse(localStorage.getItem(cntOkK)||'{}');return !!(r.recount&&o[r.base]===r.recount.c);}catch(e){return false;}}
@@ -1766,8 +1587,6 @@ function cntWhy(r){const c=r.recount,u=unitOf(r)?' '+esc(unitOf(r)):'';if(!c)ret
   if(c.why==='up')return `🔺 went up ${n0(c.qc-c.qa)}${u}${c.po?` — PO ${esc(c.po.po)} (${n0(c.po.qty)}) was due and may have come`:' with no delivery recorded'}`;
   if(c.why==='big')return `🔻 dropped ${n0(c.u)}${u} — ~${n0(c.exp)} expected`;
   return `⏸ didn't move — ~${n0(c.exp)}${u} expected to be used`;}
-function recountTxt(r){if(!r.recount||cntOk(r))return '';
-  return `<div class="c-sub" style="background:rgba(217,119,6,.10);border-radius:10px;padding:6px 10px;margin:4px 0;font-size:13px">🔎 <b>Check the count:</b> ${cntWhy(r)}.</div>`;}
 function countCard(r){const dd=k=>{const d=new Date(k+'T12:00:00');return DAYN[d.getDay()]+' '+d.getDate();},c=r.recount,u=unitOf(r)?' '+esc(unitOf(r)):'',l=locOf(r);
   const should=Math.round(c.qa-c.exp+c.got);
   return `<div class="cc"><div class="cc-w">${cntWhy(r)}</div>
@@ -1782,18 +1601,14 @@ function countCard(r){const dd=k=>{const d=new Date(k+'T12:00:00');return DAYN[d
       ${c.why==='up'?`<button class="c-btn" onclick="window.open('index.html?receiving=${PLANT}','_blank')">🚚 A truck came → Receiving</button>`:''}
       <button class="c-btn" onclick="window.open('index.html','_blank')">📍 Fix it in the WMS</button>
     </div></div>`;}
-/* 🛒 Ordering (Eleni: what to order, nothing about counts) · 📦 Inventory (everything). Saved on this device. */
+/* 🛒 Ordering · 📦 Inventory (everything). Saved on this device. */
 const MODE_K='reo_mode';function mode(){try{return localStorage.getItem(MODE_K)||'inv';}catch(e){return 'inv';}}
 function setMode(m){try{localStorage.setItem(MODE_K,m);}catch(e){}if(m==='ord'&&tab==='cnt')tab='all';render();toast(m==='ord'?'🛒 Ordering view':'📦 Inventory view');}
-/* ===================== 🧾 BY SUPPLIER =====================
-   In Yooz one PO is per supplier with many items. Same suggestions as "By item", grouped by supplier and order day.
-   Today: mark the whole PO Created / Pending with one PO #, change a line, or send a box to the other supplier
-   (Sonic ⇄ PCA). Next days: a preview — recalculated every morning with the new count. */
+/* 🧾 BY SUPPLIER In Yooz one PO is per supplier with many items. Same suggestions as "By item", grouped by supplier and order day. */
 const vKey=v=>{v=String(v||'');return /SONIC/i.test(v)?'SONIC':/PACKAGING CORP|\bPCA\b/i.test(v)?'PCA':v.toUpperCase().trim()||'?';};
 const vName=(k,raw)=>k==='SONIC'?'Sonic Packaging':k==='PCA'?'PCA · Packaging Corp of America':(raw||k);
 function altOf(r,k){if(k!=='SONIC'&&k!=='PCA')return '';const o=k==='SONIC'?'PCA':'SONIC';
   const has=(r.sup||[]).some(x=>vKey(x.vendor)===o)||(r.codes||[]).some(c=>/PCA/i.test(c))||vKey((r.main||{}).vendor)===o;return has?o:'';}
-function ltOf(r,k){const x=(r.sup||[]).find(y=>vKey(y.vendor)===k);return x?Math.round(x.ltAvg||x.lt||0):0;}
 function palOf(r,o,k){const p=(r.packBy&&r.packBy[k])||(r.pack&&r.pack.p)||0;return p>0?o.qty/p:(o.pallets||0);}
 let _supAll=null;
 function supAll(){if(!_supAll){_supAll=supGroups().filter(g=>g.day<=ymdL(addDays(7)));window._sg=_supAll;}return _supAll;}
@@ -1872,8 +1687,7 @@ async function poExcelG(g,arr){if(!g)return;try{await loadXlsx();}catch(e){toast
   ws['!cols']=[{wch:22},{wch:30},{wch:10},{wch:7},{wch:8},{wch:24},{wch:12},{wch:14}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'PO');XLSX.writeFile(wb,'PO_'+g.k.replace(/\W+/g,'_')+'_'+PLANT+'_'+g.day+'.xlsx');toast('⬇ Excel downloaded');}
 
-/* ↩ Undo in "Today": removes what was marked today, whatever it was (Created, Pending or a changed quantity) —
-   the PO goes back to the app's suggestion. (Nov 19: a "Qty changed" line could not be undone: setState saw "not ordered" and did nothing.) */
+/* ↩ Undo in "Today": removes what was marked today, whatever it was (Created, Pending or a changed quantity) — the PO goes back to the app's suggestion. */
 function undoMark(base,key){const {r,o}=findPO(base,key);if(!o)return;
   withPin(()=>{const prev=markOf(r,o,{});sendSave({type:'wms-reorder-mark',key,mark:null});
     undoToast('↩ Undone · '+esc((r.codes||[r.base])[0])+' — back to the suggestion',()=>sendSave({type:'wms-reorder-mark',key,mark:prev}));});}
@@ -1884,7 +1698,7 @@ function renderToday(){
   const t0=ymdL(new Date()),L=[];
   data.rows.forEach(r=>groupOrders(r.orders).forEach(o=>{if((o.done||o.pending||o.edited)&&o.at&&ymdL(o.at)===t0)L.push({r,o});}));
   L.sort((a,b)=>String(b.o.at).localeCompare(String(a.o.at)));
-  // Nov 25 (Julian): grouped like the POs she makes — one card per supplier and PO # (or arrival day while it has no number),
+  // grouped like the POs she makes — one card per supplier and PO # (or arrival day while it has no number),
   // with ↩ Undo the whole PO in one tap and ⬇ Excel for that PO. Each line keeps its own small ↩.
   const st=o=>o.done?'✅':o.pending?'⏳':'✏️';
   const G={};L.forEach(x=>{const k=vKey(x.o.vendor||(x.o.rush&&x.o.via)||(x.r.main||{}).vendor||x.r.vendor||'');
@@ -1898,7 +1712,7 @@ function renderToday(){
       const who=[...new Set(g.lines.map(x=>x.o.by).filter(Boolean))].join(', ');
       return `<div class="card"><div class="c-top"><span class="c-code">${esc(vName(g.k,g.raw).split(' ·')[0])}</span><span class="c-name">${g.po?'PO '+esc(g.po):'<span style="color:var(--warn)">no PO # yet</span>'}</span></div>
       <div class="c-sub">${arrs.length?'arrives '+arrs.map(a=>dShort(a)).join(' · ')+' · ':''}${g.lines.length} item${g.lines.length>1?'s':''}${pal>=0.5?' · ~'+n0(pal)+' pallet'+(pal>=1.5?'s':''):''}${who?' · '+esc(who):''} · ${timeTxt(g.at)}</div>
-      <div class="td-l">${(()=>{const sum={},yz={},shown=new Set();g.lines.forEach(({r,o})=>{sum[r.base]=(sum[r.base]||0)+(+o.qty||0);if(o.yzQ)yz[r.base]=o.yzQ;});   // Nov 25: Yooz rules — show it when it differs
+      <div class="td-l">${(()=>{const sum={},yz={},shown=new Set();g.lines.forEach(({r,o})=>{sum[r.base]=(sum[r.base]||0)+(+o.qty||0);if(o.yzQ)yz[r.base]=o.yzQ;});   // Yooz rules — show it when it differs
         return g.lines.map(({r,o})=>{const y=yz[r.base],dif=y&&Math.abs(y-sum[r.base])>=1&&!shown.has(r.base);if(dif)shown.add(r.base);
         return `<div class="td-r"><span>${st(o)} <b>${esc((r.codes||[r.base])[0])}</b> <span class="mut">${esc(r.name||'')}</span></span><span class="td-q">${qtyTxt(r,o.qty,o.pallets)}${dif?` · <b style="color:var(--warn)" title="Yooz has a different quantity for this item in ${esc(g.po)} — the app uses Yooz">Yooz ${n0(y)}</b>`:''}${o.manual?' · <i>We ordered…</i>':''}</span><button class="td-u" title="Undo this line" onclick="undoMark('${esc(r.base)}','${esc(o.key).replace(/'/g,'')}')">↩</button></div>`;}).join('');})()}</div>
       <div class="o-acts"><button class="st" onclick="undoGroup(${gi})">↩ Undo this PO</button><button class="st" onclick="poImage(window._tdG[${gi}])">🖼 Image</button><button class="st" onclick="poExcelG(window._tdG[${gi}])">⬇ Excel</button></div></div>`;}).join('')
@@ -1911,7 +1725,7 @@ function undoGroup(gi){const g=(window._tdG||[])[gi];if(!g)return;
     undoToast('↩ Undone · '+vName(g.k,g.raw).split(' ·')[0]+(g.po?' · '+g.po:'')+' · '+list.length+' line(s) back to the suggestion',()=>sendSave({type:'wms-reorder-mark',list:prev}));});}
 /* refresh when coming back to the page */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!busy&&stale())ask(false);});
-// Nov 24: while the screen stays open, bring the new numbers by itself (stock, copies, Yooz…) — every 3 min if anything is old or changed
+// while the screen stays open, bring the new numbers by itself (stock, copies, Yooz…) — every 3 min if anything is old or changed
 setInterval(()=>{if(document.visibilityState==='visible'&&!busy&&(stale()||Date.now()-lastAt>3*60e3))ask(false);},60e3);
 window.addEventListener('pageshow',e=>{if(e.persisted&&!busy&&stale())ask(false);});
 

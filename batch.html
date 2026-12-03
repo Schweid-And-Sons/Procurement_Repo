@@ -157,7 +157,7 @@
   body.kb-open .ov:not(.hidden) .modal{max-height:calc(var(--vvh,100vh) - 16px);overflow-y:auto;border-radius:22px;}
   .modal .row-actions{position:sticky;bottom:0;background:linear-gradient(to bottom,transparent,var(--glass-strong) 30%);padding:12px 0 6px;}
   @media print{.card{box-shadow:none;border:1px solid #999;border-radius:8px;}}
-  /* ---------- Batch v2 ---------- */
+  /* Batch v2 */
   .h-note{font-size:12px;font-weight:500;color:var(--text3);margin-left:6px;}
   .btn.warn{color:var(--warn);}
   .btn.warn.primary,.btn.warn.on{background:var(--warn);color:#fff;}
@@ -245,7 +245,7 @@
   <!-- LIST VIEW -->
   <div id="view-list">
     <div class="bar">
-      <h1>Batch Sheets <span style="font-size:11px;font-weight:500;color:var(--text3,#8e8e93);opacity:.8">v 2026.12.03b</span></h1>
+      <h1>Batch Sheets <span style="font-size:11px;font-weight:500;color:var(--text3,#8e8e93);opacity:.8">v 2026.12.03c</span></h1>
       <input type="date" id="list-date" style="width:auto" onchange="onDateChange()">
       <button class="btn" id="btn-progress" onclick="showProgress()">📊 Line progress</button>
       <button class="btn" onclick="exportDay()">⬇ Excel (whole day)</button>
@@ -396,25 +396,10 @@
 <div class="toast" id="toast"></div>
 
 <script>
-/* =====================================================================
-   WMS · BATCH SHEETS (batch.html)
-   One file, no build step. Batches are saved per plant and per day on the
-   device and shared between tablets through the SharePoint list WMS_Batches.
-
-   WHERE THINGS ARE (search for the label)
-     Raw material and meat block lists .. "RM_CODES", "per-plant lists"
-     Saving on the device ............... "storage"
-     Barcode reading .................... "GS1-128 parser", "camera scanning"
-     Daily Production Plan .............. "Daily Production Plan"
-     Sync between tablets ............... "Sync between tablets"
-     Screens and the batch editor ....... "plant / views", "editor"
-     Excel export ....................... "Excel"
-
-   RULES: show user or file text through esc(); no passwords or keys here.
-   ===================================================================== */
+/* html) One file, no build step. Batches are saved per plant and per day on the device and shared between tablets through the SharePoint list WMS_Batches. */
 const RM_CODES=[{"code": "NM4165", "name": "Natural trim 65% Certified Humane", "group": "NATURAL", "vendor": ""}, {"code": "NM4185", "name": "Natural trim 85% Certied Humane", "group": "NATURAL", "vendor": ""}, {"code": "NM4050", "name": "Natural trim 50%", "group": "NATURAL", "vendor": ""}, {"code": "NM4180", "name": "Natural 80/20 trim Certified Humane", "group": "NATURAL", "vendor": ""}, {"code": "NM4065", "name": "Natural trim 65%", "group": "NATURAL", "vendor": ""}, {"code": "NM4085", "name": "Natural trim 85%", "group": "NATURAL", "vendor": ""}, {"code": "GM3080", "name": "Grass Fed Trim 80%", "group": "GRASS FED", "vendor": ""}, {"code": "PM5100", "name": "USDA Prime Chuck", "group": "PRIME", "vendor": ""}, {"code": "PM5150", "name": "USDA Prime Chuck Clod", "group": "PRIME", "vendor": ""}, {"code": "CM2500", "name": "Cab Prime Chuck", "group": "CAB PRIME", "vendor": ""}, {"code": "CM2200", "name": "Cab Brisket", "group": "BRISKETS", "vendor": ""}, {"code": "BM0200", "name": "Brisket", "group": "BRISKETS", "vendor": ""}, {"code": "CM2065", "name": "Cab Trim 65%", "group": "CAB", "vendor": ""}, {"code": "CM2085", "name": "Cab Trim 85%", "group": "CAB", "vendor": ""}, {"code": "CM2050", "name": "Cab Trim 50%", "group": "CAB", "vendor": ""}, {"code": "CM2075", "name": "Cab Trim 75%", "group": "CAB", "vendor": ""}, {"code": "CM2180", "name": "Cab Chuck Trim 80%", "group": "CAB", "vendor": ""}, {"code": "CM2160", "name": "Cab Short Plate Rib", "group": "CAB", "vendor": ""}, {"code": "CM2800", "name": "Cab Loin Wing", "group": "CAB", "vendor": ""}, {"code": "AM1065", "name": "Angus trim 65%", "group": "ANGUS", "vendor": ""}, {"code": "AM1085", "name": "Angus Trim 85%", "group": "ANGUS", "vendor": ""}, {"code": "AM1180", "name": "Angus Chuck Trim 80%", "group": "ANGUS", "vendor": ""}, {"code": "AM1175", "name": "Angus Trim 75%", "group": "ANGUS", "vendor": ""}, {"code": "AM1050", "name": "Angus Trim 50%", "group": "ANGUS", "vendor": ""}, {"code": "SM010", "name": "Cab Peeled Tri Tips", "group": "SPECIALTY MEATS", "vendor": ""}, {"code": "SM1011", "name": "Coulottes", "group": "SPECIALTY MEATS", "vendor": ""}, {"code": "SM8780", "name": "Halal trim 80%", "group": "SPECIALTY MEATS", "vendor": ""}, {"code": "SM1010", "name": "Rib Eyes", "group": "SPECIALTY MEATS", "vendor": ""}, {"code": "WM6455", "name": "Wagyu Trim 65%", "group": "SPECIALTY MEATS", "vendor": ""}, {"code": "WM6450", "name": "Wagyu Trim 50%", "group": "SPECIALTY MEATS", "vendor": ""}, {"code": "WM6475", "name": "Wagyu Trim 75%", "group": "SPECIALTY MEATS", "vendor": ""}, {"code": "WM6460", "name": "Wagyu Round Trim", "group": "SPECIALTY MEATS", "vendor": ""}, {"code": "TM0065", "name": "Trim 65%", "group": "TRIMMINGS", "vendor": ""}, {"code": "TM0085", "name": "Trim 85%", "group": "TRIMMINGS", "vendor": ""}, {"code": "TM0090", "name": "Trim 90%", "group": "TRIMMINGS", "vendor": ""}, {"code": "TM0073", "name": "Trim 73%", "group": "TRIMMINGS", "vendor": ""}, {"code": "LM2800", "name": "Loin Wing", "group": "TRIMMINGS", "vendor": ""}, {"code": "FZ9995", "name": "Frozen Bull Meat AU/NZ 95%", "group": "FROZEN BLOCKS", "vendor": ""}, {"code": "FZ9966", "name": "Frozen Bull Meat AU/NZ 65%", "group": "FROZEN BLOCKS", "vendor": ""}, {"code": "FZ9900", "name": "BLBT", "group": "FROZEN BLOCKS", "vendor": "Noble Valley"}, {"code": "FZ9920", "name": "Cab Block FTB", "group": "FROZEN BLOCKS", "vendor": "Noble Valley"}, {"code": "FZ9070", "name": "Frozen 70%", "group": "FROZEN BLOCKS", "vendor": ""}, {"code": "FZ9075", "name": "Frozen Angus 75/25 Halal", "group": "FROZEN BLOCKS", "vendor": ""}, {"code": "FZ9680", "name": "Wagyu Frozen Block", "group": "FROZEN BLOCKS", "vendor": ""}, {"code": "FZ9085", "name": "Frozen 85%", "group": "FROZEN BLOCKS", "vendor": ""}];
 const MEAT_BLOCKS=[{"mb": "10", "name": "Fresh 90/10"}, {"mb": "", "name": "Fresh 90/10 w/ FTB"}, {"mb": "", "name": "Halal 75/25"}, {"mb": "5", "name": "Wagyu"}, {"mb": "7", "name": "Natural Angus Ground Beef - CH 80/20"}, {"mb": "8", "name": "Natural Angus Ground Beef 75/25"}, {"mb": "12", "name": "CAB Prime Chuck"}, {"mb": "13", "name": "Prime Chuck"}, {"mb": "15", "name": "CAB Chuck"}, {"mb": "17", "name": "CAB Chuck Brisket Sirloin"}, {"mb": "18", "name": "CAB Chuck Brisket"}, {"mb": "19", "name": "CAB Chuck Brisket Short Rib"}, {"mb": "23", "name": "CAB Ground Beef 75/25"}, {"mb": "26", "name": "Angus Chuck"}, {"mb": "30", "name": "Angus Ground Beef 75/25"}, {"mb": "", "name": "Angus Ground Beef 80/20"}, {"mb": "", "name": "Angus Steakburger 75/25 w/ FTB"}, {"mb": "30", "name": "Angus Steakburger 80/20 w/ FTB"}, {"mb": "35", "name": "Chuck Brisket"}, {"mb": "37", "name": "Chuck Brisket Short Rib"}, {"mb": "38", "name": "Chuck Brisket Steaktail"}, {"mb": "39", "name": "Chuck Rib Eye"}, {"mb": "40", "name": "Fuddruckers"}, {"mb": "", "name": "Fresh 73/27"}, {"mb": "42", "name": "Fresh 5 Guys"}, {"mb": "45", "name": "Fresh 85/15"}, {"mb": "43", "name": "Fresh 78/22 w/ FTB"}, {"mb": "50", "name": "Fresh 80/20"}, {"mb": "55", "name": "80/20 w/FTB"}, {"mb": "62", "name": "75/25 w/FTB"}, {"mb": "51", "name": "Fresh 80/20 USF"}, {"mb": "55", "name": "Ranchers 80/20"}, {"mb": "60", "name": "Fresh 75/25"}, {"mb": "62", "name": "Ranchers 75/25"}, {"mb": "75", "name": "Tower Isle Patties 50051"}, {"mb": "90", "name": "RT The Steakhouse Blend"}, {"mb": "91", "name": "RT The Korean Blend"}, {"mb": "92", "name": "RT The Taco Blend"}];
-/* ---------- per-plant lists ---------- */
+/* per-plant lists */
 const PLANT_COLORS={NJ:'#1d4ed8',GA:'#15803d'};
 const PLANT_NAMES={NJ:'NEW JERSEY',GA:'GEORGIA'};
 const MIXER_DEFAULTS={NJ:['Mixer 1','Mixer 2','Mixer 3'],GA:['Grinder 1']};
@@ -462,7 +447,7 @@ function fillSelects(){
 const MAP_KEY='batch_barcode_map';           // barcode product key -> {rm, est, supplier}
 let plant='NJ', batches=[], cur=null, listFilter='all', curView='list';
 
-/* ---------- storage ---------- */
+/* storage */
 function bKey(){return 'batch_sheets_'+plant.toLowerCase();}
 function normBatch(b){
   b.status=b.status||(b.completedAt?'done':'draft');
@@ -480,15 +465,14 @@ function loadMap(){try{return JSON.parse(localStorage.getItem(MAP_KEY)||'{}')||{
 function saveMap(m){try{localStorage.setItem(MAP_KEY,JSON.stringify(m));}catch(e){}}
 const liveBatches=()=>batches.filter(b=>b.status!=='deleted');
 
-/* ---------- helpers ---------- */
+/* helpers */
 function toast(msg,err){const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(err?' err':'');t.style.opacity='1';clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity='0',2800);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function isoDay(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function isoToday(){return isoDay(new Date());}
 function nowTime(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 function rmByCode(c){return RM_CODES.find(r=>r.code===c);}
-/* NJ does not pick production lines for now: the section is only hidden (data and code stay),
-   and the progress screen shows the meat totals instead of the lines. GA keeps the lines. */
+/* NJ does not pick production lines for now: the section is only hidden (data and code stay), and the progress screen shows the meat totals instead of the lines. GA keeps the lines. */
 function showLines(){return plant!=='NJ';}
 function lineShort(l){const m=String(l).match(/(?:mixer|grinder)\s*(\d+)/i);return m?'M'+m[1]:'M';}
 function fmtLbs(n){return (Math.round((+n||0)*100)/100).toLocaleString();}
@@ -497,9 +481,7 @@ function deviceName(){const u=navigator.userAgent;return /iPad|Macintosh/.test(u
 const listDate=()=>document.getElementById('list-date').value||isoToday();
 const lineNum=l=>{const m=String(l).match(/(\d+)/);return m?+m[1]:999;};
 const sortLines=a=>a.sort((x,y)=>lineNum(x)-lineNum(y)||String(x).localeCompare(String(y)));
-/* ---------- GS1-128 parser ----------
-   Accepts "(01)…(3202)…" human-readable form, raw scanner output with FNC1/GS (\x1d)
-   separators, or symbology-prefixed text (]C1…). Non-GS1 codes are returned as-is. */
+/* GS1-128 parser Accepts "(01)…(3202)…" human-readable form, raw scanner output with FNC1/GS (\x1d) separators, or symbology-prefixed text (]C1…). Non-GS1 codes are returned as-is. */
 const GS1_FIXED={'00':18,'01':14,'02':14,'11':6,'12':6,'13':6,'15':6,'16':6,'17':6,'20':2};
 const GS1_VAR={'10':20,'21':20,'22':20,'30':8,'37':8,'240':30,'241':30,'250':30,'251':30,'400':30,'401':30,'402':17,'403':30,'7030':30,'7031':30,'7032':30,'7033':30};
 function gs1AiAt(s,i){
@@ -556,10 +538,7 @@ function parseBarcode(input){
   return out;
 }
 
-/* ---------- Daily Production Plan (per plant, per day) ----------
-   GA: sheet "Grind Prod with Meat" (pivot already filtered by Day) → meat block × line × open lbs + raw materials.
-   NJ: sheet "Grind Production (Today - CO)" → meat block × line open lbs.
-   One person loads the Excel here; it is published to SharePoint so every tablet uses the same plan. */
+/* Daily Production Plan (per plant, per day) GA: sheet "Grind Prod with Meat" (pivot already filtered by Day) → meat block × line × open lbs + raw materials. */
 const planKey=d=>'batch_plan_'+plant.toLowerCase()+'_'+d;
 function loadPlan(d){try{return JSON.parse(localStorage.getItem(planKey(d||listDate())))||null;}catch(e){return null;}}
 function savePlanLocal(p){try{localStorage.setItem(planKey(p.date),JSON.stringify(p));}catch(e){toast('Could not save the plan on this tablet.',true);}}
@@ -634,8 +613,7 @@ function onPlanFile(input){
   };
   rd.readAsArrayBuffer(f);
 }
-/* the same file also feeds the Inventory Daily Plan (boxes + sleeves): index.html is opened hidden and does
-   exactly what Inventory → Plan → ⬆ Load plan file does, so loading here or there gives the same result */
+/* the same file also feeds the Inventory Daily Plan (boxes + sleeves): index.html is opened hidden and does exactly what Inventory → Plan → ⬆ Load plan file does, so loading here or there gives the same result */
 function sendPlanToInventory(buf,name,pl){
   const fr=document.createElement('iframe');fr.style.display='none';
   const id=Date.now()+'';let done=false;
@@ -660,18 +638,6 @@ function planLineHtml(){
   return `📋 Plan ${esc(p.file)} · ${fmt0(p.total)} lb${p.day?' · Day = <b>'+esc(p.day)+'</b>':''} · loaded ${new Date(p.loadedAt).toLocaleString('en-US',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})}${p._dirty?' · <span style="color:#c76a00">not published yet</span>':''} · <a onclick="document.getElementById('plan-file').click()">replace</a>`;
 }
 /* meat blocks offered in the editor: today's plan first, then the full catalogue */
-function meatBlockOptions(sel){
-  const p=loadPlan(cur&&cur.date);
-  const planned={};(p?p.entries:[]).forEach(e=>{const k=e.name;(planned[k]=planned[k]||{mb:e.mb,name:e.name,lbs:0}).lbs+=e.lbs;});
-  const pl=Object.values(planned).sort((a,b)=>(+a.mb||999)-(+b.mb||999));
-  const rest=MEAT_BLOCKS.filter(m=>!planned[m.name]);
-  const opt=m=>`<option value="${esc(m.name)}"${m.name===sel?' selected':''}>${esc(m.name)}</option>`;   // meat type only (no MB # / plan lbs in the list)
-  let h='<option value="">— Select meat block —</option>';
-  if(pl.length)h+=`<optgroup label="In today's plan">${pl.map(m=>opt(m)).join('')}</optgroup>`;
-  h+=`<optgroup label="${pl.length?'Other meat blocks':'Meat blocks'}">${rest.map(m=>opt(m)).join('')}</optgroup>`;
-  if(sel&&!pl.some(m=>m.name===sel)&&!rest.some(m=>m.name===sel))h+=opt({mb:'',name:sel});
-  return h;
-}
 /* how much of a meat block is planned / already assigned on a line (other batches of that day) */
 function planned(name,line,d){const p=loadPlan(d);if(!p)return null;const e=p.entries.find(x=>x.name===name&&x.line===line);return e?e.lbs:0;}
 function batchAmount(b){return b.items.reduce((a,x)=>a+(+x.used||0),0);}
@@ -679,10 +645,7 @@ function lineLbs(b,l){return l.lbs!==''&&l.lbs!=null?+l.lbs||0:(b.lines.length==
 function assigned(name,line,d,exceptId){
   let s=0;liveBatches().forEach(b=>{if(b.date!==d||b.mbName!==name||b.id===exceptId)return;b.lines.forEach(l=>{if(l.line===line)s+=lineLbs(b,l);});});return s;
 }
-/* ---------- Sync between tablets (SharePoint list "WMS_Batches") ----------
-   Every change is uploaded automatically (it is the shared work list of the batching room, not a message).
-   Each tablet pulls the last 14 days when the module opens, when the day changes and every 45 s while it is open.
-   Paste the two flow URLs here when the flows exist; until then everything stays on this tablet. */
+/* Sync between tablets (SharePoint list "WMS_Batches") Every change is uploaded automatically (it is the shared work list of the batching room, not a message). */
 const BATCH_SAVE_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/27/workflows/64f9e48a1da04901964ad07b46eb1867/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=vsL7mk6KDI_J6jCHMx1mRp_kGQPGKaCqwsMS7DvzwPQ';
 const BATCH_READ_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/16/workflows/46a2d54450a74c9497ad222166e75829/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=LcUblIatOWv256jDaU8N60EdaFf7e94ESoWUw3bu6nA';
 let sync={at:0,busy:false,err:'',pushT:null,pushing:false};
@@ -716,9 +679,7 @@ async function pushDirty(){
   }catch(e){sync.err=e.message;}
   finally{sync.pushing=false;renderSyncLines();}
 }
-/* Merge a batch coming from SharePoint with this tablet's copy.
-   Fields: the newest version wins. Boxes: always the union of both copies (minus boxes someone removed),
-   so two tablets adding boxes to the same batch at the same time never lose one. */
+/* Merge a batch coming from SharePoint with this tablet's copy. Fields: the newest version wins. */
 function mergeBatch(r){
   r=normBatch(r);
   const i=batches.findIndex(b=>b.id===r.id);
@@ -789,7 +750,7 @@ function softRender(){
 setInterval(()=>{if(document.visibilityState==='visible')pullRemote(false);},45000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pullRemote(true);});
 window.addEventListener('pageshow',e=>{if(e.persisted)pullRemote(true);});   // iPad restoring the page from memory: refresh right away
-/* ---------- plant / views ---------- */
+/* plant / views */
 function setPlant(p,keepView){
   plant=p;
   try{localStorage.setItem('batch_last_plant',p);}catch(e){}
@@ -812,7 +773,7 @@ function render(){
 }
 function setListFilter(f){listFilter=f;document.querySelectorAll('#list-filter button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));renderList();}
 const ST_TXT={draft:'Draft',need:'⏸ Still need add',done:'✓ Complete'};
-/* Dec 3 (Julian): the meats used in each batch, in the summary — description, supplier, used lb (one line each, all of them) */
+/* the meats used in each batch, in the summary — description, supplier, used lb (one line each, all of them) */
 function meatsUsed(b){const M={};(b.items||[]).forEach(x=>{const u=+x.used||0;if(!x.rm&&!u)return;const r=rmByCode(x.rm);
     const k=(x.rm||'')+'|'+(x.supplier||'');const o=M[k]||(M[k]={rm:x.rm||'',name:r?r.name:'',sup:x.supplier||'',lbs:0,n:0});o.lbs+=u;o.n++;});
   return Object.values(M).sort((a,b)=>b.lbs-a.lbs);}
@@ -863,7 +824,7 @@ function meatProgressHtml(d,p,day){
   <tr class="gt"><td>Grand total</td><td class="n">${p?fmt0(gP):'—'}</td><td class="n">${fmt0(gD)}</td><td class="n">${gG?fmt0(gG):'—'}</td><td class="n">${left(p?gP:null,gD,gG)}</td><td></td></tr>
   </tbody></table></div></div>`;
 }
-/* ---------- line progress: plan vs batched, by line and meat block (GA) ---------- */
+/* line progress: plan vs batched, by line and meat block (GA) */
 let progTab='meat';
 function setProgTab(t){progTab=t;renderProgress();}
 function renderProgress(){
@@ -900,7 +861,7 @@ function renderProgress(){
   }
   body.innerHTML=tabs+h;
 }
-/* ---------- editor ---------- */
+/* editor */
 function nextBatchNo(date,line,self){
   const ymd=date.replace(/-/g,'').slice(2);
   const n=liveBatches().filter(b=>b!==self&&b.date===date&&b.line===line).length+1;
@@ -928,7 +889,7 @@ function fillEditor(){
 function setField(k,v){
   if(!cur)return;
   cur[k]=v;
-  /* Dec 3: Batch # is typed by them (starts blank) — no auto number */ if(false&&(k==='line'||k==='date')&&!cur._batchNoEdited){cur.batchNo=nextBatchNo(cur.date,cur.line,cur);document.getElementById('f-batchNo').value=cur.batchNo;}
+  /* Batch # is typed by them (starts blank) — no auto number */ if(false&&(k==='line'||k==='date')&&!cur._batchNoEdited){cur.batchNo=nextBatchNo(cur.date,cur.line,cur);document.getElementById('f-batchNo').value=cur.batchNo;}
   if(k==='batchNo')cur._batchNoEdited=true;
   touch(cur);renderEditor(k!=='date');
 }
@@ -938,11 +899,6 @@ function pickProduct(name){
   // first meat block pick: suggest the lines where it is planned
   if(showLines()&&name&&p&&cur.lines.every(l=>!l.line)){const ls=sortLines(p.entries.filter(x=>x.name===name).map(x=>x.line));if(ls.length)cur.lines=ls.slice(0,4).map(l=>({line:l,lbs:''}));if(ls.length>1)toast('Planned on '+ls.length+' lines — enter the lbs for each one.');}
   touch(cur);renderEditor();
-}
-function rmOptions(sel){
-  let html='<option value="">— RM code —</option>',g='';
-  RM_CODES.forEach(r=>{if(r.group!==g){if(g)html+='</optgroup>';g=r.group;html+=`<optgroup label="${esc(g)}">`;}html+=`<option value="${r.code}"${r.code===sel?' selected':''}>${r.code} — ${esc(r.name)}</option>`;});
-  return html+'</optgroup>';
 }
 function lineOptions(sel){
   const p=loadPlan(cur.date);
@@ -1020,8 +976,7 @@ function renderEditor(light){
     <td class="left${left?'':' zero'}">${fmtLbs(left)}</td>
     <td class="no-print"><button class="btn danger" style="padding:5px 8px" onclick="removeItem(${i})">✕</button></td></tr>`;}).join(''):'<tr><td colspan="12" class="empty">Scan the first box label or add it manually.</td></tr>';
 }
-/* ---------- pickers (search list + calendar) ----------
-   target 'cf' = the Add raw material window; a number = that box in the table. */
+/* pickers (search list + calendar) target 'cf' = the Add raw material window; a number = that box in the table. */
 function cfPaint(){
   const rm=document.getElementById('cf-rm').value,r=rmByCode(rm);
   document.getElementById('cf-rm-btn').innerHTML=r?`<span><b>${esc(r.code)}</b> — ${esc(r.name)}</span>`:(rm?esc(rm):'<span class="ph">Search RM code…</span>');
@@ -1115,7 +1070,6 @@ function calRender(){
 function calPick(d,today){const {y,m,target}=calSt;const dt=today?new Date():new Date(y,m,d);
   const v=String(dt.getMonth()+1).padStart(2,'0')+'/'+String(dt.getDate()).padStart(2,'0')+'/'+dt.getFullYear();closeCal();setPicked(target,'packDate',v);}
 function calClear(){const t=calSt.target;closeCal();setPicked(t,'packDate','');}
-function pickItemSupplier(i,sel){let v=sel.value;if(v===ADD_NEW)v=askNew(SUPPLIER_KEY,supplierList(),'supplier');cur.items[i].supplier=v;touch(cur);renderEditor();}
 function setItem(i,k,v){
   const x=cur.items[i];x[k]=typeof v==='string'?v.trim():v;
   if(k==='cur'&&(+x.used||0)>(+x.cur||0))x.used=x.cur;
@@ -1168,7 +1122,7 @@ function needAddBatch(){
 }
 function deleteBatch(){if(!confirm('Delete batch #'+cur.batchNo+'? This cannot be undone.'))return;cur.status='deleted';touch(cur);showList();}
 
-/* ---------- adding raw materials ---------- */
+/* adding raw materials */
 let pending=null;
 function onScanInput(){const el=document.getElementById('scan-input');const v=el.value;el.value='';if(!v.trim())return;handleScan(v);}
 /* What is left of a lot/serial from the most recent batch that used it (any tablet, last 14 days). */
@@ -1238,7 +1192,7 @@ function addPending(){
     netLbs:pending.netLbs,cur:pending.cur,used:pending.used,left:Math.max(0,(+pending.cur||0)-(+pending.used||0)),key:pending.key,gtin:pending.gtin,raw:pending.raw,at});
   touch(cur);renderEditor();
 }
-/* ---------- camera scanning ---------- */
+/* camera scanning */
 let camStream=null,camTimer=null,zxReader=null;
 function loadZXing(){
   return new Promise((res,rej)=>{
@@ -1277,10 +1231,7 @@ function closeCamera(){
   if(zxReader){try{zxReader.reset();}catch(e){}zxReader=null;}
 }
 
-/* ---------- Excel ----------
-   Plain, easy-to-read layout (the free SheetJS can't color or bold cells, so the layout does the work):
-   title + date on top, labeled blocks, real numbers with thousands separators, sensible column widths,
-   and filters on the Summary table. Sheet names are made unique (two batches can share a Batch #). */
+/* Excel Plain, easy-to-read layout (the free SheetJS can't color or bold cells, so the layout does the work): title + date on top, labeled blocks, real numbers with thousands separators, sensible column widths, and filters on the Summary table. */
 const XL_N0='#,##0',XL_N2='#,##0.00';
 function xlNum(ws,fmt,r0,r1,c0,c1){for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const a=XLSX.utils.encode_cell({r,c});const cl=ws[a];if(cl&&cl.t==='n')cl.z=fmt;}}
 function xlSheetName(base,used){
@@ -1331,7 +1282,7 @@ function exportDay(){
   try{
     if(typeof XLSX==='undefined')throw new Error('the Excel tool did not load — check the internet and try again');
     const d=listDate();
-    const rows=liveBatches().filter(b=>b.date===d).sort((a,b)=>(!a.batchNo)-(!b.batchNo)||String(a.batchNo).localeCompare(String(b.batchNo),undefined,{numeric:true})||String(a.createdAt).localeCompare(String(b.createdAt)));   // Dec 3: 1, 2, 3… by Batch #
+    const rows=liveBatches().filter(b=>b.date===d).sort((a,b)=>(!a.batchNo)-(!b.batchNo)||String(a.batchNo).localeCompare(String(b.batchNo),undefined,{numeric:true})||String(a.createdAt).localeCompare(String(b.createdAt)));   // 1, 2, 3… by Batch #
     if(!rows.length){toast('No batches for this day.',true);return;}
     const wb=XLSX.utils.book_new(),used=new Set(['summary']);
     const done=rows.filter(b=>b.status==='done');
@@ -1339,7 +1290,7 @@ function exportDay(){
       [rows.length+' batches  ·  '+done.length+' complete  ·  '+Math.round(rows.reduce((a,b)=>a+batchAmount(b),0)).toLocaleString('en-US')+' lb used'],[],
       ['Batch #','Meat block','Mixer',...(showLines()?['Lines']:[]),'Boxes','Used LBS','Seasoning','Fat %','Final fat %','Grind °F','Mixer operator','Completed by','Status','Meat (description)','RM code','Supplier','Meat LBS']];
     const hdr=aoa.length-1;
-    // Dec 3 (Julian): the meats of each batch in the Summary — first meat on the batch row, the others on the rows below (same Batch #)
+    // the meats of each batch in the Summary — first meat on the batch row, the others on the rows below (same Batch #)
     rows.forEach(b=>{const mu=meatsUsed(b),m0=mu[0]||{};aoa.push([b.batchNo||'',b.product||'',b.line||'',...(showLines()?[b.lines.filter(l=>l.line).map(l=>l.line+' '+lineLbs(b,l)).join(', ')]:[]),
       b.items.length,Math.round(batchAmount(b)*100)/100,b.seasoning==='yes'?(b.seasType||'Yes'):b.seasoning==='no'?'No':'',num(b.fatTest),num(b.fatFinal),num(b.grindTemp),b.operator||'',b.completedBy||'',stText(b),m0.name||'',m0.rm||'',m0.sup||'',m0.lbs!=null?Math.round(m0.lbs*100)/100:'']);
       const pad=aoa[aoa.length-1].length-4;mu.slice(1).forEach(x=>{const r=new Array(pad).fill('');r[0]=b.batchNo||'';aoa.push(r.concat([x.name||'',x.rm||'',x.sup||'',Math.round(x.lbs*100)/100]));});});
@@ -1357,9 +1308,7 @@ function exportDay(){
   }catch(e){toast('Excel export failed: '+e.message,true);console.error(e);}
 }
 /* keep dialogs above the on-screen keyboard */
-/* iPad numeric keypad + basic calculator. iPadOS has no numbers-only keyboard (inputmode=numeric
-   shows the full number/symbol layout), so on iPad numeric fields use this in-app keypad instead.
-   Operators let you type e.g. 24×40 and the field receives 960 (on =, Enter, ⌄ or leaving the field). */
+/* iPad numeric keypad + basic calculator. iPadOS has no numbers-only keyboard (inputmode=numeric shows the full number/symbol layout), so on iPad numeric fields use this in-app keypad instead.g. */
 (function(){
   const ua=navigator.userAgent;
   const isIPad=(/iPad/.test(ua)||/Macintosh/.test(ua))&&navigator.maxTouchPoints>1;
@@ -1422,7 +1371,7 @@ function exportDay(){
   new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches(SEL))mark(n.parentNode||document);else mark(n);}})
     .observe(document.body,{childList:true,subtree:true});
 
-  // --- calculator ---
+  // -- calculator ---
   const hasOp=v=>/[+−×÷]/.test(v.replace(/^−/,''));
   const calc=v=>{ // returns number, or null if invalid
     const toks=v.match(/\d*\.?\d+|\d+\.|[+−×÷]/g);
@@ -1557,7 +1506,7 @@ function exportDay(){
   }
 })();
 (function(){const vv=window.visualViewport;if(!vv)return;const fit=()=>{if(document.body.classList.contains('np-open'))return;const kb=window.innerHeight-vv.height>120;document.body.classList.toggle('kb-open',kb);document.documentElement.style.setProperty('--vvh',vv.height+'px');document.documentElement.style.setProperty('--vvt',vv.offsetTop+'px');if(kb){const a=document.activeElement;if(a&&a.closest&&a.closest('.modal'))setTimeout(()=>a.scrollIntoView({block:'center',behavior:'smooth'}),60);}};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);})();
-/* ---------- start ---------- */
+/* start */
 (function(){
   try{if(localStorage.getItem('wms_theme')==='dark'){document.documentElement.classList.add('theme-dark');document.body.classList.add('theme-dark');}}catch(e){}
   paintThemeMini();

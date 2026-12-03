@@ -42,9 +42,7 @@
   html{background:var(--bg);}
   body{background:var(--bg);color:var(--text);font-family:'Courier New',monospace;min-height:100vh;font-size:13px;}
   .app{display:flex;height:100vh;overflow:hidden;}
-  /* iOS/iPadOS: 100vh includes the area behind Safari / web-app toolbars, so the page
-     ends up taller than the screen and slides. Use the *visible* height instead and
-     lock the document so only the inner panels scroll. */
+  /* iOS/iPadOS: 100vh includes the area behind Safari / web-app toolbars, so the page ends up taller than the screen and slides. Use the *visible* height instead and lock the document so only the inner panels scroll. */
   html,body{height:100%;overflow:hidden;overscroll-behavior:none;}
   body{min-height:0;}
   .app{height:100%;height:100dvh;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);}
@@ -726,8 +724,7 @@
   .actions-drawer-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2);flex-shrink:0;}
   .actions-drawer-body{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1;}
 
-  /* Visual theme: colors, rounded corners and the frosted-glass look.
-     It only changes how things look — map sizes, layout and data are not affected. */
+  /* Visual theme: colors, rounded corners and the frosted-glass look. It only changes how things look — map sizes, layout and data are not affected. */
   :root{
     --bg:#f2f2f7;--surface:#ffffff;--surface2:#f2f2f7;--border:rgba(60,60,67,.13);
     --accent:#007aff;--accent2:#5856d6;--success:#34c759;--warn:#ff9500;--danger:#ff3b30;
@@ -756,7 +753,7 @@
     --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);
     --shadow-lg:0 24px 70px rgba(0,0,0,.6);
   }
-  /* — typography — */
+  /* typography — */
   html,body{font-family:var(--font)!important;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;}
   body{font-size:14px;letter-spacing:-.005em;}
   button,input,select,textarea{font-family:var(--font)!important;}
@@ -765,7 +762,7 @@
   /* iOS zooms into inputs under 16px — keep fields at 16px */
   input,select,textarea,.search-box,.topbar-search{font-size:16px!important;}
 
-  /* — glass surfaces — */
+  /* glass surfaces — */
   .sidebar{background:var(--glass)!important;-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-right:.5px solid var(--border)!important;}
   .topbar{background:var(--glass)!important;-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-bottom:.5px solid var(--border)!important;}
   .logo,.nav,.sidebar-footer{border-color:var(--border)!important;}
@@ -781,7 +778,7 @@
   .plant-strip b{font-size:15px;letter-spacing:.02em;}
   .plant-strip .ps-switch{border:none;background:rgba(255,255,255,.22);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;}
 
-  /* — segmented controls — */
+  /* segmented controls — */
   .nav{background:transparent;gap:4px!important;padding:8px 10px!important;}
   .nav-btn{border:none!important;background:var(--fill)!important;border-radius:10px!important;color:var(--text2)!important;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:600;padding:7px 2px!important;}
   .nav-btn.active{background:var(--accent)!important;color:#fff!important;box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 35%,transparent);}
@@ -794,7 +791,7 @@
   .mode-tab.active,.stats-subtab.active{background:var(--surface)!important;color:var(--text)!important;font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.04);}
   html.theme-dark .mode-tab.active,html.theme-dark .stats-subtab.active{background:#636366!important;}
 
-  /* — cards — */
+  /* cards — */
   .stat,.side-item,.cat-block,.section-block,.item-card,.stats-kpi,.cal-month,.cal-day-panel,.area-bar-wrap,.recon-card,.mx-wrap,.ro-mix{border:none!important;border-radius:16px!important;background:var(--surface)!important;box-shadow:var(--shadow);}
   .stat{padding:10px 12px!important;}
   .stat-num{font-weight:700;letter-spacing:-.02em;}
@@ -802,7 +799,7 @@
   .side-item.selected{box-shadow:0 0 0 2px var(--accent),var(--shadow);}
   .cat-block-title{text-transform:none!important;letter-spacing:0!important;font-size:15px!important;font-weight:600;color:var(--text)!important;}
 
-  /* — map — */
+  /* map — */
   .map-area-title{font-size:20px!important;font-weight:700;letter-spacing:-.01em!important;color:var(--text)!important;}
   .map-area-title span{height:.5px!important;opacity:.6;}
   .section-block{padding:10px!important;}
@@ -823,7 +820,7 @@
   .count-session-banner{background:rgba(255,204,0,.16)!important;color:#b38600!important;}
   html.theme-dark .count-session-banner{color:#ffd60a!important;}
 
-  /* — buttons — */
+  /* buttons — */
   .import-btn,.sync-btn,.clear-all-btn,.count-session-btn,.add-item-btn,.log-clear-btn,.log-export-btn,.btn-clear,.btn-cancel,.sync-import-btn,.sync-view-btn,.iloc-map-btn,.sec-row-map,.mx-add-btn,.log-undo-btn,.theme-toggle-btn,.hamburger{
     border-color:transparent!important;background:color-mix(in srgb,currentColor 11%,transparent)!important;
     border-radius:12px!important;text-transform:none!important;letter-spacing:0!important;font-weight:600!important;transition:transform .1s var(--ease),background .15s!important;}
@@ -837,11 +834,11 @@
   button:active{transform:scale(.97);}
   .sync-import-btn,.sync-view-btn,.iloc-map-btn,.sec-row-map{border-radius:999px!important;font-size:11px!important;padding:6px 12px!important;}
 
-  /* — fields — */
+  /* fields — */
   .search-box,.topbar-search,.modal select,.modal input[type=number],.modal input[type=text],.plan-delivered-input{border:none!important;background:var(--fill)!important;border-radius:11px!important;}
   .search-box:focus,.topbar-search:focus,.modal select:focus,.modal input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent);}
 
-  /* — sheets & dialogs — */
+  /* sheets & dialogs — */
   .modal-overlay,.sec-panel-overlay,.iloc-overlay{background:rgba(0,0,0,.28)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
   .modal,.ro-modal,.pin-modal,.sec-panel,.iloc-box,.custom-item-modal{
     background:var(--glass-strong)!important;-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
@@ -866,7 +863,7 @@
     .modal-overlay:not(#plant-overlay)>.modal::before,.modal-overlay>.ro-modal::before{content:'';display:block;width:38px;height:5px;border-radius:3px;background:var(--text3);opacity:.35;margin:-8px auto 12px;}
   }
 
-  /* — bottom tab bar → floating glass capsule — */
+  /* bottom tab bar → floating glass capsule — */
   @media(max-width:679px){
     .bottom-nav{left:10px!important;right:10px!important;bottom:max(10px,calc(env(safe-area-inset-bottom) - 8px))!important;padding:5px 4px!important;border-radius:26px!important;border:.5px solid var(--glass-edge)!important;
       background:var(--glass)!important;-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 10px 30px rgba(0,0,0,.15);}
@@ -876,21 +873,21 @@
     .plant-strip{margin:8px 10px 0;}
   }
 
-  /* — tables & lists — */
+  /* tables & lists — */
   .log-table th,.stats-table th,.loc-table th{text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:600;color:var(--text3)!important;border-bottom:.5px solid var(--border)!important;}
   .log-table td,.stats-table td,.loc-table td{border-bottom:.5px solid var(--border)!important;}
   .plan-check{border-radius:50%!important;width:24px!important;height:24px!important;}
   .plan-table tr.plan-row-done td{background:color-mix(in srgb,var(--success) 12%,transparent)!important;}
 
-  /* — calendar — */
+  /* calendar — */
   .cal-d{border-radius:50%!important;}
   .cal-d.data{background:var(--accent)!important;}
   .cal-nav button{border:none!important;background:var(--fill)!important;border-radius:50%!important;}
 
-  /* — toast → floating pill — */
+  /* toast → floating pill — */
   .import-toast{border:none!important;border-radius:999px!important;background:var(--glass-strong)!important;-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 10px 30px rgba(0,0,0,.18)!important;font-size:14px!important;font-weight:500;padding:12px 20px!important;bottom:calc(96px + env(safe-area-inset-bottom))!important;}
 
-  /* — start screen — */
+  /* start screen — */
   #plant-overlay{background:
     radial-gradient(60% 50% at 15% 10%,rgba(0,122,255,.18),transparent 70%),
     radial-gradient(55% 45% at 90% 40%,rgba(52,199,89,.16),transparent 70%),
@@ -924,7 +921,7 @@
   }
 
   .app{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
-  /* — Count Mode session: pending = faded + dashed amber, reviewed = full color + ✓ — */
+  /* Count Mode session: pending = faded + dashed amber, reviewed = full color + ✓ — */
   .pos-cell.unreviewed,.floor-cell.unreviewed{animation:none!important;opacity:.4;filter:saturate(.2);outline:2px dashed color-mix(in srgb,var(--warn) 85%,transparent);outline-offset:1px;}
   html.theme-dark .pos-cell.unreviewed,html.theme-dark .floor-cell.unreviewed{opacity:.45;}
   .pos-cell.reviewed,.floor-cell.reviewed{position:relative;}
@@ -949,7 +946,7 @@
   .csb-track{height:6px;border-radius:3px;background:color-mix(in srgb,var(--warn) 20%,transparent);margin-top:8px;overflow:hidden;}
   .csb-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--warn),var(--success));transition:width .3s var(--ease);}
   @media(max-width:900px){.sidebar{background:var(--glass-strong)!important;-webkit-backdrop-filter:blur(50px) saturate(180%)!important;backdrop-filter:blur(50px) saturate(180%)!important;box-shadow:var(--shadow-lg);}}
-  /* — collapsible sidebar actions — */
+  /* collapsible sidebar actions — */
   .sidebar-footer{max-height:62%;overflow-y:auto;gap:8px!important;}
   .sf-toggle{display:flex;justify-content:space-between;align-items:center;width:100%;padding:11px 14px;border:none;border-radius:12px;background:var(--fill);color:var(--text);font-weight:600;font-size:14px;cursor:pointer;}
   .sf-chev{transition:transform .25s var(--ease);color:var(--text3);}
@@ -960,22 +957,21 @@
   .sf-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
   .sf-grid>button{font-size:12px!important;padding:10px 6px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .sf-grid>button[style*="display: none"]{display:none!important;}
-  /* — keyboard open (iPad/iPhone): dialog sits right above the keyboard, Save always visible — */
+  /* keyboard open (iPad/iPhone): dialog sits right above the keyboard, Save always visible — */
   body.kb-open .modal-overlay:not(.hidden){top:var(--vvt,0px)!important;bottom:auto!important;height:var(--vvh,100%)!important;align-items:flex-end!important;padding:8px 0!important;}
   body.kb-open .modal-overlay:not(.hidden)>.modal{max-height:calc(var(--vvh,100vh) - 16px)!important;overflow-y:auto!important;border-radius:22px!important;padding-bottom:0!important;}
   /* the item list shrinks on short screens so title, qty, "+ Add item" and the buttons all fit without scrolling */
   #modal-item-list{max-height:clamp(150px,calc(100dvh - 490px),280px)!important;}
   #mp-picker.mx-picking #modal-item-list{max-height:clamp(150px,calc(100dvh - 430px),280px)!important;}
   body.kb-open #modal-item-list{max-height:200px!important;}
-  /* Dec 3 (Julian): on the iPhone, with the keyboard up, the page behind showed between the form and the keyboard and the form
-     looked cut in half → while typing, the window fills the whole space above the keyboard (solid background, no gap) */
+  /* on the iPhone, with the keyboard up, the page behind showed between the form and the keyboard and the form looked cut in half → while typing, the window fills the whole space above the keyboard (solid background, no gap) */
   @media (max-width:700px){
     body.kb-open .modal-overlay:not(.hidden){top:0!important;bottom:0!important;height:auto!important;padding:0!important;align-items:flex-start!important;background:var(--bg,#f2f2f7)!important;}
     body.kb-open .modal-overlay:not(.hidden)>.modal{margin:var(--vvt,0px) 0 auto 0!important;position:relative!important;top:0!important;bottom:auto!important;height:var(--vvh,100vh)!important;max-height:var(--vvh,100vh)!important;border-radius:0!important;padding-bottom:24px!important;overscroll-behavior:contain;}
   }
   .modal-item-card{flex-direction:row!important;flex-wrap:wrap;align-items:baseline;column-gap:8px;padding:10px 12px!important;}
   .modal-item-card .mic-phys{flex-basis:100%;}
-  /* — dialogs: one solid "grouped" sheet with white cards (iOS Settings look) so nothing shows a colour seam — */
+  /* dialogs: one solid "grouped" sheet with white cards (iOS Settings look) so nothing shows a colour seam — */
   :root{--sheet:#f2f2f7;--card:#ffffff;}
   html.theme-dark,body.theme-dark{--sheet:#1c1c1e;--card:#2c2c2e;}
   .modal,.ro-modal,.pin-modal,.custom-item-modal,.iloc-box,.sec-panel{background:var(--sheet)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
@@ -1005,7 +1001,7 @@
   @keyframes pickFlash{0%,40%{background:#ff9500;color:#fff}100%{}}
   .mx-row.mx-flash{animation:rowFlash 1.6s ease;border-radius:10px;}
   @keyframes rowFlash{0%,35%{background:color-mix(in srgb,#ff9500 35%,transparent)}100%{background:transparent}}
-  /* — Sync History calendar (month view, big tap targets) — */
+  /* Sync History calendar (month view, big tap targets) — */
   .cal2{background:var(--card,var(--surface));border-radius:18px;padding:12px 10px 10px;box-shadow:var(--shadow);}
   .cal2-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
   .cal2-title{font-size:20px;font-weight:800;color:var(--text);letter-spacing:-.01em;}
@@ -1048,11 +1044,11 @@
   .cal-entry-btn.load{background:var(--accent);color:#fff;}
   .mx-qty.mx-missing{box-shadow:0 0 0 2px #ff3b30!important;}
   .modal>.modal-actions{position:sticky;bottom:0;z-index:2;background:var(--sheet);padding:12px 0 14px;margin-top:6px;box-shadow:0 -10px 12px -8px var(--sheet);}
-  /* — scrollbars — */
+  /* scrollbars — */
   *::-webkit-scrollbar{width:8px;height:8px;}
   *::-webkit-scrollbar-thumb{background:rgba(120,120,128,.35);border-radius:8px;}
   *::-webkit-scrollbar-track{background:transparent;}
-  /* ---------- Procurement (Yooz POs → receiving check) ---------- */
+  /* Procurement (Yooz POs → receiving check) */
   .po-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;}
   .po-bar .po-src{font-size:12px;color:var(--text2);flex:1 1 220px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
   .src-pill{display:inline-flex;align-items:center;gap:4px;background:var(--fill,#eee);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--text2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
@@ -1209,7 +1205,7 @@
     .po-lines td:nth-child(2)::before{text-align:right;}
     .po-lines input.po-cnt{width:calc(100% - 38px)!important;}
     .po-lines td:nth-child(3) input.po-cnt{width:100%!important;}
-    .po-lines td:nth-child(2) input.po-cnt{width:96px!important;}   /* Dec 3: "Ordered?" of a line not on the PO took the whole width and squeezed BOL / Count */
+    .po-lines td:nth-child(2) input.po-cnt{width:96px!important;}   /* "Ordered?" of a line not on the PO took the whole width and squeezed BOL / Count */
     .po-xcode{width:100%!important;max-width:220px}
     .po-lines .po-nm{max-width:none;}
   }
@@ -1612,31 +1608,7 @@ try{
 </div>
 
 <script>
-/* =====================================================================
-   WMS · INVENTORY + RECEIVING (index.html)
-   One file, no build step. Data lives per plant (NJ / GA) on the device
-   and is shared through SharePoint lists via Power Automate flows.
-
-   WHERE THINGS ARE (search for the label to jump there)
-     Catalog and plant data ........ "CAT_ORDER", "Georgia plant data", "Plants"
-     Saving on the device .......... "STORAGE"
-     Map view / Locations .......... "Map view", "Locations view"
-     Items and Substitutions ....... "ITEMS VIEW", "Substitutions sub-view"
-     Count mode (Full Count) ....... "COUNT MODE"
-     Activity Log / Statistics ..... "ACTIVITY LOG", "STATISTICS"
-     Daily Plan (shared) ........... "SHARED DAILY PLAN"
-     Live inventory (shared) ....... "LIVE INVENTORY"
-     Box Room Map (PDF) ............ "BOX ROOM MAP"
-     Receiving ..................... "Receiving (Yooz POs)" and the blocks after it
-     Sync / Export to SharePoint ... "SYNC / EXPORT"
-     Menu, theme, PIN .............. "MENU / THEME"
-     On-screen keypad .............. near the end of the file
-
-   RULES
-     - Text that comes from a file or from SharePoint goes through poEsc() before it is shown.
-     - Never put passwords or API keys in this file.
-     - Bump APP_VERSION (end of file) on every change.
-   ===================================================================== */
+/* html) One file, no build step. Data lives per plant (NJ / GA) on the device and is shared through SharePoint lists via Power Automate flows. */
 const CAT_ORDER = ['BOXES','FILM','PATTY PAPER','SLEEVES','TRAYS','LINER BAGS','LABELS','SEASONINGS','PACKAGING','PPE','TOWER ISLE','MISC'];
 
 let PHYS_CODES = {
@@ -1674,7 +1646,7 @@ rebuildPhysToSl();
 
 const SUBSTITUTIONS = [
   {code:'BX1000', box:'SS B1 Fresh',                sub:"SS B25 <span class='sub-code'>(BX1100)</span>", note:'Bidirectional · group B1 ↔ B25 ↔ B8'},
-  {code:'BX1003', box:'Ranchers Select',            sub:"Ranchers Select Large <span class='sub-code'>(BX8200)</span> / B1 Fresh Plain <span class='sub-code'>(BX1025)</span> / B1 IQF Plain <span class='sub-code'>(BX1075)</span>", note:''},   // Nov 30: BX8200 also works (Julian)
+  {code:'BX1003', box:'Ranchers Select',            sub:"Ranchers Select Large <span class='sub-code'>(BX8200)</span> / B1 Fresh Plain <span class='sub-code'>(BX1025)</span> / B1 IQF Plain <span class='sub-code'>(BX1075)</span>", note:''},   // BX8200 also works
   {code:'BX1025', box:'B1 Fresh Plain',             sub:"B1 IQF Plain <span class='sub-code'>(BX1075)</span> / SS B1 Fresh <span class='sub-code'>(BX1000)</span>", note:''},
   {code:'BX1050', box:'SS B1 IQF',                  sub:"B1 LARGE Fresh 10 <span class='sub-code'>(BX1400)</span>", note:"With 'keep frozen' label", red:true},
   {code:'BX1075', box:'B1 IQF Plain',               sub:"B1 Fresh Plain <span class='sub-code'>(BX1025)</span>", note:'Fresh lines only, NOT IQF', red:true},
@@ -1703,12 +1675,11 @@ const SUBSTITUTIONS = [
   {code:'BX7000', box:'Rest Depot (Corningstone)',  sub:null, note:''},
   {code:'BX7500', box:'FIVE GUYS',                  sub:null, note:''},
   {code:'BX7600', box:'FIVE GUYS PUCKS',            sub:null, note:''},
-  {code:'BX7700', box:'FIVE GUYS FRESH 1/2 PATTY',  sub:null, note:''},   // Nov 23: no substitute (Julian)
+  {code:'BX7700', box:'FIVE GUYS FRESH 1/2 PATTY',  sub:null, note:''},   // no substitute
   {code:'BX7800', box:'FUDDRUCKER',                 sub:null, note:''},
 ];
 
-/* ── Vendor equivalence (Sonic ↔ PCA) — same physical box, two codes.
-   Global so both the Substitutions view AND Daily Plan can use it. ── */
+/* ── Vendor equivalence (Sonic ↔ PCA) — same physical box, two codes. Global so both the Substitutions view AND Daily Plan can use it. ── */
 let VENDOR_EQUIV=[
   {a:'BX1000-1',b:'BX1000PCA-1',box:'SS B-1'},
   {a:'BX1850-1',b:'BX1850PCA-1',box:'6 Pack Retail Master Case'},
@@ -1978,7 +1949,7 @@ function loadData(){
     inventory={};
   }
 }
-/* ---------- STORAGE — the inventory of this device ---------- */
+/* STORAGE — the inventory of this device */
 function saveData(){
   try{localStorage.setItem('wms_reo_dirty',String(Date.now()));}catch(e){}
   try{
@@ -2091,9 +2062,7 @@ function closeBreakdownModal(e){
     document.getElementById('breakdown-overlay').classList.add('hidden');
 }
 
-/* MIXED PALLETS — one position can hold the main item (anchor) + up to 3 extras.
-   Every total in the app goes through occItems(), so each case is counted exactly once
-   and a mixed position still counts as ONE occupied position. */
+/* MIXED PALLETS — one position can hold the main item (anchor) + up to 3 extras. */
 const MAX_ITEMS_PER_POS=4;
 function occItems(occ){
   if(!occ||!occ.item)return [];
@@ -2167,7 +2136,7 @@ function selectItem(code){
   renderSidebar();render();
 }
 
-/* ---------- Map view ---------- */
+/* Map view */
 function renderMap(){
   let html=liveBarHtml()+`<div class="legend">
     <div class="leg"><div class="leg-dot" style="background:var(--empty-bg);border-color:var(--empty-bd)"></div>Empty rack</div>
@@ -2264,7 +2233,7 @@ function renderRackAreaBlock(aName,aDef,titleOverride,sectionKeys){
   return html;
 }
 
-/* ---------- ITEMS VIEW ---------- */
+/* ITEMS VIEW */
 function renderItemsView(q=''){
   const subTabs=`<div class="stats-subtabs">
     <button class="stats-subtab${itemsSubView==='items'?' active':''}" onclick="setItemsSubView('items')">📦 Items</button>
@@ -2317,16 +2286,15 @@ function renderItemsView(q=''){
   document.getElementById('main-content').innerHTML=html;
 }
 
-/* ---------- Substitutions sub-view ---------- */
+/* Substitutions sub-view */
 function setItemsSubView(sv){
   itemsSubView=sv;
   const ts=document.getElementById('topbar-search');
   if(ts){ts.value='';ts.placeholder=sv==='subs'?'Search substitutions...':'Search items...';}
   renderItemsView();
 }
-/* ---------- edit substitutions (PIN) — saved for NJ and GA (Nov 24) ---------- */
-/* ---------- 🩺 Data health (Nov 24): every source the app uses, when it last came in, and whether it's late.
-   Both plants. Next POs changes waiting to be sent, backups (restore with PIN, inside that plant). ---------- */
+/* edit substitutions (PIN) — saved for NJ and GA */
+/* 🩺 Data health: every source the app uses, when it last came in, and whether it's late. Both plants. Next POs changes waiting to be sent, backups (restore with PIN, inside that plant). */
 function healthRows(P){const J=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
   const now=Date.now(),hrs=t=>t?(now-new Date(t).getTime())/3600e3:Infinity,t0=ymd(new Date());
   const ago=t=>{if(!t)return 'never';const h=hrs(t);return h<1?Math.max(1,Math.round(h*60))+' min ago':h<48?Math.round(h)+' h ago':Math.round(h/24)+' days ago';};
@@ -2402,7 +2370,7 @@ function buildSubsHTML(q=''){
     normalizeSearch(r.note||'').includes(nq)
   );
   const withSub=rows.filter(r=>r.sub).length;
-  // Nov 24: boxes short in today's Daily Plan, with their substitute (on hand · available) — same numbers as the Daily Plan
+  // boxes short in today's Daily Plan, with their substitute (on hand · available) — same numbers as the Daily Plan
   let shortHtml='';try{const sh=planBoxRows().filter(x=>x.after<0).sort((a,b)=>((!a.subs.length?0:1)-(!b.subs.length?0:1))||(a.after-b.after));
     if(sh.length)shortHtml=`<div class="subs-short"><b>⚠ Short in today's Daily Plan (${fmtDay(planData.day)})</b>${sh.map(x=>`<div class="ss-r"><b>${poEsc(x.it.code)}</b> ${poEsc(x.it.desc||'')} · asks ${x.it.needed.toLocaleString()} · have ${x.ps.qty.toLocaleString()} · <b style="color:var(--danger)">short ${(-x.after).toLocaleString()}</b><br>${x.subs.length?x.subs.map(u=>`🔄 sub <b>${poEsc(u.c)}</b>: ${u.have.toLocaleString()} on hand · <b>${u.free.toLocaleString()} available</b>${u.free>=-x.after?' — <span style="color:var(--success)">covers it</span>':u.free>0?' — covers '+u.free.toLocaleString()+' of '+(-x.after).toLocaleString():' — nothing free'}`).join('<br>'):'<span style="color:var(--danger);font-weight:700">No substitute</span> — reduce production or bring boxes'}</div>`).join('')}</div>`;}catch(e){}
   const so=subsShared();
@@ -2467,7 +2435,7 @@ function buildSubsHTML(q=''){
   return html;
 }
 
-/* ---------- Locations view ---------- */
+/* Locations view */
 function renderLocationsView(){
   const entries=Object.entries(inventory).filter(([,d])=>d.item);
   let html=`<div class="loc-table-wrap"><table class="loc-table">
@@ -2768,8 +2736,7 @@ function selectModalItem(code){
   setTimeout(function(){var q=document.getElementById('modal-qty');if(q)q.focus();},80);
 }
 
-/* A tap outside the Assign Item window no longer throws away what you typed:
-   if something changed, it stays open and points you to Save / Cancel. */
+/* A tap outside the Assign Item window no longer throws away what you typed: if something changed, it stays open and points you to Save / Cancel. */
 let _modalSnap=null;
 function modalSnapshot(){
   const v=id=>{const el=document.getElementById(id);return el?el.value:'';};
@@ -2788,8 +2755,7 @@ function closeModal(e){
   }
   ov.classList.add('hidden');modalLoc=null;_modalSnap=null;
 }
-/* Most that ever fits on ONE pallet. Saving more asks "Is this number right?" (it can still be saved).
-   Specific codes win over the category. Codes are matched without the plant suffix (-1 NJ / -4 GA). Add new rules here. */
+/* Most that ever fits on ONE pallet. Saving more asks "Is this number right?" (it can still be saved). Specific codes win over the category. Codes are matched without the plant suffix (-1 NJ / -4 GA). Add new rules here. */
 const PALLET_MAX_CODE={
   'F1000':   {max:18,  why:'F1000 rolls are big: 18 per pallet'},
   'F1000ABX':{max:18,  why:'F1000 rolls are big: 18 per pallet'},
@@ -3015,7 +2981,7 @@ function loadCountSession(){
   }catch(e){}
   return null;
 }
-/* ---------- COUNT MODE (Full Count) ---------- */
+/* COUNT MODE (Full Count) */
 function saveCountSessionState(){
   try{
     if(countSession&&countSession.active)
@@ -3086,8 +3052,7 @@ let AREA_EXPORT_ORDER = [
   'FROZEN COOLER FLOOR',
 ];
 
-/* ---------- Georgia plant data ----------
-   Items come from the GA count sheet; the areas follow the GA warehouse layout as mapped in Oct 2026. */
+/* Georgia plant data Items come from the GA count sheet; the areas follow the GA warehouse layout . */
 const GA_ITEMS = [
   {code:'NON-DM',name:'Occupied — Non-Direct-Materials items (not tracked in this system)',cat:'MISC'},
   {code:'BX1000-4',name:'SS B-1',cat:'BOXES'},
@@ -3259,9 +3224,7 @@ const GA_AREAS = {
 };
 GA_AREAS['DM ROOM'].sides=[{title:'DM ROOM — RIGHT SIDE',secs:['1','2','3','4','5','6','7','8','9']},{title:'DM ROOM — LEFT SIDE',secs:['10','11','12','13','14','15','16','17']}];
 const GA_EXPORT_ORDER = ['DM ROOM','DM ROOM FLOOR','LABEL RACKS','DM ROOM EXTRA','DOOR 7 TRAILER','BACK DOCK RACK','BACK DOCK FLOOR','FRONT DOCK RACK','FRONT DOCK FLOOR','TO RELOCATE'];
-/* GA layout v3 (Oct-19). Saved data / SharePoint copies from earlier layouts are converted automatically;
-   anything with no place in the new layout goes to "TO RELOCATE" (shown only while it has items) — nothing is lost.
-   v1 = Jonathan's original sheet · v2 = first rework (19g) · v3 = Oct-19 names · v4 = TRAILER renamed DOOR 7 TRAILER, DM ROOM EXTRA 5 slots. */
+/* GA layout v3 (Oct-19). */
 function migrateGaLayout(){
   if(currentPlant!=='GA')return;
   const keys=Object.keys(inventory);
@@ -3307,8 +3270,7 @@ function migrateGaLayout(){
   if(nReloc)GA_AREAS['TO RELOCATE']={type:'floor',slots:nReloc};else delete GA_AREAS['TO RELOCATE'];
 }
 
-/* ---------- Plants ----------
-   One app, one plant at a time. NJ and GA save their data separately, so nothing mixes between plants. */
+/* Plants One app, one plant at a time. NJ and GA save their data separately, so nothing mixes between plants. */
 const PLANTS={
   NJ:{code:'NJ',name:'NEW JERSEY',color:'#1d4ed8',boxRoom:true,
       keys:{wms:'wms_schweid_nj',log:'wms_schweid_log',plan:'wms_plan_dia',count:'wms_count_session',sync:'wms_sync_history_local',last:'wms_last_touched_loc'}},
@@ -3372,14 +3334,9 @@ function plantSummary(p){
   if(!last){try{const lg=JSON.parse(localStorage.getItem(cfg.keys.log)||'[]');if(lg.length)last=lg[0].ts;}catch(e){}}
   return `${occ} / ${total} positions occupied · ${units.toLocaleString()} units${last?'<br>Last activity: '+last:''}`;
 }
-/* Nov 24 (Julian): opening the WMS main screen brings what every area needs, for NJ and GA — Next POs (marks, settings,
-   substitutions), Receiving (SharePoint receipts), morning copies, Yooz, PO Tracker, planner, lead times, and today's
-   batch sheets for the BATCH card — so every device is up to date before anyone opens an area. The inventory map and
-   the day's plan are read live when the plant opens; Batch and Waste read SharePoint themselves when they open.
-   One plant at a time; if someone opens a plant meanwhile, the prefetch stops and leaves that plant alone. */
+/* opening the WMS main screen brings what every area needs, for NJ and GA — Next POs (marks, settings, substitutions), Receiving (SharePoint receipts), morning copies, Yooz, PO Tracker, planner, lead times, and today's batch sheets… */
 let _pfTok=0,_pfAt=0;
-/* Next POs shared data of ANY plant, without switching the open plant (Nov 24: switching plants in the background
-   could mix NJ and GA while the inventory was syncing — never again) */
+/* Next POs shared data of ANY plant, without switching the open plant */
 async function reoReadSharedFor(P){if(!PLAN_READ_URL)return;
   const res=await fetch(PLAN_READ_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plant:P,from:REO_CFG_DAY,to:REO_SUBS_DAY})});
   if(!res.ok)throw new Error('HTTP '+res.status);const js=await res.json(),rows=Array.isArray(js)?js:(js.value||[]);
@@ -3589,7 +3546,7 @@ function exportExcel(o){
   XLSX.writeFile(wb,`WMS_${currentPlant}_${dateStr.replace(/\//g,'-')}_${ctFile}.xlsx`);
 }
 
-/* ---------- Toast notifications ---------- */
+/* Toast notifications */
 function showToast(msg,type){
   type=type||'success';
   var t=document.getElementById('import-toast');
@@ -3601,7 +3558,7 @@ function showToast(msg,type){
 let LOG_KEY = 'wms_schweid_log';
 const LOG_MAX = 500;
 
-/* ---------- ACTIVITY LOG ---------- */
+/* ACTIVITY LOG */
 function loadLog(){
   try{const s=localStorage.getItem(LOG_KEY);return s?JSON.parse(s):[];}
   catch(e){return [];}
@@ -3714,7 +3671,7 @@ function confirmClearLog(){
 
 let statsSubTab = 'overview';
 
-/* ---------- STATISTICS ---------- */
+/* STATISTICS */
 function renderStatsView(){
   const summary = getItemSummary();
 
@@ -3900,15 +3857,7 @@ function renderStatsView(){
   document.getElementById('main-content').innerHTML=html;
 }
 
-/* =====================================================================
-   REORDER / NEXT POs (shown in reorder.html; the official PO is still made in Yooz)
-   Have  = live stock + POs on the way by day (Yooz + John's planner).  Use = today's plan day by day, then the usual use.
-   Supplier = the one with the most recent PO. Lead time from Yooz (average, and P90 = 9 of 10 arrive within it).
-   Priority A/B/C inside each category by daily use (A = top 80% of volume; BX1850 and BX1000 always A).
-   Safety stock SS = z × √( L × σd² + d² × σL² ), z: A 2.05 · B 1.65 · C 1.28, kept between 1–3 and 10 days of use.
-   Order on the Friday before stock would dip under SS (L days ahead); deliveries on weekdays, the day they are needed.
-   Quantities in full pallets (PACK_NJ). Rush only for a real gap before a normal PO can arrive.
-   ===================================================================== */
+/* html; the official PO is still made in Yooz) Have = live stock + POs on the way by day. Use = today's plan day by day, then the usual use. Supplier = the one with the most recent PO. */
 const LEADTIME_FLOW_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/24/workflows/f4591880337f47dd8415123e8d319069/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=5UfmzITuycDD1sM_vr8qxbYoqLcv_5YWz7Y0SdnM_rw';
 const LEADTIME_KEY='wms_leadtime';
 const REO_SAFETY_DAYS=5,REO_REVIEW_DAYS=14,REO_USE_DAYS=30;
@@ -3934,12 +3883,8 @@ async function loadLeadTimeFromFlow(manual){
   }catch(e){ltFetch.err=e.message;if(manual)showToast('Could not load lead times: '+e.message,'error');}
   finally{ltFetch.busy=false;if(currentView==='stats'&&statsSubTab==='reorder')renderStatsView();}
 }
-/* ---------- Eleni's PO TRACKER (SharePoint, one Excel per month, read only) ----------
-   Flow WMS_PO_Tracker: POST {month:"NOVEMBER 2026"} → {name, content(base64)} of
-   PO TRACKER/<MONTH YEAR>/<MONTH YEAR> PO TRACKER.xlsx. Sheets "NJ-NOV 2026" / "GA-NOV 2026", one row per PO:
-   supplier, PO#, order date, estimated delivery, received date, order total, invoice, notes (shorts).
-   We read this month and the previous one (POs ordered late last month that are still open). */
-const POTRACK_FLOW_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/20/workflows/502633e85fff4176affe35f500e1abc6/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=nzM5DAYkdexOS_xm192qvsCouQ8GAD4netjrMf0VW5E';   // WMS_PO_Tracker (Julian's account, read only)
+/* xlsx. Sheets "NJ-NOV 2026" / "GA-NOV 2026", one row per PO: supplier, PO#, order date, estimated delivery, received date, order total, invoice, notes (shorts). */
+const POTRACK_FLOW_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/20/workflows/502633e85fff4176affe35f500e1abc6/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=nzM5DAYkdexOS_xm192qvsCouQ8GAD4netjrMf0VW5E';   // WMS_PO_Tracker
 const POTRACK_KEY='wms_potrack';
 const potFetch={busy:false,err:'',tried:0};
 function loadPoTrack(){try{return JSON.parse(localStorage.getItem(POTRACK_KEY)||'null');}catch(e){return null;}}
@@ -3949,7 +3894,7 @@ const potVendor=v=>{v=String(v||'').toUpperCase().trim();
   return /PACKAGING CORP|^PCA/.test(v)?'PCA':/SONIC/.test(v)?'SONIC':/CRYOVAC|SEALED AIR/.test(v)?'CRYOVAC':/PACKAGED/.test(v)?'PACKAGED':
     /IMPERIAL|BRADY/.test(v)?'IMPERIAL BRADY':/PROVISUR/.test(v)?'PROVISUR':/BUNZL/.test(v)?'BUNZL':v.split(/[\s,.]+/)[0]||v;};
 function potParse(wb){
-  const out=[];const ymdD=d=>{if(!(d instanceof Date)||isNaN(d))return '';d=new Date(d.getTime()+12*36e5);   // Nov 25: Excel dates can come as UTC midnight (= 7 PM the day before in NJ) or 23:59:xx — +12 h lands on the right day
+  const out=[];const ymdD=d=>{if(!(d instanceof Date)||isNaN(d))return '';d=new Date(d.getTime()+12*36e5);   // Excel dates can come as UTC midnight (= 7 PM the day before in NJ) or 23:59:xx — +12 h lands on the right day
     return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
   wb.SheetNames.forEach(sn=>{const plant=/^\s*NJ/i.test(sn)?'NJ':/^\s*GA/i.test(sn)?'GA':'';if(!plant)return;
     const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});
@@ -3997,19 +3942,10 @@ function potCard(plant){
       open:v.filter(r=>!r.rcv).length,spend:Math.round(v.reduce((a,r)=>a+r.total,0)),months:t.months||[]};});
   return out;
 }
-function leadTimeAuto(){   // once a week; after a failure wait 10 min before trying again by itself
-  const d=loadLeadTime();if(ltFetch.busy||Date.now()-ltFetch.tried<10*60000)return;
-  if(!d||Date.now()-new Date(d.loaded).getTime()>7*864e5)setTimeout(()=>loadLeadTimeFromFlow(false),50);
-  if(typeof yoozAutoRefresh==='function')yoozAutoRefresh();   // use / day and open POs come from the Yooz POs
-}
-function setReoFilter(f){reoFilter=f;renderStatsView();}
-/* How each item comes (from Julian · Nov 17 2026). Same standard for NJ and GA. p = units per pallet, d = usual delivery
-   (2 pallets double stacked when the supplier does it). Orders are always rounded to full pallets.
-   Trays: everything is shown in TRAYS (2,640 per pallet). The count and John's planner are in pallets,
-   Yooz and the production plan in trays → small numbers (< 500) are pallets and are × 2,640. */
+/* How each item comes. Same standard for NJ and GA. p = units per pallet, d = usual delivery (2 pallets double stacked when the supplier does it). Orders are always rounded to full pallets. */
 const TRAY_PAL=2640;
 function toUnits(code,q){q=+q||0;return /^T2[01]00/i.test(String(code))&&q>0&&q<500?q*TRAY_PAL:q;}
-/* a Yooz quantity in the unit we COUNT in: stretch wrap is bought in rolls but counted in cases of 4 rolls (Julian, Nov 20) */
+/* a Yooz quantity in the unit we COUNT in: stretch wrap is bought in rolls but counted in cases of 4 rolls */
 function yzUnits(code,q){return /^STRWRAP-/i.test(String(code))?(+q||0)/4:toUnits(code,q);}
 const PACK_NJ={
   BX1000:{p:500,d:1000},BX1000PCA:{p:500,d:1000},BX1003:{p:500,d:1000},BX1050:{p:500,d:1000},BX1075:{p:500,d:500},
@@ -4017,14 +3953,12 @@ const PACK_NJ={
   BX1850:{p:375,d:750},BX1875:{p:1000,d:1000}/* arrives 1,100–1,120; we ask Sonic for 1,000 */,BX1850PCA:{p:375,d:750},BX1900:{p:750,d:750},BX2003:{p:375,d:750},BX2050:{p:550,d:1100},
   BX2075:{p:750,d:750},BX2300:{p:500,d:500},BX3000:{p:500,d:1000},BX3050:{p:500,d:1000},BX3100:{p:750,d:750},
   BX3125:{p:375,d:750},BX3150:{p:500,d:1000},BX3200:{p:500,d:1000},BX3300:{p:500,d:500},BX6550:{p:500,d:500},
-  BX7500:{p:375,d:750},BX7600:{p:375,d:750},BX7700PCA:{p:360,d:720},BX7700:{p:360,d:720}/* only PCA makes it now: 360 per pallet, often double-stacked 720 (Julian, Nov 25) */,BX7800:{p:250,d:250},BX7900:{p:160,d:160},BX8200:{p:500,d:500},
+  BX7500:{p:375,d:750},BX7600:{p:375,d:750},BX7700PCA:{p:360,d:720},BX7700:{p:360,d:720}/* only PCA makes it now: 360 per pallet, often double-stacked 720 */,BX7800:{p:250,d:250},BX7900:{p:160,d:160},BX8200:{p:500,d:500},
   T2000:{p:2640,u:'trays'},T2100:{p:2640,u:'trays'},
   F1000:{p:18,d:18,u:'rolls'},F1400:{p:27,d:27,u:'rolls'},F1750:{p:27,d:27,u:'rolls'},F1900:{p:27,d:27,u:'rolls'},F1060:{p:10,d:30,u:'rolls'},
   P2000:{p:50,d:100,u:'cases'},P3100:{p:45,d:45,u:'cases'},P4100:{p:35,d:35,u:'cases'},
-  BG1000:{p:35,d:35,u:'cases'},S5050:{p:50,d:50,u:'cases'},BG2000:{p:50,d:50,u:'cases'},STRWRAP:{p:36,d:36,u:'cases'},M1450:{p:48,d:48,u:'cases'}};   // stretch wrap: 36–48 cases of 4 rolls; foam: 48 cases (Nov 20)
-/* Trays from Power BI (Nov 20): trays used per production day. Julian types in Next POs how many T2000 and T2100
-   Power BI shows for a date range (last 4 weeks); the app divides by the production days (Mon–Fri, no holidays).
-   Orange reminder after 14 days. Until the first entry: the days Julian sent on Nov 19 (Oct 27 – Nov 18). Per day: [T2000, T2100]. */
+  BG1000:{p:35,d:35,u:'cases'},S5050:{p:50,d:50,u:'cases'},BG2000:{p:50,d:50,u:'cases'},STRWRAP:{p:36,d:36,u:'cases'},M1450:{p:48,d:48,u:'cases'}};   // stretch wrap: 36–48 cases of 4 rolls; foam: 48 cases
+/* Trays from Power BI: trays used per production day. */
 const PBI_DEFAULT={"NJ":{"2026-10-27":[15420,1386],"2026-10-28":[19416,24],"2026-10-29":[18756,0],"2026-10-30":[17526,2034],"2026-11-02":[16464,1356],"2026-11-03":[7278,546],"2026-11-04":[3876,300],"2026-11-05":[5688,534],"2026-11-06":[20022,0],"2026-11-10":[14964,1788],"2026-11-11":[16758,642],"2026-11-12":[16542,120],"2026-11-13":[11682,1692],"2026-11-16":[20160,0],"2026-11-18":[11502,0]},"GA":{"2026-10-27":[22386,0],"2026-10-28":[26328,690],"2026-10-29":[21648,0],"2026-10-30":[20790,2394],"2026-11-02":[12726,1608],"2026-11-03":[26916,1482],"2026-11-04":[13404,36],"2026-11-05":[12684,0],"2026-11-06":[13080,1770],"2026-11-09":[19236,4050],"2026-11-10":[20928,0],"2026-11-11":[19440,576],"2026-11-12":[20310,996],"2026-11-13":[25890,4008],"2026-11-16":[18780,0],"2026-11-17":[19170,714],"2026-11-18":[16752,0]}};
 const PBI_OLD=14;
 function pbiTrays(cfg){const e=cfg&&cfg.pbi;
@@ -4034,54 +3968,45 @@ function pbiTrays(cfg){const e=cfg&&cfg.pbi;
   const avg=i=>ds.reduce((a,k)=>a+(+d[k][i]||0),0)/ds.length,to=ds[ds.length-1];
   const age=Math.floor((Date.now()-new Date(to+'T12:00:00').getTime())/864e5);
   return {T2000:{avg:avg(0)},T2100:{avg:avg(1)},from:ds[0],to,days:ds.length,age,old:age>=PBI_OLD,up:false,at:'',by:''};}
-/* Use in the last 12 months (Power BI · Production Receipts · Nov 17 2025 – Nov 16 2026, no pork).
-   Units: boxes, trays, sleeves (pieces), patty paper (sheets), bags (bags). Used for the A/B/C priority
-   (ranking inside each category) and as use/day for boxes and trays when there is no plan and no receipts. */
+/* Use in the last 12 months (Power BI · Production Receipts · Nov 16 2026, no pork). Units: boxes, trays, sleeves (pieces), patty paper (sheets), bags (bags). */
 const USE12={"NJ":{"BG1000-1":494942,"BG2000-1":29244,"BX1000-1":400658,"BX1003-1":117688,"BX1050-1":151012,"BX1075-1":11918,"BX1100-1":636648,"BX1200-1":51752,"BX1300-1":128293,"BX1350-1":32898,"BX1400-1":264540,"BX1550-1":485,"BX1850-1":1059002,"BX1875-1":35082,"BX1900-1":20674,"BX2003-1":35546,"BX2050-1":48529,"BX2075-1":23311,"BX2300-1":4590,"BX2350-1":589,"BX3000-1":362962,"BX3050-1":177255,"BX3100-1":36365,"BX3125-1":2159,"BX3150-1":44104,"BX3200-1":114061,"BX3300-1":11536,"BX6550-1":17282,"BX7500-1":532632,"BX7600-1":347304,"BX7700-1":25503,"BX7800-1":13263,"BX7900-1":4446,"BX8000-1":302,"BX8200-1":30732,"BX9400-1":13,"P2000-1":45243935,"P3000-1":9660,"P3100-1":9700276,"P4000-1":17280,"P4100-1":39145942,"P6000-1":23625508,"SL1000-1":1488066,"SL1050-1":362400,"SL1500-1":957606,"SL1508-1":21930,"SL15099-1":224214,"SL15299-1":70302,"SL15906-1":190056,"SL1600-1":498654,"SL18908-1":29748,"SL1900-1":5424,"SL2000-1":22152,"SL2100-1":385164,"SL2150-1":155568,"SL2200-1":583992,"SL2250-1":874032,"SL3000-1":37038,"SL3505-1":14154,"SL4100-1":431562,"SL9905-1":1950,"T2000-1":5986624,"T2100-1":450084},"GA":{"BG1000-4":352909,"BG2000-4":45839,"BX1000-4":342833,"BX1003-4":139920,"BX1050-4":21758,"BX1075-4":55394,"BX1100-4":175205,"BX1200-4":40486,"BX1300-4":98845,"BX1350-4":49948,"BX1400-4":221429,"BX1850-4":1131425,"BX1875-4":404401,"BX1900-4":43525,"BX2003-4":66022,"BX2300-4":9956,"BX2350-4":25324,"BX3000-4":302788,"BX3050-4":172974,"BX3100-4":16326,"BX3125-4":1682,"BX3150-4":7706,"BX3200-4":106751,"BX3300-4":12253,"BX6500-4":81,"BX7800-4":37034,"BX7900-4":7866,"BX8000-4":13619,"BX8200-4":13993,"BX8300-4":3736,"P2000-4":28945102,"P4100-4":14281724,"P6000-4":22987828,"SL1000-4":2311314,"SL1050-4":91320,"SL1500-4":1026372,"SL1508-4":47868,"SL15099-4":258096,"SL15299-4":582216,"SL15906-4":529992,"SL1600-4":205680,"SL18512-4":9720,"SL18908-4":24288,"SL2000-4":82050,"SL2100-4":139104,"SL2150-4":67476,"SL2200-4":207786,"SL2250-4":1075968,"SL3000-4":1212,"SL4100-4":128088,"T2000-4":6054862,"T2100-4":907788}};
 const REO_Z={A:2.05,B:1.65,C:1.28},REO_MIN_DAYS={A:3,B:2,C:1},REO_MAX_SAFETY_DAYS=10,REO_A_ALWAYS=['BX1850-1','BX1000-1'];
 const DM_RACKS={NJ:131};
-/* ---------- Next POs: receiving days and order marks, the SAME on every device ----------
-   Saved in SharePoint (WMS_Batches, same flows as the plan) under fixed dates so the read is tiny:
-   kind "reocfg" (receiving days, holidays) on 2000-01-03 and kind "reomarks" (created / changed POs) on 2000-01-04. */
+/* Next POs: receiving days and order marks, the SAME on every device Saved in SharePoint (WMS_Batches, same flows as the plan) under fixed dates so the read is tiny: kind "reocfg" (receiving days, holidays) on 2000-01-03 and kind… */
 const REO_HOLIDAYS=[['2026-01-01','New Year'],['2026-05-25','Memorial Day'],['2026-07-03','Independence Day'],['2026-09-07','Labor Day'],
   ['2026-11-26','Thanksgiving'],['2026-11-27','Day after Thanksgiving'],['2026-12-25','Christmas Day']];
 const REO_CFG_DAY='2000-01-03',REO_MARK_DAY='2000-01-04';
-const REO_SS_DAYS={A:2,B:1,C:1};   // safety stock in days of use, by priority (editable in Next POs → Settings). Nov 18: was A3/B2/C1 — too much;
-// John keeps ~1 day (Sonic / PCA deliver next day, even same day), so a next-day supplier's cushion is at most 1 day (REO_SS_FAST)
+const REO_SS_DAYS={A:2,B:1,C:1};   // safety stock in days of use, by priority (editable in Next POs → Settings). was A3/B2/C1 — too much;
+// Keep ~1 day (Sonic / PCA deliver next day, even same day), so a next-day supplier's cushion is at most 1 day (REO_SS_FAST)
 const REO_SS_FAST=1,REO_SS_SONIC=0.5;
-const REO_MIN_BOX={A:1,B:2,C:2},REO_WORKDAYS_YEAR=250;   // Dec 2: minimum stock for boxes, in days of usual use (Settings → Minimum stock)   // NJ Sonic: same-day delivery (Julian, Nov 20)
-/* supplies John orders that Yooz's lead-time data doesn't bring (Nov 19): who supplies them (John's master sheet) */
+const REO_MIN_BOX={A:1,B:2,C:2},REO_WORKDAYS_YEAR=250;   // minimum stock for boxes, in days of usual use (Settings → Minimum stock) // NJ Sonic: same-day delivery
+/* supplies ordered that Yooz's lead-time data doesn't bring: who supplies them */
 const REO_SUPPLY=[[/^L1\d{4}(FRONT|BACK)(-PLAS)?-\d$/,'PACKAGED, LLC'],[/^(H264B\/L|GLOVCOT|1809B|BG1450|M1500|STRWRAP)-\d$/,'BUNZL'],
   [/^(H134XL|H134L|H134\/S|H242\/XL-120C|P400|H219\/B)-\d$/,'AMERISAN'],[/^BG(1000|2000)-\d$/,'IMPERIAL DADE'],
   [/^(S5050|F0719[012]|F0700[345]|F06984)-\d$/,'NU SPICE'],[/^(M1150|M1200)-\d$/,'BRADY INDUSTRIES']];
 function reoSupplier(b){const x=REO_SUPPLY.find(y=>y[0].test(b));return x?x[1]:'';}
 function reoVendorKey(v){v=String(v||'').toUpperCase();return /SONIC/.test(v)?'SONIC':/PACKAGING CORP|\bPCA\b/.test(v)?'PCA':/PACKAGED/.test(v)?'PACKAGED':/BUNZL/.test(v)?'BUNZL':/AMERISAN/.test(v)?'AMERISAN':/IMPERIAL/.test(v)?'IMPERIAL':/NU SPICE/.test(v)?'NU SPICE':/BRADY/.test(v)?'BRADY':/CRYOVAC/.test(v)?'CRYOVAC':v.replace(/[,.]|\b(LLC|INC|CORP|CO)\b/g,'').trim();}
 const REO_LT_DEFAULT=7;
-/* 🚫 off by default in a plant (Julian, Nov 20): NJ uses no brick labels and no seasoning but S5050; earplugs P400 barely
-   move (~1 package every 1–2 months, ear muffs now). Still listed, greyed; "Needed again" turns one on (cfg.need). */
+/* 🚫 off by default in a plant: NJ uses no brick labels and no seasoning but S5050; earplugs P400 barely move (~1 package every 1–2 months, ear muffs now). Still listed, greyed; "Needed again" turns one on (cfg.need). */
 const REO_NONEED_DEFAULT={NJ:[/^L1\d{4}(FRONT|BACK)(-PLAS)?-1$/,/^F0(6984|700[345])-1$/,/^P400-1$/],GA:[]};
 function reoNotNeeded(b,cfg){cfg=cfg||{};if((cfg.noNeed||{})[b])return true;if((cfg.need||{})[b])return false;
   return (REO_NONEED_DEFAULT[currentPlant]||[]).some(x=>x.test(b));}   // days, when nothing better is known (Settings → Lead time)
-/* shown on the card instead of an order (Julian, Nov 19) */
+/* shown on the card instead of an order */
 const REO_NO_ORDER=[[/^(H134L|H134\/S)-\d$/,"Don't order — we only order XL. People wear up to 2 cotton gloves under the blue gloves because of the cold, so only XL fits."]];
 function reoCfgDefault(){const nj=currentPlant==='NJ';return {days:[false,nj,true,true,true,true,false],holidays:REO_HOLIDAYS.filter(([d])=>!(nj&&d==='2026-11-27')).map(([d,n])=>({d,n})),mgV:5,ltItem:nj?{'F1000-1':2}:{},noProd:nj?['2026-11-28']:[],extra:{},ss:Object.assign({},REO_SS_DAYS),by:'',at:''};}
 function loadReoCfg(){try{const o=JSON.parse(localStorage.getItem('wms_reocfg_'+currentPlant)||'null');if(o&&Array.isArray(o.days)){
   // the old default (A3 · B2 · C1) saved with the receiving days → the new, lower default; a value someone changed stays
   if(!o.ssV){if(!o.ss||(+o.ss.A===3&&+o.ss.B===2&&+o.ss.C===1))o.ss=Object.assign({},REO_SS_DAYS);o.ssV=2;}
-  // Nov 25 (Julian): NJ works and receives Fri 11/27, and from now on NJ also receives on MONDAYS — applied once;
+  // NJ works and receives Fri 11/27, and from now on NJ also receives on MONDAYS — applied once;
   // a later change in Settings (saved with mgV 3) stays as the team leaves it
   if(!(o.mgV>=3)){if(currentPlant==='NJ'){o.holidays=(o.holidays||[]).filter(h=>h.d!=='2026-11-27');o.days=o.days.slice();o.days[1]=true;}o.mgV=3;}
-  // Nov 27 (Eleni): Imperial keeps F1000 film in its local warehouse (73 rolls) → 2 days for NJ, applied once
+  // Imperial keeps F1000 film in its local warehouse (73 rolls) → 2 days for NJ, applied once
   if(!(o.mgV>=4)){if(currentPlant==='NJ'){o.ltItem=Object.assign({},o.ltItem||{});if(!(o.ltItem['F1000-1']>0))o.ltItem['F1000-1']=2;}o.mgV=4;}
-  // Nov 27: NJ production on Saturday 11/28 cancelled (operations) — applied once
+  // NJ production on Saturday 11/28 cancelled (operations) — applied once
   if(!(o.mgV>=5)){if(currentPlant==='NJ')o.noProd=[...new Set((o.noProd||[]).concat(['2026-11-28']))];o.mgV=5;}
   return o;}}catch(e){}return Object.assign(reoCfgDefault(),{ssV:2});}
 function loadReoMarks(){try{return JSON.parse(localStorage.getItem('wms_reomarks_'+currentPlant)||'null')||{};}catch(e){return {};}}
-/* ---------- shared Next POs data: save WITHOUT stepping on another device (Nov 24) ----------
-   Marks and settings are one record each in SharePoint. Every write now carries a revision number and the writer's id:
-   read → apply MY changes → write rev+1 → read back. If the record read back isn't mine (another device wrote at the same
-   moment), read again, apply my changes on top of theirs and write again (up to 4 tries). My changes wait in a queue
-   (kept on this device) until they are confirmed — if there is no internet, they go out on the next try. */
+/* shared Next POs data: save WITHOUT stepping on another device Marks and settings are one record each in SharePoint. */
 const REO_SUBS_DAY='2000-01-05',REO_BAK_DAY0='2000-02-01';   // substitutions; backups use 2000-02-01 … 2000-02-07 (one per weekday)
 const reoQKey=()=>'wms_reomarks_q_'+currentPlant,reoRevKey=k=>'wms_'+k+'_rev_'+currentPlant;
 function reoQueue(){try{return JSON.parse(localStorage.getItem(reoQKey())||'[]');}catch(e){return [];}}
@@ -4117,7 +4042,7 @@ async function reoSaveCfg(cfg){
 let _reoFlush=null;
 function reoSaveMark(key,mark,list){   // mark = {base,ob,qty,dl,done,edited,rush} or null to undo; list = [{key,mark}] (a whole supplier PO at once)
   const now=new Date().toISOString(),ops=(list||[{key,mark}]).map(x=>{if(!x.mark)return {key:x.key,mark:null};
-    // only a PO # added (keepWho): the mark keeps who created it and when (Nov 24: "Created by JD 11:47 PM" hid Eleni's 10:07 AM)
+    // only a PO # added (keepWho): the mark keeps who created it and when
     const m=Object.assign({},x.mark);if(m.keepWho&&m.by&&m.at){delete m.keepWho;m.poBy=planDevice();m.poAt=now;return {key:x.key,mark:m};}
     delete m.keepWho;return {key:x.key,mark:Object.assign(m,{by:planDevice(),at:now})};});
   {const DEL=reoDeleted();ops.slice().forEach(o=>{const P=o.mark&&o.mark.done&&o.mark.po&&String(o.mark.po).toUpperCase();   // a new line for a PO deleted before → that PO is back
@@ -4140,7 +4065,7 @@ function reoFlushMarks(){if(_reoFlush)return _reoFlush.then(()=>reoQueue().lengt
     throw new Error('another device kept saving — your change is kept on this device and will be sent again');
   }finally{_reoFlush=null;}})();
   return _reoFlush;}
-/* ---------- daily backup of Next POs (marks + settings) — 7 slots, one per weekday (Nov 24) ---------- */
+/* daily backup of Next POs (marks + settings) — 7 slots, one per weekday */
 function reoBackup(){const t=ymd(new Date()),k='wms_reobak_at_'+currentPlant;if(localStorage.getItem(k)===t||!PLAN_SAVE_URL)return;
   const d=new Date(REO_BAK_DAY0+'T12:00:00');d.setDate(d.getDate()+new Date().getDay());const day=ymd(d);
   const o={plant:currentPlant,at:new Date().toISOString(),by:planDevice(),date:t,marks:loadReoMarks(),cfg:loadReoCfg(),subs:subsShared()};
@@ -4155,8 +4080,7 @@ async function reoRestore(at){const b=(await reoBackupsList()).find(x=>x.at===at
   Object.entries(b.marks||{}).forEach(([k,m])=>ops.push({key:k,mark:m}));
   reoQueueSet(ops);localStorage.setItem('wms_reomarks_'+currentPlant,JSON.stringify(reoApplyOps({},ops.filter(x=>x.mark))));
   await reoFlushMarks();if(b.cfg)await reoSaveCfg(b.cfg);if(b.subs&&b.subs.rows)await subsSave(b.subs.rows,true);}
-/* ---------- substitutions: shared in SharePoint, editable with PIN (Nov 24). Same table for NJ and GA (codes without
-   the plant suffix); saved under both plants. Until someone edits it, the built-in table is used. ---------- */
+/* substitutions: shared in SharePoint, editable with PIN. Same table for NJ and GA (codes without the plant suffix); saved under both plants. Until someone edits it, the built-in table is used. */
 function subsShared(){try{const o=JSON.parse(localStorage.getItem('wms_subs_'+currentPlant)||'null');return o&&Array.isArray(o.rows)?o:null;}catch(e){return null;}}
 function subsList(){const o=subsShared();return o?o.rows:SUBSTITUTIONS;}
 async function subsSave(rows,quiet){const at=new Date().toISOString(),by=planDevice();
@@ -4166,13 +4090,7 @@ async function subsSave(rows,quiet){const at=new Date().toISOString(),by=planDev
   if(!quiet)showToast('Substitutions saved for NJ and GA','success');}
 function packFor(code,vendor){const k=String(code).toUpperCase().replace(/-\d+$/,'').replace(/-(B|P)$/,'');   // GA uses the same standard as NJ
   const pca=/PCA|PACKAGING CORP/i.test(vendor||'');return (pca&&PACK_NJ[k+'PCA'])||PACK_NJ[k]||(/^F1\d{3}(ABX)?$/.test(k)?{p:27,d:27,u:'rolls'}:null);}   // any other film (F1xxx): 27 rolls per pallet — not seasonings F0xxxx
-/* ---------- use from the MORNING COUNTS (Julian, Nov 19) ----------
-   Boxes: Juan's plan + Boxes Total + daily use (unchanged). Trays: Juan's plan, then what goes down in the counts.
-   Everything else (sleeves, patty paper, films, bags, tape, labels, misc): ONLY what goes down in the counts —
-   Juan's plan and Power BI are wrong for these. From the WMS saved copies (SharePoint, "Before 9am" of each day):
-     use between two mornings = count before − count after + received in Yooz in between, over the working days between.
-   If the count went UP (a delivery nobody received in Yooz, or a recount) that stretch is left out.
-   Read once a day per device (after 10 AM, when the morning copy is saved); kept 35 days, totals only. */
+/* use from the MORNING COUNTS Boxes: the plan + Boxes Total + daily use (unchanged). Trays: the plan, then what goes down in the counts. */
 const CNT_HIST_DAYS=35;
 const cntFetch={busy:false,err:'',tried:0};
 function cntHistKey(){return 'wms_cnthist_'+currentPlant;}
@@ -4225,10 +4143,10 @@ function reorderRows(summary){
       g.lines.forEach(l=>{const b=reoBase(l.code);(YZB[b]=YZB[b]||[]).push({po:P,v:potVendor(g.vendor),due:String(g.due||'').slice(0,10),made:seen[P],q:+l.ordered||0});});});
     if(ch2){const cut=ymd(new Date(Date.now()-60*864e5));Object.keys(seen).forEach(k=>{if(seen[k]<cut)delete seen[k];});localStorage.setItem('wms_po_seen',JSON.stringify(seen));}}catch(e){}
   lines.forEach(l=>{if(l.recv&&l.received>0){const b=reoBase(l.code);(rcvD[b]=rcvD[b]||{})[l.recv]=((rcvD[b]||{})[l.recv]||0)+yzUnits(l.code,l.received);}});
-  // Nov 21: a day Juan's plan has production counts as a work day, even a Saturday (Thanksgiving week, high season)
+  // a day the plan has production counts as a work day, even a Saturday (Thanksgiving week, high season)
   const planWork=new Set();if(dm)Object.values(dm.codes||{}).forEach(v=>Object.entries(v.d||{}).forEach(([k,q])=>{if(+q>0)planWork.add(k);}));
   if(planData&&planData.day&&planData.day===isoToday()&&dm)planWork.add(isoToday());
-  // 🚫 no production that day (Settings, Nov 27 — Saturday 11/28 cancelled): its plan moves to the next work day
+  // 🚫 no production that day (Settings, Saturday 11/28 cancelled): its plan moves to the next work day
   const NOP=new Set(cfg.noProd||[]);NOP.forEach(k=>planWork.delete(k));
   const isWork=k=>{if(NOP.has(k))return false;if(planWork.has(k))return true;const d=new Date(k+'T12:00:00'),w=d.getDay();return w>0&&w<6&&!hol.has(k);};
   const invUse=b=>{if(!ch||!ch.days)return null;const ds=Object.keys(ch.days).sort();if(ds.length<2)return null;
@@ -4239,11 +4157,11 @@ function reorderRows(summary){
       const qa=ch.days[a][b]||0,qc=ch.days[c][b]||0;if(!qa&&!qc)continue;
       const got=Object.entries(rcvD[b]||{}).reduce((s,[k,q])=>k>a&&k<=c?s+q:s,0);
       // a delivery in between (count went up, or Yooz received something) → left out. Adding Yooz receipts made it far
-      // too high when the truck entered the count on another day (Nov 19: trays T2000 ~42,800/day vs ~16,000 real)
+      // too high when the truck entered the count on another day
       const u=qa-qc;if(u<0||got>0){skip++;continue;}
       used+=u;wd+=w;n++;}
     if(n<3||wd<3)return null;                                 // not enough mornings yet → the old way
-    // BALANCE of the whole period (Nov 20): first count − last count + everything received in Yooz, over the working days.
+    // BALANCE of the whole period: first count − last count + everything received in Yooz, over the working days.
     // Pallets taken to the line before a count and brought back later (count down, then up) cancel out here, while
     // the stretch method kept the drop and left out the rise (T2000: ~51,000/day vs ~11,000–16,000 real → 129 pallets).
     const f0=ds[0],fl=ds[ds.length-1];let wAll=0;for(let d=new Date(f0+'T12:00:00');ymd(d)<fl;d.setDate(d.getDate()+1))if(isWork(ymd(d)))wAll++;
@@ -4253,10 +4171,10 @@ function reorderRows(summary){
     // the balance wins when it makes sense (> 0); if it is ≤ 0, deliveries are missing in Yooz → the stretches
     const rate=bal!=null&&bal>0?Math.min(st,bal):st;
     return {rate,used,days:wd,pairs:n,skip,from:f0,to:fl,st,bal,rcvAll,wAll,how:bal!=null&&bal>0&&bal<st?'balance':'stretches'};};
-  // 🔎 check these counts (Nov 21): yesterday's count − what should be used + what arrived (Yooz received, Receiving) should
+  // 🔎 check these counts: yesterday's count − what should be used + what arrived (Yooz received, Receiving) should
   // be ≈ today's count. If not: 🔺 went up more than explained (a PO that was due may have come — mark it in Receiving),
   // 🔻 dropped far more than the plan / usual use, ⏸ didn't move while it should have (was it counted?).
-  // Use expected: boxes/trays = Juan's plan average (rate), the rest = the usual use. The counter checks it; Eleni never sees it.
+  // Use expected: boxes/trays = the plan average (rate), the rest = the usual use. The counter checks it; Not shown to the buyer.
   const recount=(b,kind,rate,pk,dueIn)=>{if(!ch||!ch.days)return null;const ds=Object.keys(ch.days).sort();if(ds.length<2)return null;
     const c=ds[ds.length-1],a=ds[ds.length-2];if((today-new Date(c+'T00:00:00'))/864e5>4)return null;   // only if the last copy is recent
     const qa=ch.days[a][b]||0,qc=ch.days[c][b]||0;
@@ -4275,11 +4193,11 @@ function reorderRows(summary){
   const marks=loadReoMarks(),yzAt=yz&&yz.loaded?new Date(yz.loaded).getTime():0;
   const H=dm?Math.max(1,Math.round((new Date(dm.end+'T00:00:00')-today)/864e5)+1):0;   // days the plan covers
   const PBI=pbiTrays(cfg);   // trays used per production day, from Power BI
-  // what is coming, by day: open Yooz POs + POs that are only in John's planner yet (the planner's delivery day wins)
+  // what is coming, by day: open Yooz POs + POs that are only in the planner yet (the planner's delivery day wins)
   const inc={};
   try{
     // a PO received in Receiving (arrived, any device — synced from SharePoint) no longer counts as coming.
-    // Its boxes are NOT added to stock: the inventory count is the truth. (Nov 18: a PO that arrived the night before
+    // Its boxes are NOT added to stock: the inventory count is the truth. (a PO that arrived the night before
     // was already counted, but marked received after the count → it was added twice.) Only listed, as a reminder.
     const recs=Object.values(allReceipts()).filter(x=>!x.notArrived&&(x.plant||currentPlant)===currentPlant);
     const done=new Set(recs.map(x=>baseKeyOf(x.key)));
@@ -4290,12 +4208,12 @@ function reorderRows(summary){
     recs.forEach(x=>{if(!(new Date(x.ts).getTime()>since))return;
       (x.lines||[]).forEach(l=>{const q=l.counted!=null?+l.counted:l.bol!=null?+l.bol:+l.ordered||0;if(!(q>0))return;
         const fam2=fam[reoBase(l.code)];if(!fam2)return;(fam2.rcv=fam2.rcv||[]).push({po:x.po,qty:yzUnits(l.code,q),ts:x.ts});});});
-    // Eleni's PO Tracker: a PO with a received date is closed; an open one uses her estimated delivery (unless it's planner-only)
+    // the PO Tracker: a PO with a received date is closed; an open one uses her estimated delivery (unless it's planner-only)
     const poNum=x=>{const m=String(x||'').match(/(\d{4,})\s*$/);return m?m[1]:String(x||'').toUpperCase();};
     const pt={};((loadPoTrack()||{}).rows||[]).filter(x=>x.plant===currentPlant).forEach(x=>{pt[x.po]=x;pt[poNum(x.po)]=x;});
     poGroups(true).forEach(g=>{
       // received in Receiving: a line that came short (or never came) is NOT counted (not in the count = doesn't exist),
-      // but it stays on its item as "X of Y missing — verify" (Nov 20: PO 28450 came in 3 parts, BX1200 never came)
+      // but it stays on its item as "X of Y missing — verify"
       if(done.has(g.key)){const due0=String(g.due||'').slice(0,10);if(!due0||due0<ymd(new Date(today.getTime()-14*864e5)))return;
         const rb=rcvBy[g.key]||{};
         g.lines.forEach(l=>{const c=reoBase(l.code),ord=+l.ordered||0,got=Math.max(+l.received||0,rb[c]||0),miss=ord-got;
@@ -4306,8 +4224,8 @@ function reorderRows(summary){
       const t=pt[String(g.po||'').toUpperCase()]||pt[poNum(g.po)];
       if(t&&t.rcv)return;                                                     // already received (PO Tracker)
       const due=t&&t.eta&&!g.planner?t.eta:g.due;
-      // late = the delivery day passed and nobody marked it received (Receiving, Yooz or Eleni's PO Tracker).
-      // Julian (Nov 18): the MORNING COUNT rules. A PO that was due yesterday (or before) is assumed to be in that count,
+      // late = the delivery day passed and nobody marked it received.
+      // the MORNING COUNT rules. A PO that was due yesterday (or before) is assumed to be in that count,
       // so it is NOT counted again. It stays listed on its item so it isn't lost (check it arrived).
       const dueD=String(due||'').slice(0,10);let wl=0;
       if(dueD&&dueD<ymd(today)){const d=new Date(dueD+'T00:00:00');while(d<today){d.setDate(d.getDate()+1);const w=d.getDay();if(w>0&&w<6&&!hol.has(ymd(d)))wl++;}}
@@ -4316,7 +4234,7 @@ function reorderRows(summary){
         (inc[reoBase(l.code)]=inc[reoBase(l.code)]||[]).push({date:late?ymd(new Date(today.getTime()+864e5)):due,qty:yzUnits(l.code,q),po:g.po,ord:yzUnits(l.code,+l.ordered||0),rec:yzUnits(l.code,+l.received||0),planner:!!g.planner,late,wl,stale,sup:t?t.sup:potVendor(g.vendor),tracked:!!t});});});
   }catch(e){console.error(e);}
   try{const DIS=reoDismissed(),DEL=reoDeleted();if(DIS.size)Object.keys(inc).forEach(c=>{inc[c]=inc[c].filter(x=>{const P=String(x.po).toUpperCase();return !DEL.has(P)&&!(x.late&&DIS.has(P));});});}catch(e){}
-  // 📦 came early (Nov 27, PO 28511): the count went up about as much as an open PO brings, before its day → it's
+  // 📦 came early: the count went up about as much as an open PO brings, before its day → it's
   // in the count already, so it is NOT counted as coming (listed to confirm in Receiving). Count rise = today's copy −
   // the one before − what Receiving / Yooz got in between (use only makes the rise smaller, so this is on the safe side).
   try{const days0=ch&&ch.days?Object.keys(ch.days).sort():[],c0=days0[days0.length-1],a0=days0[days0.length-2];
@@ -4333,16 +4251,16 @@ function reorderRows(summary){
       if(early.size)Object.values(inc).forEach(arr=>arr.forEach(x=>{if(early.has(x.po)&&!x.stale){x.early=c0;x.late=String(x.date).slice(0,10);x.stale=true;x.date=ymd(new Date(today.getTime()+864e5));}}));}}catch(e){console.error(e);}
   const card=potCard(currentPlant);
   const dayIdx=d=>Math.max(0,Math.round((new Date(String(d).slice(0,10)+'T00:00:00')-today)/864e5));
-  // not ordered from Next POs (Julian, Nov 19): pallets M2000, thermal / pallet labels (the warehouse orders them),
+  // not ordered from Next POs: pallets M2000, thermal / pallet labels (the warehouse orders them),
   // gel pack (not ordered), Salt & Pepper F06984 (discontinued), and NJ's bulk Taco / Steakhouse / Korean BBQ (not used in NJ)
   const REO_SKIP=/^(M2000|MWHITE|MYELLOW|LABELS4X6|VT104953)-\d$|^F06984-4$/;
-  // supplies John orders that the Yooz lead-time data doesn't bring: added with a manual lead time per supplier
-  // (⚙️ Settings → Lead time; 7 days until set). Use = what goes down in the morning counts (labels: Juan's plan).
+  // supplies ordered that the Yooz lead-time data doesn't bring: added with a manual lead time per supplier
+  // (⚙️ Settings → Lead time; 7 days until set). Use = what goes down in the morning counts.
   for(const f of Object.values(fam)){if(f.lt.length||REO_SKIP.test(f.base))continue;
     const v=reoSupplier(f.base);if(!v)continue;
     f.lt.push({code:f.base,plant:currentPlant,vendor:v,lt:0,ltAvg:0,pos:0,onTime:null,last:'',manual:true});}
   const ltSup=cfg.ltSup||{},ltItem=cfg.ltItem||{};
-  // Nov 25 (Julian): suppliers that deliver WHEN WE ASK (just-in-time POs) — days from the order to our dock, shared in
+  // suppliers that deliver WHEN WE ASK (just-in-time POs) — days from the order to our dock, shared in
   // Settings (every device). Defaults: NJ Sonic same day, PCA next day; GA both next day. Empty = not on request.
   const ltFast=Object.assign({},currentPlant==='NJ'?{SONIC:0,PCA:1}:{SONIC:1,PCA:1},cfg.ltFast||{});
   const fdOf=v=>{const x=ltFast[reoVendorKey(v)];return x===''||x==null||+x<0||isNaN(+x)?null:+x;};
@@ -4353,11 +4271,11 @@ function reorderRows(summary){
     const vs=f.lt.slice().sort((a,b)=>String(b.last).localeCompare(String(a.last))||b.pos-a.pos);
     const recent=vs.filter(v=>v.last&&(today-new Date(v.last+'T00:00:00'))/864e5<=90);
     let main=recent.length?recent.slice().sort((a,b)=>b.pos-a.pos)[0]:vs[0];
-    // NJ (Julian, Nov 20): Sonic delivers the same day, PCA is not reliable (says tomorrow, comes the day after).
+    // NJ: Sonic delivers the same day, PCA is not reliable (says tomorrow, comes the day after).
     // A box both make → suggest Sonic. Only BX7700 is PCA's alone.
     const sonicV=currentPlant==='NJ'&&!/^BX7700-\d$/.test(f.base)?vs.find(v=>/SONIC/i.test(String(v.vendor))):null;
     if(sonicV)main=sonicV;
-    const fast=(recent.length?recent:[main]).find(v=>/SONIC/i.test(String(v.vendor)))   // rush: Sonic when it makes this box (faster than PCA — Julian, Nov 19)
+    const fast=(recent.length?recent:[main]).find(v=>/SONIC/i.test(String(v.vendor)))   // rush: Sonic when it makes this box
       ||(recent.length?recent:[main]).filter(v=>v.ltAvg||v.lt).sort((a,b)=>(a.ltAvg||a.lt)-(b.ltAvg||b.lt))[0]||main;   // otherwise the quickest one
     // lead time: set for this item > real from Yooz > set for the supplier > 7 days (Settings → Lead time)
     const vK=reoVendorKey(main.vendor);let ltSrc='yooz',ltMan=null;
@@ -4369,26 +4287,26 @@ function reorderRows(summary){
     // NJ Sonic: ordered in the morning, here the same night → in the next morning's count = 1 day (unless set for the item)
     if(currentPlant==='NJ'&&ltSrc!=='item'&&/SONIC/i.test(String(main.vendor))){P90=1;Lavg=1;ltSrc='sonic';}
     if(pcaSlow){P90=Math.max(P90,2);Lavg=Math.max(Lavg,2);if(ltSrc==='yooz'&&!(main.ltAvg>=2))ltSrc='pca';}
-    // 🦃 holiday weeks (Nov 27: XPO / Cryovac / Packaged all late on Thanksgiving week): a holiday inside the lead time
+    // 🦃 holiday weeks: a holiday inside the lead time
     // → +1 day, except Sonic (delivers when we ask)
     let holBuf=false;if(ltSrc!=='sonic'&&P90>0){const lim=ymd(new Date(today.getTime()+(Math.ceil(P90)+3)*864e5));
       if((cfg.holidays||[]).some(h=>h.d>=ymd(today)&&h.d<=lim)){P90+=1;Lavg+=1;holBuf=true;}}
     const sL=main.lt&&main.ltAvg&&main.lt>main.ltAvg?(main.lt-main.ltAvg)/1.28:0;      // how much the lead time moves (from P90 vs average)
     const hist=f.recv/REO_USE_DAYS;
     const it=ITEMS.find(i=>i.code===f.base&&!i.disc)||ITEMS.find(i=>reoBase(i.code)===f.base&&!i.disc)||ITEMS.find(i=>reoBase(i.code)===f.base);   // the name of the item in use, not a discontinued one (BX7700 → PCA)
-    const kind=f.cat==='BOXES'?'box':(f.cat==='TRAYS'||f.cat==='SLEEVES'||/^T2\d/.test(f.base)||/^L1\d{4}(FRONT|BACK)-\d$/.test(f.base))?'tray':'inv';   // Nov 21: sleeves follow Juan's plan too   // how its use is measured (brick labels: Juan's plan, then the counts, like trays)
+    const kind=f.cat==='BOXES'?'box':(f.cat==='TRAYS'||f.cat==='SLEEVES'||/^T2\d/.test(f.base)||/^L1\d{4}(FRONT|BACK)-\d$/.test(f.base))?'tray':'inv';   // sleeves follow the plan too // how its use is measured
     const pk=packFor(f.base,main.vendor),div=pk&&pk.pal?pk.pal:1;                  // trays: plan in trays → pallets
     const pday={},psrc={};let ptot=0,pdone=0;
     if(dm&&kind!=='inv')Object.entries(dm.codes).forEach(([c,o])=>{if(reoBase(c)!==f.base)return;ptot+=o.t/div;pdone+=(o.past||0)/div;
       Object.entries(o.src||{}).forEach(([k,m])=>Object.entries(m).forEach(([iv,v])=>{const t=(psrc[k]=psrc[k]||{});t[iv]=(t[iv]||0)+v/div;}));Object.entries(o.d).forEach(([k,v])=>pday[k]=(pday[k]||0)+v/div);});
     // TODAY = the lines' schedule (Boxes (Total) / sleeves of the Daily Plan): what really runs today.
     // Whatever the day-by-day plan had for today beyond that (open orders carried over) moves to the next
-    // working day, so nothing is lost and today isn't inflated (Nov 18 BX1100: schedule 2,727 vs 3,590).
+    // working day, so nothing is lost and today isn't inflated.
     let sched=null;
     if(dm&&kind!=='inv'&&planData&&planData.day===ymd(today)){
       let S=null;(planData.items||[]).forEach(it=>{if(reoBase(it.code)===f.base)S=(S||0)+(+it.needed||0);});
       (planData.sleeves||[]).forEach(it=>{if(reoBase(it.code)===f.base)S=(S||0)+(+it.boxesNeeded||0);});
-      // Nov 21: trays of today = the sleeves of Line 22 / 23 (GA: Lxx_Prod) — 1 tray per sleeve, 2.5 oz → T2100, 5.3 oz → T2000
+      // trays of today = the sleeves of Line 22 / 23 (GA: Lxx_Prod) — 1 tray per sleeve, 2.5 oz → T2100, 5.3 oz → T2000
       if(/^T2[01]00-\d$/.test(f.base))(planData.sleeves||[]).forEach(it=>{if(reoBase(trayOfSleeve(it.code))===f.base)S=(S||0)+(+it.total||0)/div;});
       if(S!=null&&S>0){const k0=ymd(today),D=pday[k0]||0,rest=Math.max(0,D-S);pday[k0]=S;let to='';
         if(rest>0){for(let i=1;i<=7;i++){const d=new Date(today.getTime()+i*864e5);if(isWork(ymd(d))){to=ymd(d);break;}}
@@ -4403,20 +4321,20 @@ function reorderRows(summary){
     const open=coming.reduce((a,x)=>a+x.qty,0);
     const y12=(USE12[currentPlant]||{})[f.base]||0,y12day=/^(BX|T2)/.test(f.base)?y12/365:0;
     const iu=kind!=='box'?invUse(f.base):null;                       // trays and the rest: what goes down in the counts
-    // rate = per CALENDAR day (dem() turns it into rate × 7/5 on each work day). The counts give use per WORKING day,
-    // so × 5/7 here (Nov 20: before, count-based items ordered ~40% more than they use)
+    // rate = per CALENDAR day (dem turns it into rate × 7/5 on each work day). The counts give use per WORKING day,
+    // so × 5/7 here
     let rate=iu?iu.rate*5/7:(hist>0?hist:(ptot>0?ptot/H:y12day));         // after the plan ends: what we usually use
-    // sanity check (Nov 20): trays / labels with a plan — use from the counts more than 2× the plan's daily average
+    // sanity check: trays / labels with a plan — use from the counts more than 2× the plan's daily average
     // is a count problem, not real use → plan × 1.2, and the card says to check the counts
     let capped=false;if(kind==='tray'&&iu&&ptot>0){const pd=Object.keys(pday).length?ptot/Math.max(1,Object.values(pday).filter(v=>v>0).length):0;
       if(pd>0&&rate>2*pd){rate=pd*1.2;capped=pd;}}
-    // T2000 / T2100 (Nov 20): use per day = Power BI (trays used), both plants — counts mix the two trays and the
-    // planner can be wrong. Juan's plan still gives the days it has; after its last day with trays, Power BI.
+    // T2000 / T2100: use per day = Power BI (trays used), both plants — counts mix the two trays and the
+    // planner can be wrong. the plan still gives the days it has; after its last day with trays, Power BI.
     const pbK=(f.base.match(/^(T2000|T2100)-\d$/)||[])[1],pbT=PBI&&pbK&&PBI[pbK]&&PBI[pbK].avg>0?PBI[pbK]:null;
-    // count-based items are not in Juan's plan: their use starts today, not after the plan's last day (Nov 20: before,
+    // count-based items are not in the plan: their use starts today, not after the plan's last day (before,
     // the plan days counted as 0 use for gloves, bags, tape, patty paper, film, sleeves)
     let Hd=kind==='inv'?0:H;if(pbT){rate=pbT.avg*5/7;capped=false;let last=-1;for(let i=0;i<H;i++)if((pday[ymd(new Date(today.getTime()+i*864e5))]||0)>0)last=i;Hd=last+1;}
-    // 📐 no count today (Nov 21): start from the LAST MORNING COUNT saved (Before 9am copy, not the live screen — opening
+    // 📐 no count today: start from the LAST MORNING COUNT saved (Before 9am copy, not the live screen — opening
     // the app or a few moves don't make a count) + what shipping received in Receiving after it − the use of the work
     // days since. Used when today's count isn't done: by itself (no real change in the stock today) or set by hand.
     let est=null;{const ov=null;   // no switch any more: done = 10+ positions changed today
@@ -4426,7 +4344,7 @@ function reorderRows(summary){
       if(!done&&sa&&!isNaN(sa)&&ymd(sa)===ymd(today))sa=window.REO_STOCK_PREV?new Date(window.REO_STOCK_PREV):null;
       if(!done&&window.REO_STOCK_AT!==undefined){
         // base = the newest of: the last morning copy, or the screen as it was left (last real change, e.g. Friday afternoon).
-        // An item missing from the copy is NOT zero — then the screen is used (Nov 21: a missing item made a huge order).
+        // An item missing from the copy is NOT zero — then the screen is used.
         const ks=ch&&ch.days?Object.keys(ch.days).filter(k=>k<ymd(today)).sort():[];const k=ks[ks.length-1];
         const liveDay=sa&&!isNaN(sa)?ymd(sa):null,inCopy=k&&ch.days[k]&&Object.prototype.hasOwnProperty.call(ch.days[k],f.base);
         const useLive=liveDay&&(!k||liveDay>=k||!inCopy);
@@ -4443,7 +4361,7 @@ function reorderRows(summary){
           est={real,at:from,days:w,used:Math.round(used),got:Math.round(got),live:f.stock,hand:ov!=null,base:useLive?'screen':'copy',
             src:kind==='box'?"Production Plan":kind==='tray'?(pbT?"Line 22/23 + Power BI":"Production Plan / Line 22-23"):'usual use'};
           f.stock=Math.max(0,Math.round(real-used+got));}}}
-    // ⏱ After 9am (Nov 23, Julian): once the After shift starts, the screen is for the day's control (boxes sent to production
+    // ⏱ After 9am: once the After shift starts, the screen is for the day's control (boxes sent to production
     // go down there) and today's plan already counts that use → the order uses today's BEFORE 9AM copy + what Receiving
     // got after the shift started. An item missing from the copy keeps the screen's number.
     let am=null;if(!est&&ch&&ch.days&&ch.days[ymd(today)]&&Object.prototype.hasOwnProperty.call(ch.days[ymd(today)],f.base)){   // rule 1
@@ -4458,15 +4376,15 @@ function reorderRows(summary){
       use:hist,rate,have:f.stock+open,L:P90,Lavg,ptot,dmp,pack:pk?{p:pk.p,d:pk.d||0,pal:pk.pal||0,u:pk.u||'boxes'}:null,
       planEnd:dm&&ptot?dm.end:'',name:it?it.name:main.descr};
     r.recount=recount(f.base,kind,pbT?pbT.avg:(iu?iu.rate:(kind==='box'?rate*7/5:rate)),(packFor(f.base,main.vendor)||{}).p||0,(inc[f.base]||[]).filter(x=>x.stale&&!x.partial));
-    // 🔗 Dec 2 (Julian): a plastic label (L18008FRONT-PLAS-4) is the same label as the paper one (L18008FRONT-4) and the
-    // line uses either. Until we know how many labels come per roll / case (asked to Wayne) they can't be added up — the
+    // 🔗 a plastic label (L18008FRONT-PLAS-4) is the same label as the paper one (L18008FRONT-4) and the
+    // line uses either. Until we know how many labels come per roll / case they can't be added up — the
     // plastic one counts in single labels, the paper one in rolls — so the plastic one is NOT ordered on its own:
     // the paper card decides. Its stock is shown on the paper card.
     const tw=/-PLAS-\d$/.test(f.base)?f.base.replace('-PLAS',''):'';
     if(tw&&fam[tw]&&!REO_SKIP.test(tw)){r.st='none';r.twin=tw;r.noOrder='Same label as '+tw+' (paper) — usable either way. Ordered with the paper one';return r;}
     {const pl=fam[f.base.replace(/-(\d)$/,'-PLAS-$1')];if(pl&&pl!==f)r.plas={code:pl.base,stock:Math.round(pl.stock)};}
     const no=REO_NO_ORDER.find(x=>x[0].test(f.base));if(no){r.st='none';r.noOrder=no[1];return r;}
-    if(reoNotNeeded(f.base,cfg)){r.st='none';r.notNeeded=true;return r;}   // 🚫 "Not needed here" (set by hand, or off by default in this plant)   // e.g. blue gloves L / S: we only order XL
+    if(reoNotNeeded(f.base,cfg)){r.st='none';r.notNeeded=true;return r;}   // 🚫 "Not needed here" (set by hand, or off by default in this plant) // e.g. blue gloves L / S: we only order XL
     if(!(rate>0||ptot>0)){r.st='none';return r;}
     // after the plan: the usual use, only on production days (Mon–Fri, no holidays) — the same total per week,
     // so a weekend doesn't look like a shortage
@@ -4482,12 +4400,12 @@ function reorderRows(summary){
     Object.entries(marks).forEach(([k0,m0])=>{if(m0.base!==f.base)return;
       const rd=m0.po&&RDUE[String(m0.po).toUpperCase()];let m=m0,k=k0;
       if(rd)m=Object.assign({},m0,{dl:(m0.dl||[]).map(x=>Object.assign({},x,{d:rd})),realDue:rd});   // the PO's real date
-      // Nov 24: a created mark keeps counting as coming until Yooz (or the planner) REALLY shows that PO with this box —
+      // a created mark keeps counting as coming until Yooz (or the planner) REALLY shows that PO with this box —
       // not just "2 h after Yooz loaded": Databricks can be days late (28461, 28485), and then the boxes were suggested again.
       const yb=YZB[f.base]||[],d0=(m.dl&&m.dl[0]?m.dl[0].d:m.ob),mv=potVendor(m.vendor||poVendorOfBase(m.base)||'');
       const inYooz=m.done&&(m.po?yb.some(x=>x.po===String(m.po).toUpperCase()):yb.some(x=>(!mv||x.v===mv)&&x.due&&Math.abs(new Date(x.due+'T12:00:00')-new Date(d0+'T12:00:00'))<=4*864e5&&x.made>=String(m.at||'').slice(0,10)));
       const lastD=m.dl&&m.dl.length?m.dl[m.dl.length-1].d:m.ob;if(m.done&&new Date(lastD+'T00:00:00')<today)return;   // created and already delivered: done
-      const yzQ=m.po?yb.filter(x=>x.po===String(m.po).toUpperCase()).reduce((a,x)=>a+x.q,0):0;   // Nov 25: what Yooz says for this box in that PO
+      const yzQ=m.po?yb.filter(x=>x.po===String(m.po).toUpperCase()).reduce((a,x)=>a+x.q,0):0;   // what Yooz says for this box in that PO
       fixed.push(Object.assign({key:k,orderBy:new Date(m.ob<ymd(today)?ymd(today)+'T00:00:00':m.ob+'T00:00:00'),arrive:new Date((m.dl&&m.dl[0]?m.dl[0].d:m.ob)+'T00:00:00'),fixed:true,inYooz},m,yzQ?{yzQ}:{}));
       // counted like the suggestion it replaces: from the day it could first arrive (order day + lead time),
       // even if receiving moved the truck to the next receiving day
@@ -4506,8 +4424,8 @@ left+=inc-need;r.plan.push({d:ymd(dOf(i)),need,inc,left,src:psrc[ymd(dOf(i))]||n
     r.L0=Lavg;r.sdays=0;   // filled after the ABC class is known
     r._calc=(cls)=>{
       // 2) safety stock = days of use by priority (Settings, same for every device; default A 3 · B 2 · C 1).
-      //    The statistical formula z × √( L × σd² + d² × σL² ) is only shown as a reference until we have daily usage:
-      //    with 4 plan days and long PCA lead times it gave up to 10 days, far too much.
+      // The statistical formula z × √( L × σd² + d² × σL²) is only shown as a reference until we have daily usage:
+      // with 4 plan days and long PCA lead times it gave up to 10 days, far too much.
       const own=cfg.ssItem&&cfg.ssItem[f.base]!=null;                   // this item has its own cushion ("too big?")
       const fastSup=/SONIC|PACKAGING CORP|\bPCA\b/i.test(String(main.vendor));
       let ssd=own?+cfg.ssItem[f.base]:(cfg.ss&&cfg.ss[cls]!=null?+cfg.ss[cls]:REO_SS_DAYS[cls]);r.ssOwn=own;
@@ -4515,7 +4433,7 @@ left+=inc-need;r.plan.push({d:ymd(dOf(i)),need,inc,left,src:psrc[ymd(dOf(i))]||n
       const fastCap=currentPlant==='NJ'&&/SONIC/i.test(String(main.vendor))?REO_SS_SONIC:REO_SS_FAST;
       if(!own&&fastSup&&ssd>fastCap){ssd=fastCap;r.ssFast=true;}
       let ss=ssd*dbar;
-      // 📦 minimum stock for boxes (Dec 2, BX3200 / BX1050 ran out): the plan only shows 2–3 days and a slow box can sit at 0
+      // 📦 minimum stock for boxes: the plan only shows 2–3 days and a slow box can sit at 0
       // in it, then use 3× in one day (BX3200 Mon 11/30: plan 275, used 852). A box we use is never planned below
       // max(1 pallet, N days of its usual use) — usual = last 12 months of Power BI per work day. Settings → Minimum stock.
       const y12w=kind==='box'&&y12>0?y12/REO_WORKDAYS_YEAR:0;
@@ -4533,7 +4451,7 @@ left+=inc-need;r.plan.push({d:ymd(dOf(i)),need,inc,left,src:psrc[ymd(dOf(i))]||n
       r.noPack=!pk;
       const L=Math.round(Lavg),Lr=Math.max(1,Math.round(fast.ltAvg||fast.lt||Lavg)),orders=[];
       // suppliers that deliver next day when asked (Sonic, PCA): before the next Friday order can arrive, order
-      // JUST IN TIME — one PO per delivery day, placed the day before (Nov 18: not one big rush until Monday)
+      // JUST IN TIME — one PO per delivery day, placed the day before
       const fdM=fdOf(main.vendor),fdF=fdOf(fast.vendor),nextDay=fdM!=null||fdF!=null;
       const Lj=nextDay?Math.max(1,fdM!=null?fdM:fdF):L;
       const sameDay=fdM===0;
@@ -4549,7 +4467,7 @@ left+=inc-need;r.plan.push({d:ymd(dOf(i)),need,inc,left,src:psrc[ymd(dOf(i))]||n
       for(let i=0;i<=N&&orders.length<80;i++){
         av+=inA(i);const x=dem(i);
         if(i>=L1){let guard=0;
-          // placed on the last Friday before it is needed (John's big-order day); each delivery comes the day it is needed
+          // placed on the last Friday before it is needed; each delivery comes the day it is needed
           let ob=orderDay(i-L),early=false,jit=false,ad;
           if(ob>=0)ad=fixArrive(Math.max(i,ob+L),ob+L);
           // deliveries only on receiving days (default Tue–Fri, no holidays). If the Friday order would arrive AFTER the
@@ -4559,7 +4477,7 @@ left+=inc-need;r.plan.push({d:ymd(dOf(i)),need,inc,left,src:psrc[ymd(dOf(i))]||n
             // Friday is too late: deliver on the last receiving day on or before the day it's needed, ordered the day before
             jit=true;ad=-1;for(let b=0;b<=6&&i-b>=Lj;b++)if(canReceive(i-b)){ad=i-b;break;}
             if(ad<0)ad=fixArrive(Math.max(i,Lj),Lj);
-            ob=ad-(sameDay?0:Lj);while(ob>0&&!workDay(ob))ob--;if(ob<0)ob=0;   // Nov 25 (Julian): NJ Sonic → ordered the SAME morning it arrives (Friday's boxes are ordered Friday, not today)
+            ob=ad-(sameDay?0:Lj);while(ob>0&&!workDay(ob))ob--;if(ob<0)ob=0;   // NJ Sonic → ordered the SAME morning it arrives (Friday's boxes are ordered Friday, not today)
           }else{ob=0;early=true;ad=fixArrive(Math.max(i,L),L);}
           // a PO that can't wait for Friday only has to keep us running (half the cushion); the Friday POs rebuild the full cushion
           const tgt=early||jit?ss*0.5:ss;
@@ -4600,37 +4518,6 @@ left+=inc-need;r.plan.push({d:ymd(dOf(i)),need,inc,left,src:psrc[ymd(dOf(i))]||n
     list.forEach(r=>{const before=cum/tot;cum+=vol(r);r.cls=before<0.8?'A':before<0.95?'B':'C';if(REO_A_ALWAYS.includes(r.base))r.cls='A';});});
   rows.forEach(r=>{if(r._calc){r._calc(r.cls||'C');delete r._calc;}});
   return rows.sort((a,b)=>({red:0,amber:1,green:2,none:3}[a.st]-{red:0,amber:1,green:2,none:3}[b.st])||((a.cls||'Z').localeCompare(b.cls||'Z'))||((a.left??999)-(b.left??999))||((a.cover??999)-(b.cover??999)));
-}
-function reorderHtml(summary){
-  const d=loadLeadTime(),yz=loadYooz();
-  const f0=n=>Math.round(n).toLocaleString('en-US'),f1=n=>n>=10?f0(n):(Math.round(n*10)/10).toLocaleString('en-US');
-  const ds=dt=>dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-  let h=`<div class="reo-head"><div class="reo-src">${ltFetch.busy?'⏳ Loading lead times from Yooz…':d?'Lead times from Yooz · '+new Date(d.loaded).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'No lead times yet'}
-      ${ltFetch.err?`<span style="color:var(--danger)"> · ⚠ ${poEsc(ltFetch.err)}</span>`:''} · <a href="#" onclick="loadLeadTimeFromFlow(true);return false">⟳ Refresh</a>
-      ${yz?'':' · <span style="color:var(--danger)">Open Receiving once to load the Yooz POs (needed for use / day)</span>'}</div></div>`;
-  if(!d)return h+`<div class="reo-empty">${ltFetch.busy?'Loading…':'Tap ⟳ Refresh to load the lead times.'}</div>`;
-  const rows=reorderRows(summary);
-  const n=s=>rows.filter(r=>r.st===s).length;
-  h+=`<div class="reo-kpis"><button class="reo-k red${reoFilter==='urgent'?' on':''}" onclick="setReoFilter('urgent')"><b>${n('red')}</b>Order now</button>
-    <button class="reo-k amber${reoFilter==='urgent'?' on':''}" onclick="setReoFilter('urgent')"><b>${n('amber')}</b>This week</button>
-    <button class="reo-k green${reoFilter==='all'?' on':''}" onclick="setReoFilter('all')"><b>${n('green')}</b>OK</button>
-    <button class="reo-k none${reoFilter==='all'?' on':''}" onclick="setReoFilter('all')"><b>${n('none')}</b>No recent use</button></div>
-    <div class="reo-note">${planData&&planData.day===isoToday()&&planData.dm?'Uses today\'s production plan day by day until '+planData.dm.end.slice(5).replace('-','/')+', then the usual use (received in the last '+REO_USE_DAYS+' days)':'<span style="color:var(--warn)">No production plan for today with the schedule detail — using only the usual use (received in the last '+REO_USE_DAYS+' days). Load today\'s plan in Daily Plan.</span>'} · lead time = P90 of the last 12 months · ${REO_SAFETY_DAYS} safety days · suggested qty covers ${REO_REVIEW_DAYS} days after arrival. The official PO is still made in Yooz.</div>`;
-  const show=rows.filter(r=>reoFilter==='all'||r.st==='red'||r.st==='amber');
-  if(!show.length)h+=`<div class="reo-empty">✓ Nothing to order this week. <a href="#" onclick="setReoFilter('all');return false">Show all</a></div>`;
-  h+=show.map(r=>{const m=r.main;const tag={red:'Order now',amber:'This week',green:'OK',none:'No recent use'}[r.st];
-    const slowByUs=m.ltReq&&m.lt>=15&&m.ltReq>=m.lt*0.75;
-    return `<div class="reo-card ${r.st}"><div class="reo-top"><span class="reo-pill ${r.st}">${tag}</span><b>${poEsc(r.codes.join(' + '))}</b><span class="reo-name">${poEsc(r.name||'')}</span></div>
-      <div class="reo-grid">
-        <div><span>Stock</span>${f0(r.stock)}</div><div><span>Open POs</span>${r.open?f0(r.open):'—'}</div>
-        <div><span>Planned to ${r.planEnd?r.planEnd.slice(5).replace('-','/'):'—'}</span>${r.ptot?f1(r.ptot):'—'}</div><div><span>Use / day (30 d)</span>${r.use?f1(r.use):'—'}</div>
-        <div><span>Covers</span>${r.st!=='none'?(r.cover>=400?'400+':f0(r.cover))+' days':'—'}</div>
-        <div><span>Lead time</span>${r.L} days</div><div><span>Order by</span>${r.st!=='none'?(r.left<=0?'<b style="color:var(--danger)">Today</b>':ds(r.orderBy)):'—'}</div>
-        <div><span>Suggested</span>${r.st!=='none'&&r.sug?'~'+f0(r.sug):'—'}</div><div><span>Usual order</span>${m.qtyAvg?f0(m.qtyAvg):'—'}</div>
-      </div>
-      ${r.short?`<div class="reo-short">⚠ Not enough for the production already planned: need ${f1(r.ptot)}, have ${f0(r.have)} (stock + open POs)</div>`:''}
-      <div class="reo-vend">${poEsc(m.vendor)} · ${m.onTime}% on time · ${m.pos} PO(s) in 12 months${r.vendors>1?' · '+r.vendors+' vendors':''}${m.pos<5?' · <span style="color:var(--warn)">few POs — rough lead time</span>':''}${slowByUs?' · <span style="color:var(--warn)">we usually ask for ~'+Math.round(m.ltReq)+' days — the vendor may be faster</span>':''}</div></div>`;}).join('');
-  return h;
 }
 function setStatsTab(tab){
   statsSubTab=tab;
@@ -4700,23 +4587,6 @@ function previewClearSection(){
   prev.innerHTML=`<div style="color:var(--warn);font-weight:700;margin-bottom:6px">⚠ ${occ} of ${total} positions occupied</div>${itemList}`;
 }
 
-function showClearSectionPin(){
-  const area=document.getElementById('cs-area-sel').value;
-  if(!area){showToast('Select an area first.','error');return;}
-  const aDef=AREAS[area];
-  let occ=0;
-  if(aDef.type==='rack'){
-    for(const[s,tiers] of Object.entries(aDef.sections))
-      for(const[t,positions] of Object.entries(tiers))
-        positions.forEach(pos=>{const id=locId(area,+s,+t,pos);if(inventory[id])occ++;});
-  }else{
-    for(let i=1;i<=aDef.slots;i++){const id=locId(area,null,null,i);if(inventory[id])occ++;}
-  }
-  if(!occ){showToast('Area is already empty.','success');closeClearSectionModal();return;}
-  const mainBtn=document.getElementById('cs-main-btn');
-  if(mainBtn){mainBtn.textContent='Confirm';mainBtn.onclick=submitClearSection;}
-  setTimeout(()=>document.getElementById('cs-pin-input').focus(),100);
-}
 
 function submitClearSection(){
   const area=document.getElementById('cs-area-sel').value;
@@ -4831,7 +4701,7 @@ function importExcel(input){
       var rows=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:''});
       var loaded=0,skipped=0;
       var curArea='',curSec=null,curTier=null;
-      if(currentPlant==='GA'&&!AREAS['TO RELOCATE'])AREAS['TO RELOCATE']={type:'floor',slots:999};   // accept it on import; resized by migrateGaLayout()
+      if(currentPlant==='GA'&&!AREAS['TO RELOCATE'])AREAS['TO RELOCATE']={type:'floor',slots:999};   // accept it on import; resized by migrateGaLayout
       var KNOWN_AREAS=Object.keys(AREAS).map(function(a){return a.toUpperCase();});
       var startRow=0;
       for(var i=0;i<Math.min(rows.length,10);i++){
@@ -4952,10 +4822,7 @@ function loadPlanDia(){
   }catch(e){return null;}
 }
 
-/* ================= SHARED DAILY PLAN (PLANNING module) =================
-   The plan is loaded ONCE, in Inventory → Plan (⬆ Load plan file) or in Batch (⬆ Load plan), for NJ / GA. It is saved to SharePoint (list WMS_Batches, same two flows
-   as Batch) as two records: kind "wmsplan" (boxes/sleeves for the inventory Daily Plan) and kind "plan" (meat blocks
-   for Batch). Every device of that plant picks it up; Delivered / Ready marks are shared too (newest mark wins per item). */
+/* SHARED DAILY PLAN (PLANNING module) The plan is loaded ONCE, in Inventory → Plan (⬆ Load plan file) or in Batch (⬆ Load plan), for NJ / GA. */
 const PLAN_SAVE_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/27/workflows/64f9e48a1da04901964ad07b46eb1867/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=vsL7mk6KDI_J6jCHMx1mRp_kGQPGKaCqwsMS7DvzwPQ';
 const PLAN_READ_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/16/workflows/46a2d54450a74c9497ad222166e75829/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=LcUblIatOWv256jDaU8N60EdaFf7e94ESoWUw3bu6nA';
 let PLAN_ONLY=false,PLAN_HELPER=false;
@@ -5052,11 +4919,7 @@ function mergeRemotePlan(r){
   if(changed)savePlanDia();
   return changed;
 }
-/* ---------- Today's planning file, straight from SharePoint ----------
-   The daily file shared in Teams lives in SharePoint (NJ: PRODUCTION NORTH · Daily Production Plan,
-   GA: PRODUCTION SOUTH · Daily Production-ATL). Flow WMS_Plan_File returns the newest file of the plant as base64.
-   When a device opens the plant and there is no plan for today yet, it loads it by itself and shares it
-   (Inventory + Batch, every device) — the same as ⬆ Load plan file. Tries again every 20 min until today's file appears. */
+/* Today's planning file, straight from SharePoint The daily file shared in Teams lives in SharePoint (NJ: PRODUCTION NORTH · Daily Production Plan, GA: PRODUCTION SOUTH · Daily Production-ATL). */
 const PLAN_FILE_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/21/workflows/975480232b564635ac91a5f58a8c359b/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=cdh0M9uLarkKuoMbFDZD9jUPEdC6twIi9vBplJ6--a8';
 const MONTHS=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 function planFileDay(name){                      // "… 2026 NJ Nov 9th.xlsx" → 2026-11-09 (null if no date in the name)
@@ -5065,36 +4928,15 @@ function planFileDay(name){                      // "… 2026 NJ Nov 9th.xlsx" �
   return y+'-'+String(MONTHS.indexOf(m[2])+1).padStart(2,'0')+'-'+String(+m[3]).padStart(2,'0');
 }
 let planAuto={busy:false,tried:{},checked:{}};
-/* Opening the WMS brings EVERYTHING up to date in the background, one source after the other (Nov 20): Yooz, John's
-   planner, Eleni's PO Tracker, the receiving reports and the morning counts — no need to open each screen first.
-   Each source keeps its own limit (Yooz after 8:00 AM / PM, planner and tracker once an hour, counts once a day after
-   10 AM), so opening the app many times does not repeat the calls. Then every 10 min while the app is on screen. */
+/* Opening the WMS brings EVERYTHING up to date in the background, one source after the other: Yooz, the planner, the PO Tracker, the receiving reports and the morning counts — no need to open each screen first. */
 window.addEventListener('online',()=>{try{if(currentPlant&&reoQueue().length)reoFlushMarks().catch(()=>{});}catch(e){}try{poAutoUpload();}catch(e){}});
-/* Nov 24: the FIRST load of the WMS brings everything at once (in parallel) and shows how far it is — bottom-left chip:
-   "⟳ Updating data 3/8 · Yooz, counts" → "✓ Data up to date · 38 s" (tap = 🩺 Data health). Later refreshes stay quiet. */
+/* the FIRST load of the WMS brings everything at once (in parallel) and shows how far it is — bottom-left chip: "⟳ Updating data 3/8 · Yooz, counts" → "✓ Data up to date · 38 s" (tap = 🩺 Data health). */
 function refreshChip(txt,done){let c=document.getElementById('rf-chip');
   if(!c){c=document.createElement('div');c.id='rf-chip';c.onclick=()=>openHealth();document.body.appendChild(c);}
   c.className=done?'done':'';c.innerHTML=txt;if(done)setTimeout(()=>{if(c.className==='done')c.remove();},7000);}
-async function bgRefreshFirst(){const t0=Date.now(),L=[];
-  const job=(name,f)=>L.push({name,p:Promise.resolve().then(f).then(()=>({name,ok:true}),e=>({name,ok:false,err:e&&e.message}))});
-  job('Yooz',()=>yoozAutoRefresh());
-  job('PO Tracker',()=>POTRACK_FLOW_URL?loadPoTrackFromFlow(false):null);
-  job('planner',()=>PLANNER_FLOW_URL?loadPlannerFromFlow(false):null);
-  job('Next POs / substitutions',async()=>{if(reoQueue().length)await reoFlushMarks();window._subsAt=Date.now();await reoReadShared();});
-  job('receiving',()=>syncReceiptsFromSP(false));
-  job('morning copies',()=>(cntHistOld()||!((loadCntHist()||{}).days||{})[ymd(new Date())])&&syncMode()==='sharepoint'&&!cntFetch.busy?loadCntHistFromFlow():null);
-  job('lead times',()=>{const l=loadLeadTime();return !l||Date.now()-new Date(l.loaded).getTime()>7*864e5?loadLeadTimeFromFlow(false):null;});
-  job('plan',()=>PLAN_FILE_URL?planAutoFetch(false):null);
-  let n=0;const tot=L.length,pend=new Set(L.map(x=>x.name)),bad=[];
-  const show=()=>refreshChip(`⟳ Updating data ${n}/${tot} · <i>${[...pend].slice(0,2).join(', ')}${pend.size>2?'…':''}</i>`);show();
-  await Promise.all(L.map(x=>x.p.then(r=>{n++;pend.delete(r.name);if(!r.ok)bad.push(r.name);show();})));
-  const secs=Math.round((Date.now()-t0)/1000);
-  refreshChip(bad.length?`⚠ Data updated · ${secs} s · <i>not reached: ${bad.join(', ')}</i>`:`✓ Data up to date · ${secs} s`,true);
-  try{renderLiveBar();}catch(e){}try{chkCompute();}catch(e){}
-  try{if(currentView==='plan')renderPlanView();else if(currentView==='items')renderItemsView();}catch(e){}}
 async function bgRefreshAll(first){
   if(RCV_ONLY)return;
-  if(first){   // Nov 24: opening / switching a plant is quiet — the main screen already brought the shared data
+  if(first){   // opening / switching a plant is quiet — the main screen already brought the shared data
     let last=0;try{last=+localStorage.getItem('wms_pf_at')||0;}catch(e){}
     const step=async f=>{try{await Promise.resolve(f());}catch(e){}};
     await Promise.all([step(()=>syncReceiptsFromSP(false)),
@@ -5115,8 +4957,7 @@ async function bgRefreshAll(first){
 setInterval(()=>{if(document.visibilityState==='visible')bgRefreshAll(false);},10*60000);
 // the planning file: look again once an hour on ANY screen (Reorder too), so plan changes show up during the day
 setInterval(()=>{if(document.visibilityState==='visible'&&PLAN_FILE_URL&&currentView!=='plan')planAutoFetch(false);},5*60000);
-/* Is the inventory really being updated? (Nov 20) On a work day: after 9 AM, no change from any device today → warning;
-   after 10 AM, today's "Before 9am" copy not saved → warning. Shown in the live bar on every screen. */
+/* Is the inventory really being updated? On a work day: after 9 AM, no change from any device today → warning; after 10 AM, today's "Before 9am" copy not saved → warning. Shown in the live bar on every screen. */
 function invCheck(){
   const n=new Date(),w=n.getDay(),today=isoToday();
   let hol=new Set();try{hol=new Set((loadReoCfg().holidays||[]).map(h=>h.d));}catch(e){}
@@ -5125,10 +4966,10 @@ function invCheck(){
   const last=[...Object.values(live.ts||{}),...Object.values(live.del||{})].map(String).filter(v=>v&&v!==st0).sort().pop()||'';
   const lastD=last?new Date(last):null,tm=d=>d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
   const out=[];
-  // Nov 24: starting the After 9am shift stamps every position with its start time, hiding the morning's changes —
+  // starting the After 9am shift stamps every position with its start time, hiding the morning's changes —
   // if the After shift was started today, the morning count was done: no warning
   const afterToday=!!(live.rec&&live.rec.turno&&live.rec.turno!=='pre9'&&live.rec.day===today);
-  // same rule as Next POs (Nov 24): today's Before 9am copy exists, or 10+ positions changed today → the count is in
+  // same rule as Next POs: today's Before 9am copy exists, or 10+ positions changed today → the count is in
   const nToday=[...Object.values(live.ts||{}),...Object.values(live.del||{})].map(String).filter(v=>v&&v!==st0&&isoDay(new Date(v))===today).length;
   const counted=afterToday||(typeof reoAmToday==='function'&&reoAmToday())||nToday>=CNT_MIN;
   if(n.getHours()>=9&&!counted)out.push('⚠ No inventory count today yet'+(nToday?' ('+nToday+' of '+CNT_MIN+' positions)':lastD?' (last: '+tm(lastD)+')':''));
@@ -5149,7 +4990,7 @@ async function planAutoFetch(manual){
     if(planData&&planData.day===d&&(planData.items||[]).length){
       // today's plan is already here — but the planners keep editing the file during the day:
       // look again at most once an hour (only while the Plan screen is open) and reload it if the file changed.
-      if(document.visibilityState!=='visible'||Date.now()-(planAuto.checked[k]||0)<60*60000)return;   // any screen (Nov 20), not only Plan
+      if(document.visibilityState!=='visible'||Date.now()-(planAuto.checked[k]||0)<60*60000)return;   // any screen, not only Plan
       recheck=true;
     }
     if(Date.now()-(planAuto.tried[k]||0)<20*60000)return;
@@ -5180,12 +5021,7 @@ async function planAutoFetch(manual){
   finally{planAuto.busy=false;if(currentView==='plan')render();}
 }
 /* the plan is here but without the day-by-day detail (loaded by an older version): read the file again, only for the detail */
-/* ---------- Plan changes (Next POs → 🔄 Plan changes) ----------
-   Every day's plan is already saved in SharePoint (kind "wmsplan", one record per day = the last plan uploaded that day).
-   Each one has the Direct Material quantities per Inv Date (dm.src). Comparing the days shows what planning changed:
-   only Inv Dates still AHEAD on that day count (what was already produced leaves "Open Cs" — that is not a change).
-   An Inv Date that shows up because the plan reaches further ahead is "first planned", not a change.
-   Kept: last week + this week (+ what is planned for next week). Nothing older is read. */
+/* Plan changes (Next POs → 🔄 Plan changes) Every day's plan is already saved in SharePoint (kind "wmsplan", one record per day = the last plan uploaded that day).src). */
 async function planHistory(){
   if(!PLAN_READ_URL)throw new Error('no plan link');
   const p0=currentPlant,iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
@@ -5209,7 +5045,7 @@ async function planHistory(){
     return {day,at:o.updatedAt||'',file:o.source||o.file||'',codes:c,maxInv,hasSrc};}).filter(x=>x.hasSrc);
   const out={plant:p0,mon:iso(mon),snaps:snaps.map(x=>({day:x.day,at:x.at,maxInv:x.maxInv})),items:[]};
   const all=new Set();snaps.forEach(x=>Object.keys(x.codes).forEach(c=>all.add(c)));
-  // boxes for an Inv Date are used the working day before (Juan)
+  // boxes for an Inv Date are used the working day before
   const hol=new Set((loadReoCfg().holidays||[]).map(h=>h.d));
   const satW=new Set();snaps.forEach(x=>Object.values(x.codes).forEach(m=>Object.keys(m).forEach(i=>{{const w=new Date(i+'T12:00:00').getDay();if(w===6||w===0)satW.add(i);}})));   // Saturdays in the plan = work days
   const prodDay=inv=>{const d=new Date(inv+'T12:00:00');let k=0;do{d.setDate(d.getDate()-1);}while((((d.getDay()===0||d.getDay()===6)&&!satW.has(iso(d)))||hol.has(iso(d)))&&k++<7);return iso(d);};
@@ -5236,7 +5072,7 @@ async function planHistory(){
     if(!it.code)return;   // only this plant's catalog
     out.items.push({code,name:it.name||'',cat:it.cat||'',days});
   });
-  // Dec 2 (Julian): two straight comparisons — today's plan vs YESTERDAY's plan, and vs the plan at the START of the week
+  // two straight comparisons — today's plan vs YESTERDAY's plan, and vs the plan at the START of the week
   // (Monday's last plan; no Monday plan → the first one of the week). Only Inv Dates whose production day is today or later
   // (what was produced yesterday leaves "Open Cs" — not a change). An Inv Date the older plan did not reach yet = first planned, skipped.
   const pair=(a,b)=>{if(!a||!b||a===b)return null;const res=[];
@@ -5305,12 +5141,7 @@ setInterval(()=>{if(currentView==='plan'&&document.visibilityState==='visible'){
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&currentView==='plan')pullSharedPlan(true);});
 
 
-/* ================= LIVE INVENTORY (shared by every device of the plant) =================
-   One SharePoint record per plant + day + shift (Pre 9am / Post 9am / EOM) in the list WMS_Batches (kind "inv"),
-   through the same two flows as Batch and Planning. Every Save / Clear is stamped per position and uploaded;
-   each device pulls every 30 s and merges position by position (newest change wins, cleared positions included).
-   Starting a new shift freezes the previous one (it is also saved to the calendar copies) and the new shift
-   starts from it. A new day starts its Pre 9am from the last shift of the previous day. */
+/* LIVE INVENTORY (shared by every device of the plant) One SharePoint record per plant + day + shift (Pre 9am / Post 9am / EOM) in the list WMS_Batches (kind "inv"), through the same two flows as Batch and Planning. */
 const LIVE_TURNOS=['pre9','post9','eom'];
 let live={rec:null,ts:{},del:{},snap:{},on:false,busy:false,err:'',at:0,pushT:null,applying:false,pending:false};
 const liveKey=()=>WMS_KEY+'_live';
@@ -5319,7 +5150,7 @@ function liveEnabled(){return !!(PLAN_SAVE_URL&&PLAN_READ_URL)&&!RCV_ONLY&&!PLAN
 function liveSave(){try{localStorage.setItem(liveKey(),JSON.stringify({rec:live.rec,ts:live.ts,del:live.del,pending:live.pending}));}catch(e){}}
 function liveLoad(){try{const o=JSON.parse(localStorage.getItem(liveKey())||'null');if(o){live.rec=o.rec||null;live.ts=o.ts||{};live.del=o.del||{};live.pending=!!o.pending;return true;}}catch(e){}live.rec=null;live.ts={};live.del={};live.pending=false;return false;}
 function liveResnap(){live.snap={};for(const[id,o]of Object.entries(inventory))live.snap[id]=JSON.stringify(o);}
-/* called by saveData(): stamp what changed since the last save */
+/* called by saveData: stamp what changed since the last save */
 function liveOnSave(){
   if(!live.on||live.applying)return;
   const now=new Date().toISOString();let changed=false;
@@ -5395,17 +5226,7 @@ async function livePull(force,push){
 }
 function currentTurnoSel(){return live&&live.rec&&LIVE_TURNOS.includes(live.rec.turno)?live.rec.turno:'pre9';}
 const SHIFT_SEL_IDS=[];
-function setShiftSelects(v){SHIFT_SEL_IDS.forEach(id=>{const el=document.getElementById(id);if(el&&[...el.options].some(o=>o.value===v))el.value=v;});}
-/* the count (morning / afternoon / End of Month) is changed ONLY with the buttons in Actions (renderShiftBox). With live sync on, choosing a shift really starts it; cancel puts it back.
-   Export Excel asks which count the file is for (askExportExcel) — that only labels the file, it never changes the shift. */
-async function onShiftSelect(el){
-  const v=el.value;
-  if(live.on&&live.rec){
-    if(live.rec.day===isoToday()&&live.rec.turno===v){setShiftSelects(v);return;}
-    await liveStartShift(v);
-    setShiftSelects(live.rec.turno);   // started → new shift; cancelled → back to the current one
-  }else setShiftSelects(v);
-}
+/* the count (morning / afternoon / End of Month) is changed ONLY with the buttons in Actions (renderShiftBox). With live sync on, choosing a shift really starts it; cancel puts it back. */
 function syncTurnoSelects(){if(!live.rec)return;SHIFT_SEL_IDS.forEach(id=>{const el=document.getElementById(id);if(el&&[...el.options].some(o=>o.value===live.rec.turno))el.value=live.rec.turno;});}
 /* freeze the current shift (also saved as a calendar copy) and start a new one from it */
 async function liveStartShift(turno,silent){
@@ -5529,16 +5350,10 @@ function parseSleeveLineSheet(rows,retailOnly){
   return {bySl,skipped};
 }
 
-/* Same numbers as the "Boxes (Total)" / "Box Total" pivot, calculated straight from the schedule data
-   ("Input" in NJ, "lnput" in GA): orders that have a Line Priority = today's production.
-   Verified: NJ Oct-14 file → 19,789 (identical per code to the pivot); GA Oct-19 → Line Priority rows = Day "Monday". */
-/* Direct-material demand of the coming days, from the schedule sheet (Input / lnput).
-   Each order row already says how much of each material it uses, in inventory units:
-   boxes = Open Cs · film = "QTY (m per roll)" (rolls) · patty paper, bags, sleeves = "(cases)" · trays = units.
-   Production day = the weekday in "Day" on or before the Inv Date; blank Day → the day before the Inv Date.
-   (Labels are left out: the plan counts them in rolls, Yooz in labels.) */
-const DM_VER=9;   // 9 = a Saturday that is in the plan (as an Inv Date) is a work day (Julian, Nov 25)
-   // 8 = brick labels (Label Code Front / Back) added   // 7 = day before the Inv Date (Juan), carry-over today, and the sheet's Inv Date kept per day (src)
+/* Same numbers as the "Boxes (Total)" / "Box Total" pivot, calculated straight from the schedule data ("Input" in NJ, "lnput" in GA): orders that have a Line Priority = today's production. */
+/* Direct-material demand of the coming days, from the schedule sheet (Input / lnput). */
+const DM_VER=9;   // 9 = a Saturday that is in the plan (as an Inv Date) is a work day
+   // 8 = brick labels (Label Code Front / Back) added // 7 = day before the Inv Date, carry-over today, and the sheet's Inv Date kept per day (src)
 function dmFromSchedule(wb,baseDay){
   const sheet=wb.SheetNames.find(n=>/^[lI]nput$/.test(n.trim()));if(!sheet)return null;
   const rows=XLSX.utils.sheet_to_json(wb.Sheets[sheet],{header:1,defval:''});
@@ -5549,7 +5364,7 @@ function dmFromSchedule(wb,baseDay){
   const PAIRS=[['Box Code',cQty],['Forming Film Code',col('Forming Film QTY (m per roll)')],['Non-Forming Film Code',col('Non-Forming Film QTY (m per roll)')],
     [col('Patty Paper Code')>-1?'Patty Paper Code':'Patty Paper',col('Patty Paper QTY (cases)')],['Plastic Bag Code',col('Plastic Bag QTY (cases)')],
     ['Sleeve Code',col('Sleeve Code QTY (cases)')],['Tray Code',col('Tray Code QTY')]].map(([n,q])=>[col(n),q]).filter(([c,q])=>c>-1&&q>-1);
-  // brick labels (Nov 19): "L15308-1 - Front" with QTY in rolls of 10,500 → L15308FRONT-1, in cases (3 rolls = 31,500 labels)
+  // brick labels: "L15308-1 - Front" with QTY in rolls of 10,500 → L15308FRONT-1, in cases (3 rolls = 31,500 labels)
   const LBL=[[col('Label Code Front'),col('Label Code Front QTY'),'FRONT'],[col('Label Code Back'),col('Label Code Back QTY'),'BACK']].filter(([c,q])=>c>-1&&q>-1);
   const DN=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
   const base=new Date(baseDay+'T00:00:00');
@@ -5558,21 +5373,21 @@ function dmFromSchedule(wb,baseDay){
   const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const codes={};let end=baseDay;
   let hol=new Set();try{hol=new Set((loadReoCfg().holidays||[]).map(h=>h.d));}catch(e){}
-  // Nov 25 (Julian): some Saturdays we work. If the plan has orders with a Saturday Inv Date, that Saturday is a work day:
+  // some Saturdays we work. If the plan has orders with a Saturday Inv Date, that Saturday is a work day:
   // Monday's orders are made on Saturday (not Friday)
   const satW=new Set();for(let i=hr+1;i<rows.length;i++){const r=rows[i];if(!(Number(r[cQty])>0))continue;const d=toDate(r[cInv]);if(d&&(d.getDay()===6||d.getDay()===0))satW.add(ymd(d));}   // Saturday or Sunday (rare, but it happens)
   const off=d=>((d.getDay()===0||d.getDay()===6)&&!satW.has(ymd(d)))||hol.has(ymd(d));
   for(let i=hr+1;i<rows.length;i++){
     const r=rows[i];if(!(Number(r[cQty])>0))continue;
     const inv=toDate(r[cInv]);if(!inv)continue;
-    // Juan (production planning, Nov 18): the boxes for an Inv Date are used THE DAY BEFORE (they run a day ahead).
+    // Production planning: the boxes for an Inv Date are used THE DAY BEFORE (they run a day ahead).
     // If the order has a production "Day", that day wins; otherwise the working day before the Inv Date
     // (skips Sat, Sun and holidays: Monday's orders → Friday, Nov 27 → Nov 25).
     let pd=new Date(inv);const dn=cDay>-1?DN.indexOf(String(r[cDay]).trim().toLowerCase()):-1;
     if(dn>=0){let k=0;while(pd.getDay()!==dn&&k++<7)pd.setDate(pd.getDate()-1);}
     else{let k=0;do{pd.setDate(pd.getDate()-1);}while(off(pd)&&k++<7);}
     // "Open Cs" = cases NOT produced yet (what was made already leaves the plan). An open order whose day already
-    // passed is a CARRY-OVER: it will still be made, so its boxes are needed today (e.g. Nov 18: plan said 4,395,
+    // passed is a CARRY-OVER: it will still be made, so its boxes are needed today (e.g. plan said 4,395,
     // 3,596 were made, 1,386 still open → counted today). Kept apart too, to show it.
     const past=pd<base;if(past)pd=new Date(base);
     const key=ymd(pd);if(key>end)end=key;
@@ -5646,8 +5461,7 @@ function boxesFromSchedule(wb){
   return {sheet,byCode,total,days:[...days],noCode,byLine,lineSeq};
 }
 
-/* the planning file → inventory Daily Plan (boxes + sleeves). Used by ⬆ Load plan file here AND by Batch
-   (batch.html loads this page hidden with ?planimport=XX and sends it the file), so both give the same result. */
+/* the planning file → inventory Daily Plan (boxes + sleeves). Used by ⬆ Load plan file here AND by Batch (batch.html loads this page hidden with ?planimport=XX and sends it the file), so both give the same result. */
 function planErr(m){const e=new Error(m);e.planMsg=true;return e;}
 function processPlanWorkbook(wb,fileName){
   const sheetName=wb.SheetNames.find(n=>/boxes.*total/i.test(n))||wb.SheetNames.find(n=>/^box\s*total$/i.test(n.trim()));
@@ -5789,14 +5603,6 @@ function importPlanFile(input){
   reader.readAsArrayBuffer(file);
 }
 
-function updatePlanDelivered(code,val){
-  if(!planData)return;
-  const it=planData.items.find(i=>i.code===code);
-  if(!it)return;
-  it.delivered=Math.max(0,Number(val)||0);it.ts=new Date().toISOString();
-  savePlanDia();schedulePlanPush();
-  renderPlanView();
-}
 
 function togglePlanDone(kind,code){
   if(!planData)return;
@@ -5889,8 +5695,7 @@ function importPlanWorkFile(input){
   reader.readAsArrayBuffer(file);
 }
 
-/* every box of today's plan: asks · have · left after, and for the short ones their substitutes (on hand · available =
-   its stock − what today's plan needs of it). Used by the Daily Plan and by Items → Substitutions (Nov 24). */
+/* every box of today's plan: asks · have · left after, and for the short ones their substitutes (on hand · available = its stock − what today's plan needs of it). Used by the Daily Plan and by Items → Substitutions. */
 function planBoxRows(summary){if(!planData||!planData.items)return [];summary=summary||getItemSummary();
   const needOf={};planData.items.forEach(x=>needOf[x.code]=(needOf[x.code]||0)+(+x.needed||0));
   const subFor=code=>{const b0=String(code).replace(/PCA/,'').replace(/-\d+$/,''),sf=(String(code).match(/-\d+$/)||['-1'])[0];
@@ -5918,7 +5723,7 @@ function renderPlanView(){
     return;
   }
   const summary=getItemSummary();
-  // Nov 23 (Julian): no more "Delivered". Each box: what production asks · what we have · what is left after giving it all.
+  // no more "Delivered". Each box: what production asks · what we have · what is left after giving it all.
   // Negative = we are short. Short boxes always go first (no substitute on top); a substitute shows what it can really
   // spare = its stock − what today's plan needs of it.
   const items=planBoxRows(summary);
@@ -6013,8 +5818,7 @@ function renderPlanByLine(summary){
       <div style="overflow-x:auto"><table class="log-table plan-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join('');
 }
-/* 🍽 Trays needed (Nov 21): every retail pack = 1 tray + 1 sleeve, so the sleeves of Line 22 / 23 (GA: the Lxx_Prod
-   sheets) tell the trays: 2.5 oz sleeves → T2100, 5.3 oz → T2000. Pallet of Cryovac trays = 2,640. */
+/* 🍽 Trays needed: every retail pack = 1 tray + 1 sleeve, so the sleeves of Line 22 / 23 (GA: the Lxx_Prod sheets) tell the trays: 2.5 oz sleeves → T2100, 5.3 oz → T2000. Pallet of Cryovac trays = 2,640. */
 function trayOfSleeve(code){const it=ITEMS.find(i=>i.code===code);const sfx=(String(code).match(/-(\d)$/)||[])[1]||(currentPlant==='GA'?'4':'1');
   return (/2\.5\s*oz/i.test(it?it.name:'')?'T2100-':'T2000-')+sfx;}
 function renderTraysNeeded(summary){
@@ -6123,7 +5927,7 @@ const BOXROOM_CSS=`
   document.head.appendChild(el);
 })();
 
-/* ---------- BOX ROOM MAP (view + Share PDF) ---------- */
+/* BOX ROOM MAP (view + Share PDF) */
 function openBoxRoomMap(){
   document.getElementById('boxroom-printable').innerHTML=renderBoxRoomMap();
   document.getElementById('boxroom-overlay').classList.remove('hidden');
@@ -6192,25 +5996,6 @@ function renderBoxRoomSlot(sec,tier,pos){
     ${occExtraCount(occ)?`<div class="boxroom-slot-desc" style="font-weight:bold">+ ${occ.extras.map(e=>e.item+' ('+e.qty+')').join(', ')}</div>`:''}
   </div>`;
 }
-function boxRoomFullHTML(){
-  const content=document.getElementById('boxroom-printable').innerHTML;
-  const stamp=new Date().toLocaleString('en-US');
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=860"><title>Box Room Map</title><style>${BOXROOM_CSS}
-.boxroom-standalone-toolbar{display:flex;flex-direction:column;gap:8px;align-items:center;padding:14px 10px;background:#eef2f6;border-bottom:3px solid #1f4e78;}
-.boxroom-standalone-toolbar .boxroom-btn-row{display:flex;gap:8px;}
-.boxroom-standalone-toolbar button{border:none;background:#1f4e78;color:#fff;padding:12px 18px;border-radius:8px;font-weight:bold;font-family:Arial,sans-serif;font-size:14px;}
-.boxroom-standalone-stamp{font-family:Arial,sans-serif;font-size:12px;color:#c00000;font-weight:bold;}
-@media print{.no-print{display:none!important;}}
-</style></head><body>
-<div class="boxroom-standalone-toolbar no-print">
-  <div class="boxroom-standalone-stamp">Generated: ${stamp}</div>
-  <div class="boxroom-btn-row">
-    <button onclick="window.print()">🖨 Print / Save PDF</button>
-    <button onclick="if(navigator.share){navigator.share({title:'Box Room Map',text:'Box Room visual map',url:location.href}).catch(()=>{})}else{alert('Use your browser\\'s own Share button.')}">↗ Share</button>
-  </div>
-</div>
-${content}</body></html>`;
-}
 const LIB_SRI={'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js':'sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js':'sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA=='};
 function loadScriptOnce(src,test){
   return new Promise((res,rej)=>{
@@ -6262,10 +6047,7 @@ async function shareBoxRoomMap(){
   showToast('PDF downloaded — open it to print or send it.','success');
 }
 
-/* ---------- Receiving (Yooz POs) ----------
-   Each PO line has three numbers: ordered (from Yooz), BOL (what the supplier says it sent) and counted
-   (what we actually unloaded). Any difference becomes a short report for Procurement. Yooz is only read, never changed.
-   Yooz lines come from Databricks through the flow WMS_Yooz_POs (svc_wms_receiving); the Yooz file can still be loaded by hand. */
+/* Receiving (Yooz POs) Each PO line has three numbers: ordered (from Yooz), BOL (what the supplier says it sent) and counted (what we actually unloaded). */
 const YOOZ_LINES_KEY='wms_yooz_lines';              // shared by both plants (plant comes from the code suffix)
 const PLANT_SUFFIX={NJ:'1',GA:'4'};
 let poDate=null,poEarlierOpen=false,poPastOpen=false,poCalOpen=false,poCalMonth=null,poQ='';
@@ -6300,10 +6082,7 @@ function yoozRowsToLines(rows){
       ordered:numv(r.ordered_quantity),received:numv(r.received_quantity),due:toYmd(r.delivery_date),recv:toYmd(r.reception_date),unit:String(r.measure_unit||'')};
   });
 }
-/* ---------- Yooz straight from Databricks ----------
-   Flow WMS_Yooz_POs (account svc_wms_receiving) runs one SQL query on prod_reporting.procurement.yooz_direct_materials_master_data:
-   PO lines due from 30 days ago onward, NJ (-1) and GA (-4) codes. Yooz is copied to Databricks every evening, so each device
-   asks once a day (when Receiving opens) and on "⟳ Refresh". No credentials here: the flow holds the Databricks connection. */
+/* yooz_direct_materials_master_data: PO lines due from 30 days ago onward, NJ (-1) and GA (-4) codes. */
 const YOOZ_FLOW_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/15/workflows/5f4098bb71a84893893b123b1406d744/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=tHJ6sHmveD4ZpcOQY9tX4Y9PKVgJvt-CeAocBqSXI0o';
 let yoozFetch={busy:false,err:''};
 async function loadYoozFromFlow(manual){
@@ -6324,10 +6103,8 @@ async function loadYoozFromFlow(manual){
   }catch(e){yoozFetch.err=e.message;if(manual)showToast('Could not refresh POs: '+e.message,'error');}
   finally{yoozFetch.busy=false;if(currentView==='po')renderPoView(true);if(currentView==='stats'&&statsSubTab==='reorder')renderStatsView();}
 }
-/* Yooz (Databricks) only gets new data twice a day: ~7–8 AM and ~7–8 PM. So it is read again only after 8:00 AM /
-   8:00 PM if this device's copy is older than that — asking at noon brings nothing new and is the slowest source
-   (Databricks may be asleep). What is ordered during the day shows with "Created" / "We ordered…" in Next POs. */
-function yoozSlot(){const n=new Date(),s=new Date(n);s.setHours(20,0,0,0);   // 8:00 AM / PM (Nov 21: Yooz is updated 7–7:30, the email comes ~7:30)
+/* Yooz (Databricks) only gets new data twice a day: ~7–8 AM and ~7–8 PM. */
+function yoozSlot(){const n=new Date(),s=new Date(n);s.setHours(20,0,0,0);   // 8:00 AM / PM
   if(n<s){s.setHours(8,0,0,0);if(n<s){s.setDate(s.getDate()-1);s.setHours(20,0,0,0);}}return s;}
 function yoozFresh(d){return !!(d&&d.loaded&&new Date(d.loaded)>=yoozSlot());}
 function yoozAutoRefresh(){
@@ -6366,12 +6143,7 @@ function poLines(data){
   const cat=new Map(ITEMS.map(i=>[nz(i.code),i.code]));
   return data.lines.filter(l=>l.plant===currentPlant).map(l=>{const c=cat.get(nz(l.code));return !c?null:c===l.code?l:Object.assign({},l,{code:c});}).filter(Boolean);
 }
-/* ---------- Jonathan's DM Planning sheet (planner) ----------
-   Flow WMS_Planner_POs (svc_wms_receiving) copies the planning workbook and runs the Office Script WMS_Planner_POs,
-   which returns [{plant,date,code,desc,vendor,po,qty}] for the days around today. The planner moves a delivery when
-   it is pulled in or pushed out, and adds a PO the moment it is created — so:
-   · a Yooz PO is shown on the planner's day (the Yooz date stays visible as a note);
-   · a PO that is only in the planner (not in Databricks yet) is shown too, marked "planner". Items/qty received still come from Yooz. */
+/* the DM Planning sheet (planner) Flow WMS_Planner_POs (svc_wms_receiving) copies the planning workbook and runs the Office Script WMS_Planner_POs, which returns [{plant,date,code,desc,vendor,po,qty}] for the days around today. */
 const PLANNER_FLOW_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/21/workflows/7d0a43d9f6b840bcb408e916e2293794/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=uB6wq1mpkOYvo4IYK55aXPxJcd4semX4Ue49jfBFxWs';
 const PLANNER_KEY='wms_planner_pos';
 let plannerFetch={busy:false,err:'',tried:0};
@@ -6390,7 +6162,7 @@ async function loadPlannerFromFlow(manual){
   finally{plannerFetch.busy=false;if(currentView==='po')renderPoView(true);}
 }
 /* the planner changes all day (a PO goes in the moment it is created): refresh when older than 1 hour */
-function potAutoRefresh(){   // Eleni's PO Tracker: at most once an hour per device
+function potAutoRefresh(){   // the PO Tracker: at most once an hour per device
   if(!POTRACK_FLOW_URL||potFetch.busy||Date.now()-potFetch.tried<10*60000)return;
   const d=loadPoTrack();
   if(!d||Date.now()-new Date(d.loaded)>60*60000)loadPoTrackFromFlow(false).then(()=>{if(currentView==='po')renderPoView(true);});
@@ -6413,20 +6185,14 @@ function plannerRows(){
   });
   return out;
 }
-/* Receiving also shows (Nov 21):
-   · 📋 POs that are in Eleni's PO Tracker but not in Yooz yet (Yooz reaches Databricks a day later): no lines yet —
-     the dock writes what came; the report stays on the same PO number when Yooz brings it (nothing to mark again).
-   · 🚚 POs marked "created" in Next POs: a truck with these quantities is coming; "PO to assign" until it has a number.
-     Hidden once Yooz / the planner shows a PO of that supplier, near that day, with the same boxes. */
+/* Receiving also shows: · 📋 POs that are in the PO Tracker but not in Yooz yet (Yooz reaches Databricks a day later): no lines yet — the dock writes what came; the report stays on the same PO number when Yooz brings it (nothing to mark again). */
 const RCV_NOPO=/^(NO PO|PO TO ASSIGN)$/i;
 function poVendorOfBase(base){const ls=((loadYooz()||{}).lines||[]).filter(l=>reoBase(l.code)===base).sort((a,b)=>String(b.due).localeCompare(String(a.due)));
   return ls[0]?ls[0].vendor:'';}
-/* Nov 24: the date a PO really arrives — Eleni's PO Tracker (eta) or Yooz / planner (due). A marked PO with one of these
-   numbers arrives on THAT day, not on the day Next POs suggested (she may join two suggested POs into one truck). */
-/* Nov 24 (Julian): a PO that was due and nobody knows if it came → "🙈 Dismiss": it leaves "still waiting" and the Next POs
-   alerts until someone marks it arrived or cancelled. Shared like the marks (key DIS|PO, kept 21 days). */
+/* the date a PO really arrives — the PO Tracker (eta) or Yooz / planner (due). A marked PO with one of these numbers arrives on THAT day, not on the day Next POs suggested (she may join two suggested POs into one truck). */
+/* a PO that was due and nobody knows if it came → "🙈 Dismiss": it leaves "still waiting" and the Next POs alerts until someone marks it arrived or cancelled. Shared like the marks (key DIS|PO, kept 21 days). */
 function reoDeleted(){const o=new Set();Object.values(loadReoMarks()).forEach(m=>{if(m&&m.deleted&&m.po)o.add(String(m.po).toUpperCase());});return o;}
-async function poDeleteWms(gkey){const g=poGroups(true).concat(poGroups()).find(x=>x.key===gkey);if(!g){poDeleteManual(gkey);return;}   // Dec 3: not in Yooz (typed by hand) → delete its report
+async function poDeleteWms(gkey){const g=poGroups(true).concat(poGroups()).find(x=>x.key===gkey);if(!g){poDeleteManual(gkey);return;}   // not in Yooz (typed by hand) → delete its report
   const p=prompt('PIN to DELETE '+g.po+' ('+g.vendor+') from the WMS:','');if(p==null)return;if(p!==getPin()){showToast('Wrong PIN','error');return;}
   if(!confirm('Delete '+g.po+' from the WMS?\n\nIt disappears from Receiving and Next POs on every device (its "created" marks too). Yooz / the tracker are not changed. It can be restored for 21 days (Receiving → Earlier POs).'))return;
   const m=loadReoMarks(),P=String(g.po).toUpperCase(),list=[];
@@ -6438,15 +6204,12 @@ function reoDismissed(){const o=new Set();Object.entries(loadReoMarks()).forEach
 function poDismiss(po,undo){if(!undo&&!confirm('Dismiss '+po+'?\n\nIt leaves "still waiting" and the Next POs alerts until someone marks it arrived or cancelled. You can restore it below.'))return;
   reoSaveMark('DIS|'+String(po).toUpperCase(),undo?null:{dismiss:true,po:String(po).toUpperCase()}).then(()=>{showToast(undo?'Restored — '+po:'Dismissed — '+po,'success');if(currentView==='po')renderPoView(true);})
     .catch(e=>showToast('Could not save: '+e.message,'error'));}
-/* Nov 24 (Julian): when Yooz brings the PO, give its number to the Next POs marks it covers — by itself. Eleni may join
-   several suggested trucks (different days) into one PO: every created mark of that supplier without a PO #, due within
-   −2…+4 days of the PO, whose box is a line of the PO, while the marks of that box don't add up to more than the PO line
-   (+10%). Needs at least 2 boxes in common (or the PO has 1 line). Runs when Receiving / Next POs read the data. */
+/* when Yooz brings the PO, give its number to the Next POs marks it covers — by itself. */
 let _autoPoAt=0;
 function poAutoAssign(){if(Date.now()-_autoPoAt<60000)return;_autoPoAt=Date.now();
   try{const marks=loadReoMarks(),free=Object.entries(marks).filter(([k,m])=>m&&m.done&&m.base&&!m.po&&(m.dl||[]).length);if(!free.length)return;
     const near=(a,b)=>{const d=(new Date(a+'T12:00:00')-new Date(b+'T12:00:00'))/864e5;return d>=-4&&d<=2;};   // mark day vs PO day
-    // Nov 25 (Julian): 3 Sonic POs (Wed · Fri · Mon) with the same boxes → the old rule added up the marks of the NEIGHBOUR days
+    // 3 Sonic POs (Wed · Fri · Mon) with the same boxes → the old rule added up the marks of the NEIGHBOUR days
     // (Wed + Fri both fall in −4…+2 days of Wed's PO), went over 110 % and assigned nothing. Now each mark goes to the PO
     // CLOSEST to its own day first (same day before ±1, ±2…), and a PO only takes what it really ordered (≤110 % per item).
     const gs=poGroups(true).filter(g=>g.lines.length&&!/^PO to assign/.test(g.po)),pairs=[];
@@ -6490,7 +6253,7 @@ function poExtraGroups(g){
   Object.values(mk).forEach(x=>{
     // already in Yooz / the planner: same supplier, near the day, most of the same boxes → don't show it twice
     const codes=x.lines.map(l=>l.code);
-    // Nov 24: a truck that already has its own PO # (not in Yooz yet) is never "the same" as another PO of that supplier
+    // a truck that already has its own PO # (not in Yooz yet) is never "the same" as another PO of that supplier
     const dup=RCV_NOPO.test(x.po)&&base.some(b=>potVendor(b.vendor)===x.vendor&&near(b.due,x.due)&&codes.filter(c=>b.lines.some(l=>reoBase(l.code)===c)).length>=Math.ceil(codes.length*0.8));
     if(!dup)g[x.key]=x;});
 }
@@ -6518,7 +6281,7 @@ function poAssign(key,po){const r=allReceipts()[key];if(!r)return;
 function poGiveNumber(gkey){const g=poGroups().find(x=>x.key===gkey);if(!g||!g.mkeys)return;
   const v=prompt('Yooz PO # for this truck from '+g.vendor+' — the last 3 digits are enough (e.g. 487 → '+poShort('487')+'):','');if(!v)return;
   const q=v.trim().toUpperCase(),po=poCandidatePOs(q)[0]||q,m=loadReoMarks();
-  // Nov 24: she may join several suggested trucks into one PO — offer the other trucks of this supplier without a PO #
+  // she may join several suggested trucks into one PO — offer the other trucks of this supplier without a PO #
   const others=poGroups().filter(x=>x.mark&&x.key!==g.key&&x.po==='PO to assign'&&x.vendor===g.vendor);
   let keys=g.mkeys.slice();
   if(others.length&&confirm('Does '+po+' also include the other '+g.vendor+' truck'+(others.length>1?'s':'')+' without a PO #?\n\n'+others.map(x=>'• '+x.due+' — '+x.lines.length+' line(s): '+x.lines.slice(0,4).map(l=>l.code+' '+l.ordered).join(', ')).join('\n')+'\n\nOK = yes, same PO · Cancel = only this truck'))
@@ -6526,19 +6289,13 @@ function poGiveNumber(gkey){const g=poGroups().find(x=>x.key===gkey);if(!g||!g.m
   const list=[...new Set(keys)].filter(k=>m[k]).map(k=>({key:k,mark:Object.assign({},m[k],{po,keepWho:true})}));if(!list.length)return;
   reoSaveMark(null,null,list).then(()=>{showToast('PO # saved — '+po,'success');if(currentView==='po')renderPoView(true);}).catch(e=>showToast('Could not save: '+e.message,'error'));}
 let _rcvMarksAt=0;
-/* Nov 24: a PO marked in Next POs (another tab / the Next POs page) shows in Receiving right away, not only when searched */
+/* a PO marked in Next POs (another tab / the Next POs page) shows in Receiving right away, not only when searched */
 window.addEventListener('storage',e=>{if(!e.key||!/^wms_reomarks_/.test(e.key))return;clearTimeout(window._rcvStT);
   window._rcvStT=setTimeout(()=>{try{if(currentView==='po'&&document.getElementById('po-overlay').classList.contains('hidden'))renderPoView(true);}catch(x){}},400);});
 function rcvMarksRefresh(){if(!PLAN_READ_URL||Date.now()-_rcvMarksAt<5*60000)return;_rcvMarksAt=Date.now();
   reoReadShared().then(()=>{if(currentView==='po'&&document.getElementById('po-overlay').classList.contains('hidden'))renderPoView(true);}).catch(()=>{});}
-/* ---------- Next POs extras (Nov 21) ----------
-   locs: where each item is (first spot in the walking order of the map) → count route
-   sups: supplier scorecard — POs, on time %, real days (Yooz, 12 months) + short / different deliveries in Receiving (30 days)
-   mk:   what was marked in Next POs in the last 7 days (pilot) */
-/* ---------- 🔎 Check counts (Nov 21) — in the inventory, where the counters work (NJ and GA) ----------
-   For each item: last morning count − what should have been used (Juan's plan / Power BI / usual use) + what arrived
-   (Yooz received, Receiving) = what today's count should be. Listed only when it doesn't add up: went up more than
-   explained (a PO that was due may have come), dropped far more, or didn't move. In walking order (map). */
+/* Next POs extras locs: where each item is (first spot in the walking order of the map) → count route sups: supplier scorecard — POs, on time %, real days (Yooz, 12 months) + short / different deliveries in Receiving (30 days) mk:… */
+/* 🔎 Check counts — in the inventory, where the counters work (NJ and GA) For each item: last morning count − what should have been used + what arrived (Yooz received, Receiving) = what today's count should be. */
 let _chk={rows:null,at:0,n:0};
 function chkOkKey(){return 'reo_cntok_'+currentPlant;}
 function chkOk(r){try{const o=JSON.parse(localStorage.getItem(chkOkKey())||'{}');return !!(r.recount&&o[r.base]===r.recount.c);}catch(e){return false;}}
@@ -6581,18 +6338,11 @@ function renderCheckView(){const el=document.getElementById('main-content');
         ${r._loc?`<button class="chk-b" onclick="chkGo('${poEsc(r._loc.id)}')">📍 Go to the spot</button>`:''}</div></div>`;};
   el.innerHTML=`<div class="chk-wrap"><div class="chk-top"><b>🔎 Check counts · ${currentPlant}</b><span>Last count − what should be used + what arrived = what today's count should be. Only the ones that don't add up, in walking order.</span></div>
     ${rows.length?rows.map(card).join(''):'<div class="po-empty">✓ All counts add up.</div>'}</div>`;}
-/* when the stock really changed last (Nov 21): opening the app on a new day starts the shift and stamps every item with
-   its start time — that is not a count. Last real change = newest item time that isn't the shift start; with none in the
-   morning shift, the stock is still yesterday's. */
-/* today's count = at least CNT_MIN positions really changed today (Nov 21: no switch — the app decides by itself).
-   Also keeps the last real change BEFORE today: a few moves today don't hide yesterday's use in the estimate. */
+/* when the stock really changed last: opening the app on a new day starts the shift and stamps every item with its start time — that is not a count. */
+/* today's count = at least CNT_MIN positions really changed today. Also keeps the last real change BEFORE today: a few moves today don't hide yesterday's use in the estimate. */
 const CNT_MIN=10;
-/* count done today: 10+ positions changed today — OR the After 9am shift was started today (Nov 23: starting the After
-   stamps every position with its start time, so the morning's changes no longer show; the morning count was done) */
-/* Nov 24 (Julian) — ONE simple rule for Next POs' stock, whatever device changed the shift:
-   1) today's Before 9am copy is in SharePoint → use it (+ what Receiving got after it)
-   2) no copy yet, but the morning count is going on now (today's Before 9am shift with 10+ positions changed) → the screen
-   3) neither → 📐 estimate (last count + received − average use) */
+/* count done today: 10+ positions changed today — OR the After 9am shift was started today */
+/* ONE simple rule for Next POs' stock, whatever device changed the shift: 1) today's Before 9am copy is in SharePoint → use it (+ what Receiving got after it) 2) no copy yet, but the morning count is going on now (today's Before 9am… */
 function reoAmToday(){return !!(((loadCntHist()||{}).days||{})[ymd(new Date())]);}
 function reoCntDone(){return reoAmToday()||(window.REO_LIVE_DAY===ymd(new Date())&&(window.REO_CNT_N||0)>=CNT_MIN);}
 function liveCntInfo(r){const st=String(r.startedAt||''),t0=ymd(new Date());
@@ -6658,12 +6408,11 @@ function poGroups(noExtra){   // noExtra: only Yooz + planner (Next POs counts t
     const r=recs.find(r=>r.po===x.po&&!gk.has(baseKeyOf(r.key))&&Math.abs(new Date(r.due)-new Date(x.due))<=21*864e5);
     if(r){gk.delete(x.key);x.key=baseKeyOf(r.key);gk.add(x.key);}
   });
-  // Eleni's PO Tracker: her estimated day and the day she wrote it was received
+  // the PO Tracker: her estimated day and the day she wrote it was received
   const pt=potByPo();gs.forEach(x=>{const t=pt[String(x.po).toUpperCase()];if(t)x.pt=t;});
   return gs;
 }
-/* ok = counted matches the BOL and the BOL matches the PO · bol = supplier sent a different qty than ordered
-   diff = what we unloaded differs from the BOL · miss = nothing arrived · extra = item that is not on the PO */
+/* ok = counted matches the BOL and the BOL matches the PO · bol = supplier sent a different qty than ordered diff = what we unloaded differs from the BOL · miss = nothing arrived · extra = item that is not on the PO */
 function lineStatus(l){
   if(l.counted==null)return 'pend';
   if(l.extra)return l.bol!=null&&l.counted!==l.bol?'diff':'extra';
@@ -6683,9 +6432,7 @@ function receiptStatus(r){
 const ST_LABEL={nolist:'＋ Not on Yooz list',pend:'To check',ok:'✓ Received OK',diff:'⚠ Count ≠ BOL',bol:'◐ BOL ≠ PO',miss:'✕ Not arrived',late:'⏳ Not arrived yet'};
 const LINE_TXT={ok:'✓',diff:'Count ≠ BOL',bol:'BOL ≠ PO',miss:'Not received',extra:'Not on PO',pend:''};
 
-/* ---------- One shared database: SharePoint is the source of truth ----------
-   Reports saved on this device (local) + reports in SharePoint (from any device) are merged by their key.
-   If the same report exists in both, the newest one wins — unless this device has changes not uploaded yet. */
+/* One shared database: SharePoint is the source of truth Reports saved on this device (local) + reports in SharePoint (from any device) are merged by their key. */
 const baseKeyOf=k=>String(k).replace(/\|d\d+$/,'');
 const deliveryOf=k=>{const m=String(k).match(/\|d(\d+)$/);return m?+m[1]:1;};
 const spCacheKey=()=>'wms_receipts_sp_'+String(currentPlant||'NJ').toLowerCase();
@@ -6700,7 +6447,7 @@ function allReceipts(){
     if(a&&!b)out[k]=a;else if(b&&!a)out[k]=b;
     else out[k]=isPending(a)||String(a.ts)>=String(b.ts)?a:b;
   });
-  Object.keys(out).forEach(k=>{if(out[k]&&out[k].cleared)delete out[k];});   // Nov 25: put back to "not checked"
+  Object.keys(out).forEach(k=>{if(out[k]&&out[k].cleared)delete out[k];});   // put back to "not checked"
   return out;
 }
 function poGetR(key){return allReceipts()[key]||null;}
@@ -6799,7 +6546,7 @@ function renderPoView(noSync){try{poAutoAssign();}catch(e){}
     let groups=poGroups();{const DEL=reoDeleted();if(DEL.size)groups=groups.filter(g=>!DEL.has(String(g.po).toUpperCase()));}   // 🗑 deleted from the WMS
     const today=groups.filter(g=>g.due===poDate).sort((a,b)=>a.vendor.localeCompare(b.vendor));
     const lim=new Date(poDate+'T12:00');lim.setDate(lim.getDate()-14);const limS=ymd(lim);
-    const yoozRecv=g=>(g.lines.length&&g.lines.every(l=>l.recv))||!!(g.pt&&g.pt.rcv);   // already received in Yooz or in Eleni's tracker
+    const yoozRecv=g=>(g.lines.length&&g.lines.every(l=>l.recv))||!!(g.pt&&g.pt.rcv);   // already received in Yooz or in the tracker
     const DIS=reoDismissed();
     const earlierAll=groups.filter(g=>g.due<poDate&&g.due>=limS&&['pend','late'].includes(groupStatus(g.key))&&!yoozRecv(g)).sort((a,b)=>b.due.localeCompare(a.due));
     const earlier=earlierAll.filter(g=>!DIS.has(String(g.po).toUpperCase())),dismissed=earlierAll.filter(g=>DIS.has(String(g.po).toUpperCase()));
@@ -6843,13 +6590,10 @@ function openPoGroup(gkey){
   openPoReport(last.key);
 }
 
-/* ---------- Find past receiving reports ----------
-   SharePoint is searched by exact PO number or by day (indexed columns, so it keeps working when the list is large).
-   Typing only the number (27647) also tries YZ-26-27647 and YZ-25-27647. Partial text is searched in what is already loaded. */
+/* Find past receiving reports SharePoint is searched by exact PO number or by day (indexed columns, so it keeps working when the list is large). */
 let RECEIVING_SEARCH_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/29/workflows/5760451ebd1347d096921c205d848df8/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=IwmA_q1teK0LKgabGSdF9N1DEDOgw0fbGRzl3sBZZak';
 let _poFind={q:'',d:'',mode:'',loading:false,keys:null,note:''};
-/* 🔎 Find a PO: part of the PO number, the vendor or an item code / description — searches every PO in the Yooz data
-   (30 days back and ahead) plus the receiving reports, and opens it on tap whatever its day is. */
+/* 🔎 Find a PO: part of the PO number, the vendor or an item code / description — searches every PO in the Yooz data (30 days back and ahead) plus the receiving reports, and opens it on tap whatever its day is. */
 function poQResultsHtml(){
   const q=(poQ||'').trim().toUpperCase();if(q.length<2)return '';
   const digits=q.replace(/\D/g,'');
@@ -6866,8 +6610,7 @@ function poQResultsHtml(){
       <span class="po-st ${s==='late'?'miss':s}">${ST[s]||'To check'}</span></div>`;}).join('')+reps.map(r=>poReportCard(r)).join('');
 }
 function poQRender(){const el=document.getElementById('po-q-res');if(el)el.innerHTML=poQResultsHtml();}
-/* Nov 24 (Julian): type only the last 3 digits — the rest is predictable: taken from the newest PO number the app has
-   seen (Yooz, tracker, marks). "487" → YZ-26-28487. */
+/* type only the last 3 digits — the rest is predictable: taken from the newest PO number the app has seen (Yooz, tracker, marks). "487" → YZ-26-28487. */
 function poLastNum(){let best=0;const see=v=>{const m=String(v||'').toUpperCase().match(/YZ-(\d{2})-(\d{5})/);if(m){const n=+m[2];if(n>best)best=n;}};
   try{(loadYooz()||{}).lines&&loadYooz().lines.forEach(l=>see(l.po));}catch(e){}
   try{((loadPoTrack()||{}).rows||[]).forEach(t=>see(t.po));}catch(e){}
@@ -6913,14 +6656,13 @@ function isGhost(r){
   const L=loadReceipts()[r.key],S=(_spRec||{})[r.key],x=L||S;
   return !!x&&!isPending(x)&&String(x.ts)>=_spSync.from;
 }
-/* Nov 25 (Julian): put a PO back to "To check" (no report) — on every device, through SharePoint */
-/* Dec 3 (Julian): a truck typed by hand (not in Yooz, e.g. a test) couldn't be deleted → removes every delivery of it,
-   on every device (same as "Not checked"), and its BOL photos on this device */
+/* put a PO back to "To check" (no report) — on every device, through SharePoint */
+/* a truck typed by hand (not in Yooz, e.g. a test) couldn't be deleted → removes every delivery of it, on every device (same as "Not checked"), and its BOL photos on this device */
 function poDeleteManual(base){try{poDeleteManual0(base);}catch(e){alert('Could not open Delete: '+e.message);showToast('Could not delete: '+e.message,'error');}}
 function poDeleteManual0(base){base=baseKeyOf(base);let ds=deliveriesFor(base);
   if(!ds.length){const r=poGetR(base)||poGetR(_poKey||'');if(r)ds=[r];}
   if(!ds.length){showToast('This report was not found on this device — tap ⟳ and try again.','error');return;}const r0=ds[0];
-  // Dec 3 (Julian): on the iPad the browser PIN box (prompt) didn't show → the PIN is typed here, inside the window
+  // on the iPad the browser PIN box (prompt) didn't show → the PIN is typed here, inside the window
   window._poDel=base;
   document.getElementById('po-modal-body').innerHTML=`
     <h3>🗑 Delete ${poEsc(r0.po)}</h3>
@@ -6948,7 +6690,7 @@ function poDeleteManualGo(){const base=window._poDel;const pin=(document.getElem
   closePoModal();renderPoView(true);showToast('🗑 '+r0.po+' deleted','success');
   if(RECEIVING_FLOW_URL)Promise.all(up.map(t=>poUpload(t))).then(()=>{if(currentView==='po')renderPoView(true);}).catch(e=>poUpErr(e));}
 function poIsManualKey(key){try{const b=baseKeyOf(key);if(poGroups(true).concat(poGroups()).some(g=>g.key===b))return false;
-  return !!poGetR(key);}catch(e){return false;}}   // Dec 3: not in Yooz = typed by hand (even if 'Ordered' was typed on its lines)
+  return !!poGetR(key);}catch(e){return false;}}   // not in Yooz = typed by hand (even if 'Ordered' was typed on its lines)
 function poClearReceipt(key){const r=allReceipts()[key];if(!r)return;
   const p=prompt('PIN to put '+r.po+' back to "To check":','');if(p==null)return;if(p!==getPin()){showToast('Wrong PIN','error');return;}
   if(!confirm('Put '+r.po+' ('+r.vendor+') back to "To check"?\n\nThis receiving report is removed on every device. You can check the truck again.'))return;
@@ -7001,9 +6743,7 @@ function poFindAndHistoryHtml(){
 function poShiftDay(n){if(poCalOpen){poCalShift(n);return;}const d=new Date(poDate+'T12:00');d.setDate(d.getDate()+n);poDate=ymd(d);renderPoView();}
 function closePoModal(e){if(!e||e.target===document.getElementById('po-overlay'))document.getElementById('po-overlay').classList.add('hidden');}
 
-/* ---------- Receive form ----------
-   key = "PO|due" (1st delivery) or "PO|due|d2" (2nd delivery…). Works without the Yooz file too
-   (e.g. editing a report saved on another device): the lines then come from the saved report. */
+/* Receive form key = "PO|due" (1st delivery) or "PO|due|d2" (2nd delivery…). Works without the Yooz file too (e.g. editing a report saved on another device): the lines then come from the saved report. */
 let _poKey=null,_poForm=null;
 function openPoReceive(key,opt){
   opt=opt||{};
@@ -7017,7 +6757,7 @@ function openPoReceive(key,opt){
   const lines=(g?g.lines:(src.lines||[]).filter(l=>!l.extra)).map(l=>({code:l.code,raw:l.raw,desc:l.desc,ordered:l.ordered}));
   if(prev)prev.lines.filter(l=>!lines.some(x=>x.code===l.code)).forEach(l=>lines.push({code:l.code,desc:l.desc,ordered:null,ordX:l.extra?null:l.ordered,extra:true}));   // extra / added lines come back on Edit
   const before={};deliveriesFor(base).filter(r=>deliveryOf(r.key)<dn&&!r.notArrived).forEach(r=>r.lines.forEach(l=>{before[l.code]=(before[l.code]||0)+(l.counted||0);}));
-  // Dec 3 (Julian): a PO typed by hand keeps the vendor typed now (it kept the first one: "Fer" instead of "test")
+  // a PO typed by hand keeps the vendor typed now
   const vend0=isManual&&opt.manual&&opt.manual.vendor?opt.manual.vendor:src.vendor;
   _poKey=key;_poForm={key,base,dn,po:src.po,vendor:vend0,due:src.due,lines,before,prev};
   let by='';try{by=localStorage.getItem('wms_receiver_name')||'';}catch(e){}
@@ -7049,11 +6789,7 @@ function openPoReceive(key,opt){
   _poForm.photos=[];poDrawPhotos();
   bolGet(key).then(o=>{if(_poForm&&_poForm.key===key&&o&&o.photos){_poForm.photos=o.photos.slice();poDrawPhotos();}}).catch(()=>{});
 }
-/* ---------- 📷 BOL / PO photos (Dec 2, Julian) ----------
-   Shipping takes a photo of each page of the signed BOL / PO. The photos stay on this device (IndexedDB — too big for
-   localStorage), go with the report, and make one PDF named like the scans ("Sonic YZ-26-28510 1130.pdf"). Uploading
-   it to the Procurement BOL folder (Month → Day) comes later with the flow. The lines above are still where
-   Receiving confirms what came, what is missing and what came extra (＋ Item not on the PO). */
+/* 📷 BOL / PO photos Shipping takes a photo of each page of the signed BOL / PO.pdf"). Uploading it to the Procurement BOL folder (Month → Day) comes later with the flow. */
 const BOL_DB='wms_bol',BOL_ST='photos';
 function bolDb(){return new Promise((ok,bad)=>{if(!window.indexedDB)return bad(new Error('no IndexedDB'));const q=indexedDB.open(BOL_DB,1);
   q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains(BOL_ST))d.createObjectStore(BOL_ST,{keyPath:'key'});};q.onsuccess=()=>ok(q.result);q.onerror=()=>bad(q.error);});}
@@ -7071,12 +6807,8 @@ async function poAddPhotos(inp){const fs=[...(inp.files||[])];inp.value='';if(!_
 function poDrawPhotos(){const el=document.getElementById('po-photos');if(!el||!_poForm)return;const ps=_poForm.photos||[];
   el.innerHTML=ps.length?ps.map((p,i)=>`<div style="position:relative"><img src="${p.src}" alt="page ${i+1}" style="width:72px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--border)"><button type="button" onclick="_poForm.photos.splice(${i},1);poDrawPhotos()" aria-label="Remove photo" style="position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:12px;border:0;background:#ff3b30;color:#fff;font-weight:700">✕</button><div style="font-size:10px;text-align:center;color:var(--text3)">page ${i+1}</div></div>`).join('')
     :'<div style="font-size:12px;color:var(--text3)">No photos yet</div>';}
-/* Dec 3 (Julian): names and folders exactly like each plant already files its BOLs in SharePoint
-   (Sitio de comunicación → Documentos → PROCUREMENT):
-   NJ  NJ BOLs/2026/DECEMBER/DEC 2/               "SONIC PO YZ-26-28236 12.2.26_0001.pdf"   (no PO → "SONIC 12.2.26_0001.pdf")
-   GA  Direct Material Bol's GA/2026/Dec 2026/12-02-2026/   "12-02-2026 sonic PO YZ-26-28525.pdf"   (GA didn't put the PO — now it does)
-   2nd truck of the same PO: _0002 (NJ) / (2) (GA). The day = the day it was received in the app. */
-const BOL_FLOW_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/18/workflows/d2a749a2e2e6402b926ae77eabc3b674/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=5rF3rLv6rzrtGYg_dX-XsBjHzlwglQo58U44XLB5Fck';   // ☁️ flow "WMS_BOL_Upload" (HTTP trigger, Julian's account) — paste its URL here; empty = no upload, PDF by hand
+/* pdf" (GA didn't put the PO — now it does) 2nd truck of the same PO: _0002 (NJ) / (2) (GA). The day = the day it was received in the app. */
+const BOL_FLOW_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/18/workflows/d2a749a2e2e6402b926ae77eabc3b674/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=5rF3rLv6rzrtGYg_dX-XsBjHzlwglQo58U44XLB5Fck';   // ☁️ flow "WMS_BOL_Upload" — paste its URL here; empty = no upload, PDF by hand
 const BOL_MON=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 const bolVendorName=v=>{let k=reoVendorKey(v)||'';if(k==='CRYOVAC'||/SEALED AIR/i.test(v||''))k='SEALED AIR';return k.split(/\s+/).slice(0,2).join(' ')||'PO';};
 function bolInfo(r,plant){const d=new Date(r.ts||Date.now()),y=d.getFullYear(),m=d.getMonth(),dd=d.getDate(),n=deliveryOf(r.key)||1;
@@ -7087,12 +6819,11 @@ function bolInfo(r,plant){const d=new Date(r.ts||Date.now()),y=d.getFullYear(),m
   const ds=(m+1)+'.'+dd+'.'+String(y).slice(2);
   return {path:'PROCUREMENT/NJ BOLs/'+y+'/'+BOL_MON[m]+'/'+BOL_MON[m].slice(0,3)+' '+dd,
     name:v+(po?' PO '+po:'')+' '+ds+'_'+String(n).padStart(4,'0')+'.pdf'};}
-const bolFileName=r=>bolInfo(r,currentPlant).name;
 async function bolMake(key){const r=poGetR(key);let o=null;try{o=await bolGet(key);}catch(e){}
   if(!r||!o||!o.photos||!o.photos.length)return null;
   await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>!!(window.jspdf&&window.jspdf.jsPDF));
   const pdf=new window.jspdf.jsPDF({orientation:'p',unit:'pt',format:'letter'});
-  // Dec 3 (Julian): first the BOL / PO photos (signed paper), then the Receiving report (what came, missing, extra, notes)
+  // first the BOL / PO photos (signed paper), then the Receiving report (what came, missing, extra, notes)
   let first=true;
   o.photos.forEach(p=>{if(!first)pdf.addPage('letter','p');first=false;const W=572,H=752,k=Math.min(W/p.w,H/p.h);pdf.addImage(p.src,'JPEG',20+(W-p.w*k)/2,20,p.w*k,p.h*k);});
   try{await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>!!window.html2canvas);
@@ -7115,10 +6846,7 @@ async function bolUpload(key,quiet){if(!BOL_FLOW_URL){if(!quiet)showToast('☁�
     showToast('☁️ BOL saved in SharePoint · '+x.name,'success');try{if(typeof openPoReport==='function'&&document.getElementById('po-overlay')&&!document.getElementById('po-overlay').classList.contains('hidden'))openPoReport(key);}catch(e){}
     return true;}
   catch(e){showToast('☁️ Could not upload the BOL ('+e.message+'). Try again with ☁️ Upload, or use 📄 BOL PDF.','error');return false;}}
-/* ---------- Receiving calendar ----------
-   One month at a glance: for each day, the POs that were due and what happened to them
-   (✓ received OK · ⚠ differences · ✕ not arrived · ○ not checked yet). Tap a day to open it.
-   Past months load their receiving reports from SharePoint; Yooz POs cover the last 30 days onward. */
+/* Receiving calendar One month at a glance: for each day, the POs that were due and what happened to them (✓ received OK · ⚠ differences · ✕ not arrived · ○ not checked yet). Tap a day to open it. */
 function togglePoCal(){poCalOpen=!poCalOpen;if(poCalOpen){poCalMonth=(poDate||ymd(new Date())).slice(0,7);poCalLoadMonth();}renderPoView(true);}
 function poCalShift(n){const [y,m]=poCalMonth.split('-').map(Number);const d=new Date(y,m-1+n,1);poCalMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');poCalLoadMonth();renderPoView(true);}
 let _poCalLoaded={};
@@ -7164,9 +6892,7 @@ function poCalendarHtml(){
     <div class="pc-grid">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w=>`<div class="pc-w">${w}</div>`).join('')}${cells}</div>
     <div class="po-hint">Tap a day to open its POs. Yooz POs go back 30 days; older days show the receiving reports saved in SharePoint.</div></div>`;
 }
-/* ---------- A truck that is not in the list ----------
-   Step 1: PO number (from the paperwork) + vendor. If that PO is in Yooz (any day), it opens normally.
-   Otherwise a report is created with only the items that came ("Not on PO"), so Procurement still gets it. */
+/* A truck that is not in the list Step 1: PO number (from the paperwork) + vendor. If that PO is in Yooz (any day), it opens normally. */
 function openPoManual(){
   const d=loadYooz();const vendors=[...new Set((d?d.lines:[]).filter(l=>l.plant===currentPlant).map(l=>l.vendor).filter(Boolean))].sort();
   document.getElementById('po-modal-body').innerHTML=`
@@ -7220,8 +6946,7 @@ function poRowHtml(l,i,p0){
     <td data-l="Counted" style="white-space:nowrap">${inp('cnt',p0.counted,'Count')}<button type="button" class="po-eq" title="Counted = BOL" onclick="poSetEq(${i})">=</button>${pu?`<div class="po-pal">or <input type="text" id="po-pal-${i}" inputmode="decimal" placeholder="pallets" value="${p0.counted!=null?(p0.counted/pu):''}" oninput="poFromPallets(${i})"> pallets × ${pu.toLocaleString()}</div>`:''}</td>
     <td><span class="po-d" id="po-d-${i}"></span></td></tr>`;
 }
-/* Dec 3 (Julian): the iPad / iPhone keyboard shows the datalist codes but tapping them didn't pick → own list under the box:
-   type part of the code or the name, tap the item */
+/* the iPad / iPhone keyboard shows the datalist codes but tapping them didn't pick → own list under the box: type part of the code or the name, tap the item */
 function poXSearch(i,v){const box=document.getElementById('po-xs-'+i);if(!box)return;const q=String(v||'').trim().toUpperCase();
   if(!q){box.style.display='none';box.innerHTML='';return;}
   const m=ITEMS.filter(x=>!x.disc&&(String(x.code).toUpperCase().includes(q)||String(x.name||'').toUpperCase().includes(q)))
@@ -7232,10 +6957,9 @@ function poXHide(i){const b=document.getElementById('po-xs-'+i);if(b)b.style.dis
 function poXPick(i,code){const c=document.getElementById('po-code-'+i);if(c)c.value=code;if(_poForm&&_poForm.lines[i])_poForm.lines[i].code=code;poXHide(i);
   const it=ITEMS.find(x=>x.code===code),n=document.getElementById('po-xn-'+i);if(n&&it)n.firstChild&&n.firstChild.nodeType===3?n.firstChild.textContent=it.name+' · Not on the PO ':n.insertAdjacentText('afterbegin',it.name+' · ');
   try{poUpdDiff(i);}catch(e){}const b=document.getElementById('po-bol-'+i)||document.getElementById('po-ord-'+i);if(b)setTimeout(()=>b.focus(),60);}
-function poDelExtra(i){const l=_poForm&&_poForm.lines[i];if(!l||!l.extra)return;l.removed=true;   // Nov 25: an extra line added by mistake
+function poDelExtra(i){const l=_poForm&&_poForm.lines[i];if(!l||!l.extra)return;l.removed=true;   // an extra line added by mistake
   const c=document.getElementById('po-code-'+i),tr=c&&c.closest('tr');if(tr)tr.remove();}
-/* Nov 25 (Julian): SL1050-1 was on PO 28483 but not in the form → show the PO lines Yooz has that the WMS couldn't use
-   (code not in this plant's catalog, other plant, written differently), so the dock knows it is really on the PO */
+/* SL1050-1 was on PO 28483 but not in the form → show the PO lines Yooz has that the WMS couldn't use (code not in this plant's catalog, other plant, written differently), so the dock knows it is really on the PO */
 function poYoozOther(po,lines){try{const P=String(po||'').toUpperCase();if(!P)return '';
   const have=new Set((lines||[]).map(l=>String(l.code).replace(/\//g,'')));
   const nz=c=>String(c).replace(/\//g,''),cat=new Set(ITEMS.map(i=>nz(i.code)));
@@ -7246,7 +6970,6 @@ function poAddExtra(){
   document.getElementById('po-lines-body').insertAdjacentHTML('beforeend',poRowHtml(_poForm.lines[i],i,null));
   setTimeout(()=>{const c=document.getElementById('po-code-'+i);if(c)c.focus();},50);
 }
-function poGroupNow(){return _poForm;}
 const poVal=id=>{const e=document.getElementById(id);const v=e?e.value.trim():'';return v===''?null:parseInt(v,10);};
 const poRemaining=l=>l.ordered==null?null:Math.max(0,l.ordered-(_poForm.before[l.code]||0));
 function poUpdDiff(i){
@@ -7291,7 +7014,7 @@ function savePoReceipt(notArrived){
       if(bol==null)bol=0;
       if(c==null||isNaN(c)||c<0){showToast('Enter the counted qty for '+code+'.','error');ci.classList.add('po-missing');ci.focus();return;}
       const it=ITEMS.find(x=>x.code===code),ord=poVal('po-ord-'+i);
-      // Nov 25 (Julian): it may really be on the PO (Yooz didn't bring the line) → with "Ordered" it is a normal PO line
+      // it may really be on the PO (Yooz didn't bring the line) → with "Ordered" it is a normal PO line
       if(ord!=null&&!isNaN(ord)&&ord>=0){lines.push({code,desc:it?it.name:'',ordered:ord,bol,counted:c,added:true});continue;}
       lines.push({code,desc:it?it.name:'',ordered:null,bol,counted:c,extra:true});continue;
     }
@@ -7301,7 +7024,7 @@ function savePoReceipt(notArrived){
     lines.push({code:l.code,raw:l.raw,desc:l.desc,ordered:f.dn>1?poRemaining(l):l.ordered,bol,counted:c});
   }
   try{if(by)localStorage.setItem('wms_receiver_name',by);}catch(e){}
-  // Nov 27 (Julian): a truck unloaded BEFORE the morning count but written down here later is already in that count —
+  // a truck unloaded BEFORE the morning count but written down here later is already in that count —
   // Next POs must not add it again (PO 28512 was counted twice). Asked when today's count copy exists, or after 9 AM (a PC may not have the copy loaded).
   let inCnt=false,nt=notes.replace(/\s*·?\s*✓ Already in the morning count\.?/g,'').trim();
   try{const ch0=loadCntHist(),nw=new Date();if(!notArrived&&((ch0&&ch0.days&&ch0.days[ymd(nw)])||nw.getHours()>=9))
@@ -7319,7 +7042,7 @@ function savePoReceipt(notArrived){
   addLog('RECEIVE',`PO ${f.po}${f.dn>1?' (delivery '+f.dn+')':''} · ${f.vendor} — ${ST_LABEL[s].replace(/^[^A-Za-z]+/,'')}`+(off.length&&!notArrived?': '+off.map(l=>`${l.code} PO ${l.ordered!=null?l.ordered:'—'} / BOL ${l.bol} / counted ${l.counted}`).join(', '):''));
   renderPoView(true);
   openPoReport(f.key);
-  // Nov 24 (Julian): sent to SharePoint right away, so every device (and Next POs) sees it. No internet → it stays
+  // sent to SharePoint right away, so every device (and Next POs) sees it. No internet → it stays
   // "only on this device" and goes out by itself with the next background update (every 10 min) or when back online.
   if(RECEIVING_FLOW_URL)poUpload(r).then(()=>{showToast('Saved and shared ✓','success');if(_poKey===f.key)openPoReport(f.key);if(currentView==='po')renderPoView(true);})
     .catch(e=>showToast('Saved on this device — not shared yet ('+e.message+'). It goes out by itself.','error'));
@@ -7330,7 +7053,7 @@ setInterval(()=>{try{poAutoUpload();}catch(e){}},5*60000);setTimeout(()=>{try{po
 async function poAutoUpload(){if(_poAutoBusy||!RECEIVING_FLOW_URL||!currentPlant)return;_poAutoBusy=true;
   try{const list=Object.values(loadReceipts()).filter(r=>isPending(r)||r.spPrev);for(const r of list){try{await poUpload(r);}catch(e){break;}}
     if(list.length&&currentView==='po')renderPoView(true);}finally{_poAutoBusy=false;}}
-/* ---------- micro-report (what Procurement receives) ---------- */
+/* micro-report (what Procurement receives) */
 function poReportHtml(r){
   const s=receiptStatus(r);
   const col={ok:'#1f9d55',diff:'#c76a00',bol:'#c76a00',miss:'#d70015',pend:'#666',nolist:'#0a66c2'}[s];
@@ -7410,8 +7133,7 @@ document.addEventListener('keydown',e=>{
   if(n)setTimeout(()=>n.focus(),60);else el.blur();
 });
 const poFileName=r=>'Receiving_'+r.plant+'_'+r.po.replace(/[^A-Za-z0-9-]/g,'')+'_'+r.ts.slice(0,10)+'.pdf';
-/* ---------- Save a receiving report to SharePoint (list WMS_Receiving, one row per PO line) ----------
-   Only when someone presses the button — never automatic. Paste the URL of the "WMS Receiving" flow here: */
+/* Save a receiving report to SharePoint (list WMS_Receiving, one row per PO line) Only when someone presses the button — never automatic. Paste the URL of the "WMS Receiving" flow here: */
 let RECEIVING_FLOW_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/27/workflows/ccb1eddbbb424c5f821e4ce6f2503d91/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=YLZZMbe_BndakJ4N2tIHomhDbsdtLtohnv7ArE6HnS0';
 function poDevice(){const u=navigator.userAgent;return /iPad|Macintosh/.test(u)&&navigator.maxTouchPoints>1?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows PC':/Mac/.test(u)?'Mac':'Other';}
 function poPayload(r){
@@ -7422,7 +7144,7 @@ function poPayload(r){
   return {receiptKey:r.plant+'|'+r.key,plant:r.plant,po:r.po,vendor:r.vendor,due:(r.due||String(r.ts).slice(0,10))+'T12:00:00Z',checkedAt:r.ts,receivedBy:r.by||'',
     status:ST_LABEL[st].replace(/^[^A-Za-z]+/,''),notes:r.notes||'',device:poDevice(),notArrived:!!r.notArrived,
     lines:r.lines.map(l=>{const it=ITEMS.find(x=>x.code===l.code);return {item:l.code,description:it?it.name:(l.desc||''),
-      // Nov 25: the flow's schema wants numbers — an empty value (extra line: nothing ordered) went as null → HTTP 400
+      // the flow's schema wants numbers — an empty value (extra line: nothing ordered) went as null → HTTP 400
       // TriggerInputSchemaMismatch. Send 0; "Not on PO" in lineStatus tells it was an extra line.
       ordered:l.ordered==null?0:l.ordered,bol:l.bol==null?0:l.bol,counted:l.counted==null?0:l.counted,
       bolVsPo:l.bol!=null&&l.ordered!=null?l.bol-l.ordered:0,countVsBol:l.bol!=null&&l.counted!=null?l.counted-l.bol:0,
@@ -7439,14 +7161,6 @@ async function poUpload(r){
   loadSpCache();_spRec[r.key]=Object.assign({},r,{spAt:now,remote:true});saveSpCache();
   addLog('RECEIVE','PO '+r.po+' · '+r.vendor+' — saved to SharePoint ('+r.lines.length+' line(s))');
 }
-async function sendPoToSharePoint(){
-  const r=loadReceipts()[_poKey];if(!r)return;
-  if(!RECEIVING_FLOW_URL){showToast('SharePoint is not connected yet for receiving reports.','error');return;}
-  const btn=document.getElementById('po-sp-btn');if(btn){btn.disabled=true;btn.textContent='Saving…';}
-  try{await poUpload(r);showToast('Saved to SharePoint ✓','success');}
-  catch(e){showToast('Could not save to SharePoint ('+e.message+'). The report is still saved on this device.','error');}
-  openPoReport(_poKey);if(currentView==='po')renderPoView(true);
-}
 async function uploadPendingPo(){
   const list=Object.values(loadReceipts()).filter(isPending);if(!list.length)return;
   if(!RECEIVING_FLOW_URL){showToast('SharePoint is not connected yet for receiving reports.','error');return;}
@@ -7455,13 +7169,12 @@ async function uploadPendingPo(){
   showToast(fail?`${ok} uploaded · ${fail} failed (no connection?) — try again later.`:`${ok} report(s) saved to SharePoint ✓`,fail?'error':'success');
   if(currentView==='po')renderPoView(true);
 }
-/* ---------- report delivery: Email · Teams · Save PDF · Print ---------- */
+/* report delivery: Email · Teams · Save PDF · Print */
 function poSendTo(){try{return localStorage.getItem('wms_po_sendto')||'';}catch(e){return '';}}
 function poSaveSendTo(v){try{localStorage.setItem('wms_po_sendto',String(v||'').trim());}catch(e){}}
 function poRecipients(){const el=document.getElementById('po-sendto');const v=(el?el.value:poSendTo()).trim();poSaveSendTo(v);return v.split(/[;,\s]+/).filter(x=>/@/.test(x));}
 function poSubject(r){return `Receiving Report · ${r.plant} · PO ${r.po} · ${r.vendor} · ${ST_LABEL[receiptStatus(r)].replace(/^[^A-Za-z]+/,'')}`;}
-/* Email: opens Outlook / Mail with To, subject and the report as text (a browser cannot attach files to an email by itself —
-   use Save PDF and attach it if the PDF is needed). */
+/* Email: opens Outlook / Mail with To, subject and the report as text (a browser cannot attach files to an email by itself — use Save PDF and attach it if the PDF is needed). */
 function emailPoReport(){
   const r=poGetR(_poKey);if(!r)return;
   const to=poRecipients().join(',');
@@ -7487,24 +7200,11 @@ function printPoReport(){
   window.addEventListener('afterprint',done);
   setTimeout(()=>{window.print();setTimeout(()=>{if(document.body.classList.contains('printing-po')&&!matchMedia('print').matches)done();},1500);},50);
 }
-async function sharePoReport(){
-  const r=poGetR(_poKey);if(!r)return;
-  let blob;try{showToast('Creating PDF…','success');blob=await buildPoPDF(r);}catch(e){showToast('Could not create PDF ('+e.message+').','error');return;}
-  const file=new File([blob],poFileName(r),{type:'application/pdf'});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:'Receiving Report '+r.po,text:poReportText(r),files:[file]});return;}}
-  catch(e){if(e&&e.name==='AbortError')return;}
-  poDownloadBlob(blob,file.name);showToast('PDF downloaded (sharing not available on this device).','success');
-}
 async function downloadPoReport(){
   const r=poGetR(_poKey);if(!r)return;
   try{showToast('Creating PDF…','success');poDownloadBlob(await buildPoPDF(r),poFileName(r));}catch(e){showToast('Could not create PDF ('+e.message+').','error');}
 }
 function poDownloadBlob(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);}
-async function copyPoReport(){
-  const r=poGetR(_poKey);if(!r)return;const t=poReportText(r);
-  try{await navigator.clipboard.writeText(t);showToast('Report copied — paste it in Teams or email.','success');}
-  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showToast('Report copied.','success');}catch(_){showToast('Copy not available.','error');}ta.remove();}
-}
 
 const POWER_AUTOMATE_URL = 'https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/26/workflows/b66c79f1c1574893ac70de04d0443e3c/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=XhJeiUCbbu51E5kCOqDI8sZhgZMSr9rWjSXQk0Q6XM0';
 
@@ -7513,8 +7213,7 @@ let syncTab = 'export';
 let _syncHistoryCache = [];
 
 function getFlowUrl(){return POWER_AUTOMATE_URL.trim();}
-/* One place that understands every shape a SharePoint/local record can come in.
-   Note: the SharePoint column shown as "InventoryDate" has the internal name WMS_Backups. */
+/* One place that understands every shape a SharePoint/local record can come in. Note: the SharePoint column shown as "InventoryDate" has the internal name WMS_Backups. */
 function normalizeSyncRecord(r){
   let data=r.data;
   if(r.JsonData!==undefined){
@@ -7557,7 +7256,7 @@ function setSyncTab(t){
   document.getElementById('sync-import-body').classList.toggle('hidden',t!=='import');
   if(t==='import')renderSyncHistory();
 }
-/* ---------- SYNC / EXPORT to SharePoint ---------- */
+/* SYNC / EXPORT to SharePoint */
 async function syncExport(){
   const turnoSel=currentTurnoSel();
   // NJ keeps its original labels; other plants prefix the shift ("GA · Before 9am (Morning)").
@@ -7668,8 +7367,7 @@ function syncEntryRow(i){
     <button class="cal-entry-btn load" onclick="syncImportEntry(${i})">⬇ Load</button>
   </div>`;
 }
-/* Today's count before it is saved (Nov 20): the calendar copy of a shift is saved when the next shift starts (or the
-   next day). Meanwhile the calendar shows today with the LIVE count, to look at or download — nothing is saved. */
+/* Today's count before it is saved: the calendar copy of a shift is saved when the next shift starts (or the next day). Meanwhile the calendar shows today with the LIVE count, to look at or download — nothing is saved. */
 function calLiveEntry(){if(!live.on||!live.rec||live.rec.day!==isoToday())return null;
   // already saved by hand today for this shift → don't show it twice
   const n=new Date(),tk=syncDayKey({y:n.getFullYear(),m:n.getMonth()+1,d:n.getDate()});
@@ -8068,8 +7766,7 @@ function closeSidebar(){
   document.getElementById('sidebar-overlay').classList.remove('active');
 }
 
-/* ---------- MENU / THEME ---------- */
-function toggleTheme(){toggleThemeMini();}
+/* MENU / THEME */
 
 /* 🌙 / ☀ small button: same night mode for the whole WMS (saved as wms_theme) */
 function themeIsDark(){return document.documentElement.classList.contains('theme-dark');}
@@ -8093,7 +7790,6 @@ function loadTheme(){
   }catch(e){}
 }
 
-function p2(n){return String(n).padStart(2,'0');}
 
 
 
@@ -8341,9 +8037,7 @@ async function autoLoadIfEmpty(){
   }catch(e){/* silent — if it fails it stays empty/local and does not block start-up */}
 }
 
-/* iPad numeric keypad + basic calculator. iPadOS has no numbers-only keyboard (inputmode=numeric
-   shows the full number/symbol layout), so on iPad numeric fields use this in-app keypad instead.
-   Operators let you type e.g. 24×40 and the field receives 960 (on =, Enter, ⌄ or leaving the field). */
+/* iPad numeric keypad + basic calculator. iPadOS has no numbers-only keyboard (inputmode=numeric shows the full number/symbol layout), so on iPad numeric fields use this in-app keypad instead.g. */
 (function(){
   const ua=navigator.userAgent;
   const isIPad=(/iPad/.test(ua)||/Macintosh/.test(ua))&&navigator.maxTouchPoints>1;
@@ -8407,7 +8101,7 @@ async function autoLoadIfEmpty(){
   new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches(SEL))mark(n.parentNode||document);else mark(n);}})
     .observe(document.body,{childList:true,subtree:true});
 
-  // --- calculator ---
+  // -- calculator ---
   const hasOp=v=>/[+−×÷]/.test(v.replace(/^−/,''));
   const calc=v=>{ // returns number, or null if invalid
     const toks=v.match(/\d*\.?\d+|\d+\.|[+−×÷]/g);
@@ -8484,8 +8178,7 @@ async function autoLoadIfEmpty(){
   window.addEventListener('resize',()=>{if(target)fit();});
 
   pad.addEventListener('pointerdown',e=>e.preventDefault()); // keep focus in the field
-  /* Touch: handle the key ourselves on touchend. iPadOS treats two quick taps as a double-tap and may drop the
-     2nd click or move focus off the field (which used to hide the keypad). Cancelling touchstart avoids both. */
+  /* Touch: handle the key ourselves on touchend. iPadOS treats two quick taps as a double-tap and may drop the 2nd click or move focus off the field (which used to hide the keypad). Cancelling touchstart avoids both. */
   let outsideAt=0,watch=null;
   // a touch anywhere outside the keypad (Save, Cancel, the map…) means you are done with the field
   document.addEventListener('touchstart',e=>{if(!pad.contains(e.target))outsideAt=Date.now();},{capture:true,passive:true});
@@ -8568,7 +8261,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.03p';
+const APP_VERSION='2026.12.03q';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
@@ -8579,7 +8272,7 @@ document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
     document.body.classList.toggle('kb-open',kb);
     document.documentElement.style.setProperty('--vvh',vv.height+'px');
     document.documentElement.style.setProperty('--vvt',vv.offsetTop+'px');
-    // Dec 3 (Julian): this ran on EVERY keyboard resize (suggestion bar, autofill bar…) while typing → the form jumped.
+    // this ran on EVERY keyboard resize (suggestion bar, autofill bar…) while typing → the form jumped.
     // Now only when the keyboard opens, and only if the box is really hidden behind it.
     if(kb&&!wasKb){const a=document.activeElement;if(a&&a.closest&&a.closest('.modal'))setTimeout(()=>{const r=a.getBoundingClientRect();
       if(r.top<vv.offsetTop+8||r.bottom>vv.offsetTop+vv.height-8)a.scrollIntoView({block:'nearest',behavior:'smooth'});},80);}
@@ -8631,7 +8324,6 @@ try{toggleActions(localStorage.getItem('wms_actions_open')==='1');}catch(e){}
     PLAN_ONLY=true;document.body.classList.add('plan-only');
     applyPlant(rd);
     const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-    const busy=()=>live.busy||planAuto.busy||yoozFetch.busy||ltFetch.busy;
     // the SAME stock on every device: read the plant's live inventory from SharePoint (read only, never saved here)
     let shared=null,times={};
     // stock: today's live record of the plant (reads yesterday → tomorrow only: the newest shift is always there)
@@ -8645,7 +8337,7 @@ try{toggleActions(localStorage.getItem('wms_actions_open')==='1');}catch(e){}
       return {partial,rows:ltd?reorderRows(getItemSummary()):[],ltAt:ltd?ltd.loaded:'',ltErr:ltd?'':ltFetch.err,yzAt:y2?y2.loaded:'',yzErr:y2?'':yoozFetch.err,
         subs:(()=>{const o={};try{subsList().forEach(x=>{o[x.code]=x.sub?(String(x.sub).match(/\(BX\w+\)/g)||[]).map(m=>m.slice(1,-1)):null;});}catch(e){}return o;})(),lastPo:poLastNum(),amCopy:reoAmToday(),amAt:((loadCntHist()||{}).ats||{})[ymd(new Date())]||'',lastCopy:(()=>{const d=(loadCntHist()||{}).days||{};return Object.keys(d).sort().pop()||'';})(),turno:window.REO_TURNO||'',stockAt:shared?shared.at:0,cntN:window.REO_CNT_N||0,cntMin:CNT_MIN,cntDone:reoCntDone(),liveOn:!!shared,plan:pOk?{end:planData.dm.end,file:planData.source||''}:null,plannerAt:(loadPlanner()||{}).loaded||'',racks:DM_RACKS[rd]||0,locs:reoLocs(),trk:((loadPoTrack()||{}).rows||[]).filter(x=>x.plant===currentPlant).map(x=>String(x.po).toUpperCase()),tpos:(((loadPoTrack()||{}).rows)||[]).filter(x=>x.plant===currentPlant).map(x=>String(x.po).toUpperCase()),sups:reoSupStats(),mk:reoMarkStats(),tonly:(()=>{try{return poGroups().filter(g=>g.tracker&&g.due>=ymd(new Date(Date.now()-5*864e5))).map(g=>({po:g.po,sup:g.vendor,due:g.due,total:g.total||0}));}catch(e){return [];}})(),space:(()=>{try{const b=getRackFloorBreakdown(),sum=o=>Object.values(o).reduce((a,x)=>({occ:a.occ+x.occ,total:a.total+x.total}),{occ:0,total:0});return {rack:sum(b.rackAreas),floor:sum(b.floorAreas)};}catch(e){return null;}})(),cfg:loadReoCfg(),dev:planDevice(),potAt:(loadPoTrack()||{}).loaded||'',potOn:!!POTRACK_FLOW_URL,potErr:potFetch.err,suppliers:potCard(rd),
         times:Object.assign({},times),
-        // Nov 24: what THIS device used — two screens with different numbers can be compared line by line
+        // what THIS device used — two screens with different numbers can be compared line by line
         fp:{v:APP_VERSION,clock:new Date().toString().replace(/ \(.*\)$/,''),tz:(Intl.DateTimeFormat().resolvedOptions()||{}).timeZone||'',
           plan:planData?(planData.day+' '+(planData.importedAt||planData.updatedAt||'')):'',counts:((loadCntHist()||{}).at)||'',
           am:Object.keys(((loadCntHist()||{}).days)||{}).sort().pop()||'',turno:window.REO_TURNO||'',pot:((loadPoTrack()||{}).loaded)||'',
@@ -8655,7 +8347,7 @@ try{toggleActions(localStorage.getItem('wms_actions_open')==='1');}catch(e){}
       const t0=Date.now();times={};
       if(loadLeadTime())send(build(true));                       // 0) right away with what this device already has
       // 1) the FAST sources first, all at the same time: stock, today's plan, receiving days / marks.
-      //    Yooz POs, John's planner and lead times only wait here if this device never had them.
+      // Yooz POs, the planner and lead times only wait here if this device never had them.
       const yzOld=!yoozFresh(loadYooz()),   // Yooz: only after its 8 AM / 8 PM update, even with ⟳ Refresh
         plOld=!!PLANNER_FLOW_URL&&(force||old(loadPlanner(),3600e3)),ltOld=force||old(loadLeadTime(),7*864e5);
       const first=[timed('stock',readLive,25000),timed('plan',()=>pullSharedPlan(true),25000,()=>planSync.err),timed('settings',reoReadShared,15000),timed('receiving',()=>syncReceiptsFromSP(true),20000,()=>_spSync.err)];
@@ -8690,7 +8382,7 @@ try{toggleActions(localStorage.getItem('wms_actions_open')==='1');}catch(e){}
       let out;try{out={ok:true,hist:await planHistory()};}catch(e){out={ok:false,err:e.message};}
       window.parent.postMessage(Object.assign({type:'wms-reorder-changes-data',id:m.id},out),location.origin);
     });
-    // ⬇ Export report (Nov 27): the raw data behind Next POs — open POs, receipts (14 days), plan by day, settings —
+    // ⬇ Export report: the raw data behind Next POs — open POs, receipts (14 days), plan by day, settings —
     // so the orders can be checked line by line in Excel. Read only.
     window.addEventListener('message',ev=>{
       const m=ev.data;if(ev.source!==window.parent||!m||m.type!=='wms-reorder-report')return;
@@ -8730,7 +8422,7 @@ try{toggleActions(localStorage.getItem('wms_actions_open')==='1');}catch(e){}
   }
   if(qs.get('menu')){showPlantSelector();return;}
   if(rem&&PLANTS[rem]){
-    const vs=loadViewState(rem);   // read before applyPlant() renders
+    const vs=loadViewState(rem);   // read before applyPlant renders
     applyPlant(rem);
     try{history.pushState({wmsPlant:rem},'');}catch(e){}
     if(vs){if(vs.view&&vs.view!==currentView&&['map','items','stats','plan','log'].includes(vs.view))setView(vs.view);
