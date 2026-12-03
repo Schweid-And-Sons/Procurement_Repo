@@ -967,6 +967,12 @@
   #modal-item-list{max-height:clamp(150px,calc(100dvh - 490px),280px)!important;}
   #mp-picker.mx-picking #modal-item-list{max-height:clamp(150px,calc(100dvh - 430px),280px)!important;}
   body.kb-open #modal-item-list{max-height:200px!important;}
+  /* Dec 3 (Julian): on the iPhone, with the keyboard up, the page behind showed between the form and the keyboard and the form
+     looked cut in half → while typing, the window fills the whole space above the keyboard (solid background, no gap) */
+  @media (max-width:700px){
+    body.kb-open .modal-overlay:not(.hidden){padding:0!important;background:var(--bg,#f2f2f7)!important;}
+    body.kb-open .modal-overlay:not(.hidden)>.modal{height:var(--vvh,100vh)!important;max-height:var(--vvh,100vh)!important;border-radius:0!important;padding-bottom:24px!important;}
+  }
   .modal-item-card{flex-direction:row!important;flex-wrap:wrap;align-items:baseline;column-gap:8px;padding:10px 12px!important;}
   .modal-item-card .mic-phys{flex-basis:100%;}
   /* — dialogs: one solid "grouped" sheet with white cards (iOS Settings look) so nothing shows a colour seam — */
@@ -8562,7 +8568,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.03n';
+const APP_VERSION='2026.12.03o';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
