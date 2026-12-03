@@ -6907,8 +6907,21 @@ function poDeleteManual(base){try{poDeleteManual0(base);}catch(e){showToast('Cou
 function poDeleteManual0(base){base=baseKeyOf(base);let ds=deliveriesFor(base);
   if(!ds.length){const r=poGetR(base)||poGetR(_poKey||'');if(r)ds=[r];}
   if(!ds.length){showToast('This report was not found on this device — tap ⟳ and try again.','error');return;}const r0=ds[0];
-  const p=prompt('PIN to DELETE '+r0.po+' ('+r0.vendor+'):','');if(p==null)return;if(p!==getPin()){showToast('Wrong PIN','error');return;}
-  if(!confirm('Delete '+r0.po+' ('+r0.vendor+')?\n\nIt is a PO typed by hand (not in Yooz). Its receiving report'+(ds.length>1?'s ('+ds.length+' deliveries)':'')+' disappear on every device. Its BOL PDF is removed from SharePoint too (if this device uploaded it).'))return;
+  // Dec 3 (Julian): on the iPad the browser PIN box (prompt) didn't show → the PIN is typed here, inside the window
+  window._poDel=base;
+  document.getElementById('po-modal-body').innerHTML=`
+    <h3>🗑 Delete ${poEsc(r0.po)}</h3>
+    <div class="modal-loc">${poEsc(r0.vendor)} · ${currentPlant} · typed by hand (not in Yooz)</div>
+    <div class="po-hint">Its receiving report${ds.length>1?'s ('+ds.length+' deliveries)':''} disappear on every device, and its BOL PDF is removed from SharePoint (if this device uploaded it).</div>
+    <label>PIN</label>
+    <input type="text" id="po-del-pin" inputmode="numeric" style="-webkit-text-security:disc;font-size:20px;letter-spacing:6px" autocomplete="off" placeholder="PIN" onkeydown="if(event.key==='Enter')poDeleteManualGo()">
+    <div class="po-hint" id="po-del-err" style="display:none;color:var(--danger)"></div>
+    <div class="modal-actions"><button class="btn-primary" style="background:var(--danger)" onclick="poDeleteManualGo()">🗑 Delete</button><button class="btn-cancel" onclick="openPoReport('${poEsc(r0.key)}')">Cancel</button></div>`;
+  document.getElementById('po-overlay').classList.remove('hidden');
+  setTimeout(()=>{const x=document.getElementById('po-del-pin');if(x)x.focus();},80);}
+function poDeleteManualGo(){const base=window._poDel;const pin=(document.getElementById('po-del-pin')||{}).value||'';
+  if(pin!==getPin()){const e=document.getElementById('po-del-err');if(e){e.textContent='Wrong PIN';e.style.display='block';}return;}
+  let ds=deliveriesFor(base);if(!ds.length){const r=poGetR(base);if(r)ds=[r];}if(!ds.length)return;const r0=ds[0];
   const all=loadReceipts(),ts=new Date().toISOString(),by=(localStorage.getItem('wms_receiver_name')||''),up=[];
   ds.forEach(r=>{const t={key:r.key,po:r.po,vendor:r.vendor,due:r.due,plant:r.plant||currentPlant,ts,by,notes:'',notArrived:false,cleared:true,lines:[]};all[r.key]=t;up.push(t);
     // its BOL PDF in SharePoint goes too (only the file the app uploaded — the path is kept on this device), then the photos here
@@ -6917,7 +6930,8 @@ function poDeleteManual0(base){base=baseKeyOf(base);let ds=deliveriesFor(base);
           .then(res=>{if(!res.ok)throw new Error('HTTP '+res.status);showToast('🗑 BOL removed from SharePoint · '+u.slice(k+1),'success');})
           .catch(e=>showToast('⚠ The BOL is still in SharePoint ('+e.message+') — delete it there: '+u,'error'));}
       return bolDel(r.key);}).catch(()=>{});});
-  saveReceipts(all);addLog('RECEIVE','PO '+r0.po+' · '+r0.vendor+' — deleted (typed by hand)');
+  saveReceipts(all);try{if(_spRec){ds.forEach(r=>{if(_spRec[r.key])_spRec[r.key].cleared=true;});}}catch(e){}
+  addLog('RECEIVE','PO '+r0.po+' · '+r0.vendor+' — deleted (typed by hand)');
   closePoModal();renderPoView(true);showToast('🗑 '+r0.po+' deleted','success');
   if(RECEIVING_FLOW_URL)Promise.all(up.map(t=>poUpload(t))).then(()=>{if(currentView==='po')renderPoView(true);}).catch(e=>poUpErr(e));}
 function poIsManualKey(key){try{const b=baseKeyOf(key);if(poGroups(true).concat(poGroups()).some(g=>g.key===b))return false;
@@ -8541,7 +8555,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.03h';
+const APP_VERSION='2026.12.03i';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){

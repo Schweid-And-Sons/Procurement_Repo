@@ -227,6 +227,8 @@
   .pg-legend{font-size:12px;color:var(--text3);margin:0 2px 10px;display:flex;gap:14px;flex-wrap:wrap;}
   .pg-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;}
   @media(max-width:600px){.line-row{grid-template-columns:1fr 90px auto;}.line-row .hint{grid-column:1/-1;order:5;}}
+.meats{margin-top:6px;font-size:12.5px;line-height:1.5;color:var(--text2,#3c3c43)}
+.meats>div{white-space:normal}
 </style>
 </head>
 <body>
@@ -243,7 +245,7 @@
   <!-- LIST VIEW -->
   <div id="view-list">
     <div class="bar">
-      <h1>Batch Sheets <span style="font-size:11px;font-weight:500;color:var(--text3,#8e8e93);opacity:.8">v 2026.11.13b</span></h1>
+      <h1>Batch Sheets <span style="font-size:11px;font-weight:500;color:var(--text3,#8e8e93);opacity:.8">v 2026.12.03a</span></h1>
       <input type="date" id="list-date" style="width:auto" onchange="onDateChange()">
       <button class="btn" id="btn-progress" onclick="showProgress()">📊 Line progress</button>
       <button class="btn" onclick="exportDay()">⬇ Excel (whole day)</button>
@@ -285,7 +287,7 @@
       <div class="grid">
         <div style="grid-column:span 2;min-width:0"><label>Meat block</label><button type="button" class="pickf" id="f-product" onclick="pickMeatBlock()"></button></div>
         <div><label>Mixer</label><select id="f-line" onchange="pickMixer(this)"></select></div>
-        <div><label>Batch #</label><input id="f-batchNo" inputmode="numeric" autocomplete="off" onchange="setField('batchNo',this.value)"></div>
+        <div><label>Batch #</label><input id="f-batchNo" inputmode="numeric" autocomplete="off" placeholder="Type the #" onchange="setField('batchNo',this.value)"></div>
         <div><label>Date</label><input type="date" id="f-date" onchange="setField('date',this.value)"></div>
         <div><label>Start time</label><input type="time" id="f-startTime" onchange="setField('startTime',this.value)"></div>
         <div><label>End time</label><input type="time" id="f-endTime" onchange="setField('endTime',this.value)"></div>
@@ -810,6 +812,12 @@ function render(){
 }
 function setListFilter(f){listFilter=f;document.querySelectorAll('#list-filter button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));renderList();}
 const ST_TXT={draft:'Draft',need:'⏸ Still need add',done:'✓ Complete'};
+/* Dec 3 (Julian): the meats used in each batch, in the summary — description, supplier, used lb (one line each, all of them) */
+function meatsUsed(b){const M={};(b.items||[]).forEach(x=>{const u=+x.used||0;if(!x.rm&&!u)return;const r=rmByCode(x.rm);
+    const k=(x.rm||'')+'|'+(x.supplier||'');const o=M[k]||(M[k]={rm:x.rm||'',name:r?r.name:'',sup:x.supplier||'',lbs:0,n:0});o.lbs+=u;o.n++;});
+  return Object.values(M).sort((a,b)=>b.lbs-a.lbs);}
+function meatsHtml(b){const m=meatsUsed(b);if(!m.length)return '';
+  return `<div class="meats">${m.map(x=>`<div>🥩 <b>${esc(x.name||x.rm||'—')}</b>${x.rm&&x.name?' <span class="muted">'+esc(x.rm)+'</span>':''}${x.sup?' · '+esc(x.sup):''} · <b>${fmt0(x.lbs)} lb</b>${x.n>1?' <span class="muted">('+x.n+' boxes)</span>':''}</div>`).join('')}</div>`;}
 function linesTxt(b){return b.lines.filter(l=>l.line).map(l=>esc(l.line.replace(/^Line\s*/i,'L'))+' '+fmt0(lineLbs(b,l))).join(' · ');}
 function renderList(){
   const d=listDate();
@@ -818,8 +826,8 @@ function renderList(){
   if(!rows.length){el.innerHTML='<div class="card empty">No batches '+(listFilter==='all'?'for this day yet.<br>Tap <b>+ New Batch</b> to start one.':'in this filter.')+'</div>';return;}
   const card=b=>{const n=b.items.length;return `<div class="card list-card" onclick="openBatch('${b.id}')">
     <div><div style="font-weight:800;font-size:14px">${esc(b.product||'(no meat block yet)')}</div>
-    <div class="muted">#${esc(b.batchNo)} · ${esc(b.line||'—')} · ${n} box${n===1?'':'es'} · ${fmtLbs(batchAmount(b))} lbs${b.operator?' · '+esc(b.operator):''}${b.updatedBy&&syncOn()?' · '+esc(b.updatedBy):''}</div>
-    ${b.lines.length?`<div class="lines">→ ${linesTxt(b)}</div>`:''}</div>
+    <div class="muted">#${b.batchNo?esc(b.batchNo):'—'} · ${esc(b.line||'—')} · ${n} box${n===1?'':'es'} · ${fmtLbs(batchAmount(b))} lbs${b.operator?' · '+esc(b.operator):''}${b.updatedBy&&syncOn()?' · '+esc(b.updatedBy):''}</div>
+    ${b.lines.length?`<div class="lines">→ ${linesTxt(b)}</div>`:''}${meatsHtml(b)}</div>
     <span class="badge ${b.status}">${ST_TXT[b.status]}</span></div>`;};
   const order=['need','draft','done'],title={need:'Still need add',draft:'Draft',done:'Complete'};
   el.innerHTML=order.map(s=>{const g=rows.filter(b=>b.status===s).sort((a,b)=>(a.createdAt<b.createdAt?1:-1));return g.length?`<div class="list-sec">${title[s]} · ${g.length}</div>`+g.map(card).join(''):'';}).join('');
@@ -901,7 +909,7 @@ function nextBatchNo(date,line,self){
 function newBatch(){
   const date=listDate();
   const line=mixerList()[0]||'';
-  const b=normBatch({id:'b'+Date.now()+Math.random().toString(36).slice(2,5),plant,date,line,product:'',mbName:'',mbNo:'',batchNo:nextBatchNo(date,line),
+  const b=normBatch({id:'b'+Date.now()+Math.random().toString(36).slice(2,5),plant,date,line,product:'',mbName:'',mbNo:'',batchNo:'',_batchNoEdited:true,
     startTime:nowTime(),endTime:'',operator:'',lines:[{line:'',lbs:''}],items:[],seasoning:'',seasType:'',seasLbs:'',seasLot:'',seasSupplier:'',water:'',waterUnit:'lbs',
     fatTest:'',fatOk:'',fatFinal:'',grindTemp:'',notes:'',completedBy:'',completedAt:'',status:'draft',createdAt:new Date().toISOString()});
   batches.push(b);touch(b);openBatch(b.id);
@@ -920,7 +928,7 @@ function fillEditor(){
 function setField(k,v){
   if(!cur)return;
   cur[k]=v;
-  if((k==='line'||k==='date')&&!cur._batchNoEdited){cur.batchNo=nextBatchNo(cur.date,cur.line,cur);document.getElementById('f-batchNo').value=cur.batchNo;}
+  /* Dec 3: Batch # is typed by them (starts blank) — no auto number */ if(false&&(k==='line'||k==='date')&&!cur._batchNoEdited){cur.batchNo=nextBatchNo(cur.date,cur.line,cur);document.getElementById('f-batchNo').value=cur.batchNo;}
   if(k==='batchNo')cur._batchNoEdited=true;
   touch(cur);renderEditor(k!=='date');
 }
@@ -1323,23 +1331,23 @@ function exportDay(){
   try{
     if(typeof XLSX==='undefined')throw new Error('the Excel tool did not load — check the internet and try again');
     const d=listDate();
-    const rows=liveBatches().filter(b=>b.date===d).sort((a,b)=>String(a.line).localeCompare(String(b.line))||String(a.batchNo).localeCompare(String(b.batchNo),undefined,{numeric:true}));
+    const rows=liveBatches().filter(b=>b.date===d).sort((a,b)=>(!a.batchNo)-(!b.batchNo)||String(a.batchNo).localeCompare(String(b.batchNo),undefined,{numeric:true})||String(a.createdAt).localeCompare(String(b.createdAt)));   // Dec 3: 1, 2, 3… by Batch #
     if(!rows.length){toast('No batches for this day.',true);return;}
     const wb=XLSX.utils.book_new(),used=new Set(['summary']);
     const done=rows.filter(b=>b.status==='done');
     const aoa=[['BATCHES  ·  '+(plant==='GA'?'Georgia':'New Jersey')+'  ·  '+d],
       [rows.length+' batches  ·  '+done.length+' complete  ·  '+Math.round(rows.reduce((a,b)=>a+batchAmount(b),0)).toLocaleString('en-US')+' lb used'],[],
-      ['Batch #','Meat block','Mixer',...(showLines()?['Lines']:[]),'Boxes','Used LBS','Seasoning','Fat %','Final fat %','Grind °F','Mixer operator','Completed by','Status']];
+      ['Batch #','Meat block','Mixer',...(showLines()?['Lines']:[]),'Boxes','Used LBS','Seasoning','Fat %','Final fat %','Grind °F','Mixer operator','Completed by','Status','Meats used (description · supplier · lb)']];
     const hdr=aoa.length-1;
     rows.forEach(b=>aoa.push([b.batchNo||'',b.product||'',b.line||'',...(showLines()?[b.lines.filter(l=>l.line).map(l=>l.line+' '+lineLbs(b,l)).join(', ')]:[]),
-      b.items.length,Math.round(batchAmount(b)*100)/100,b.seasoning==='yes'?(b.seasType||'Yes'):b.seasoning==='no'?'No':'',num(b.fatTest),num(b.fatFinal),num(b.grindTemp),b.operator||'',b.completedBy||'',stText(b)]));
+      b.items.length,Math.round(batchAmount(b)*100)/100,b.seasoning==='yes'?(b.seasType||'Yes'):b.seasoning==='no'?'No':'',num(b.fatTest),num(b.fatFinal),num(b.grindTemp),b.operator||'',b.completedBy||'',stText(b),meatsUsed(b).map(x=>(x.name||x.rm)+(x.sup?' · '+x.sup:'')+' · '+Math.round(x.lbs).toLocaleString('en-US')+' lb').join('\n')]));
     const off=showLines()?1:0;
     const tot=aoa.length;aoa.push(['TOTAL','','',...(showLines()?['']:[]),rows.reduce((a,b)=>a+b.items.length,0),Math.round(rows.reduce((a,b)=>a+batchAmount(b),0)*100)/100]);
     const ws=XLSX.utils.aoa_to_sheet(aoa);
     const lastC=aoa[hdr].length-1;
     ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:lastC}},{s:{r:1,c:0},e:{r:1,c:lastC}}];
     ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:hdr,c:0},e:{r:tot-1,c:lastC}})};
-    ws['!cols']=[{wch:14},{wch:32},{wch:12},...(showLines()?[{wch:26}]:[]),{wch:7},{wch:11},{wch:16},{wch:7},{wch:10},{wch:9},{wch:16},{wch:16},{wch:14}];
+    ws['!cols']=[{wch:14},{wch:32},{wch:12},...(showLines()?[{wch:26}]:[]),{wch:7},{wch:11},{wch:16},{wch:7},{wch:10},{wch:9},{wch:16},{wch:16},{wch:14},{wch:60}];
     xlNum(ws,XL_N2,hdr+1,tot,4+off,4+off+1);
     XLSX.utils.book_append_sheet(wb,ws,'Summary');
     rows.forEach(b=>XLSX.utils.book_append_sheet(wb,batchSheet(b),xlSheetName((b.batchNo||'Batch')+' '+lineShort(b.line||''),used)));
