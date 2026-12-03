@@ -316,7 +316,7 @@
 <script>(function(){try{if(localStorage.getItem('wms_theme')==='dark')document.documentElement.classList.add('theme-dark');}catch(e){}})();</script>
 <div class="strip"><div>🛒 <b id="plant-name">NEW JERSEY</b><span class="sub">· Next POs</span></div><span class="tb-right"><button class="tb-btn theme-mini" onclick="toggleThemeMini(event)" title="Night mode">🌙</button><a class="tb-btn" id="plant-switch" href="#" title="Switch plant">⇄</a><a class="tb-btn" href="index.html?menu=1" title="Main menu">⌂ Menu</a></span></div>
 <div class="wrap">
-  <div class="head"><h1>Next POs <span class="ver">v 2026.12.03d</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
+  <div class="head"><h1>Next POs <span class="ver">v 2026.12.03e</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
   <div class="views"><button id="v-pos" class="vw on" onclick="setView('pos')">🛒 Orders</button><button id="v-tdy" class="vw" onclick="setView('tdy')">📝 Today's orders</button><button id="v-chg" class="vw" onclick="setView('chg')">🔄 Changes</button></div>
   <div class="status" id="status">Checking stock, plan and Yooz…</div>
   <div id="body"><div class="loading"><div class="spin"></div>Checking stock, production plan and Yooz POs…<br><span style="font-size:12px;color:var(--text3)">This can take up to a minute the first time.</span></div></div>
@@ -435,7 +435,8 @@ function statusLine(){
 }
 const CATS=[['ALL','All'],['BOXES','Boxes'],['TRAYS','Trays'],['FILM','Film'],['SLEEVES','Sleeves'],['PATTY PAPER','Patty paper'],['LABELS','Labels'],['PPE','PPE'],['OTHER','Other']];
 const catOf=r=>{const c=String(r.cat||'').toUpperCase();return CATS.some(x=>x[0]===c)?c:'OTHER';};
-const inCat=r=>cat==='ALL'||catOf(r)===cat;
+// Dec 3 (Julian): boxes are ordered in 🎯 Order by days to cover → they leave the item-by-item list
+const inCat=r=>catOf(r)!=='BOXES'&&(cat==='ALL'||cat==='BOXES'||catOf(r)===cat);
 const unitOf=r=>(r.pack&&r.pack.u)||(catOf(r)==='BOXES'?'boxes':'cases');   // Julian counts everything else in cases (Nov 19)
 /* "~1,500 boxes · 3 pallets" */
 function qtyTxt(r,qty,pal){let u=unitOf(r);if(u==='pallets'&&Math.round(qty)===1)u='pallet';let t='~'+n0(qty)+(u?' '+u:'');
@@ -1137,7 +1138,7 @@ async function poImage(g,opt){opt=opt||{};if(!g||!g.lines||!g.lines.length)retur
   let Y=222;t('ITEM',32,Y,'600 11px '+F,'#888');t(uni?uni.toUpperCase():'QTY',W-130,Y,'600 11px '+F,'#888','right');t('PALLETS',W-32,Y,'600 11px '+F,'#888','right');
   x.fillStyle='#ddd';x.fillRect(28,Y+8,W-56,2);Y+=10;
   // Dec 2 (Julian): each line says until when it covers (count + POs on the way + this PO − Juan's plan, no cushion)
-  rows.forEach(v=>{const ex={};g.lines.filter(({r})=>r.base===v.r.base).forEach(({o})=>covAdd(ex,o));const cv=covOf(v.r,ex);
+  rows.forEach(v=>{const ex=Object.assign({},((opt.covEx||{})[v.r.base])||{});g.lines.filter(({r})=>r.base===v.r.base).forEach(({o})=>covAdd(ex,o));const cv=covOf(v.r,ex);
     v.cov=!cv?'':cv.end<0?'covers 4+ weeks':cv.end===0?'⚠ not enough for today':'covers until '+fmt(cv.last);});
   rows.forEach(v=>{const code=(v.r.codes||[v.r.base])[0];t(code,32,Y+24,'700 16px '+F);
     const nm=fit(v.r.name||'',W-240-(v.cov?150:0),'12.5px '+F);t(nm,32,Y+42,'12.5px '+F,'#777');
@@ -1390,7 +1391,7 @@ function render(keepFocus){
     <button class="tab week${tab==='week'&&!q?' on':''}" onclick="setTab('week')"><b>${c.amber}</b><span>This week</span><i>${nx&&nx.x.items?DAYN[nx.d.getDay()]+' '+nx.d.getDate()+' · ~'+n0(nx.x.pal)+' pal':'—'}</i></button>
     <button class="tab all${tab==='all'&&!q?' on':''}" onclick="setTab('all')"><b>${c.all}</b><span>All items</span><i>${all.filter(r=>secOf(r)==='ok').length} OK</i></button></div>`;
   const cc=c2=>(data.rows||[]).filter(r=>c2==='ALL'||catOf(r)===c2).length;
-  const cats=`<div class="cats">${CATS.filter(([k])=>k==='ALL'||cc(k)).map(([k,l])=>`<button class="cat${cat===k?' on':''}" onclick="setCat('${k}')">${l}<i>${cc(k)}</i></button>`).join('')}</div>`;
+  const cats=`<div class="cats">${CATS.filter(([k])=>k!=='BOXES'&&(k==='ALL'||cc(k))).map(([k,l])=>`<button class="cat${cat===k?' on':''}" onclick="setCat('${k}')">${l}<i>${cc(k)}</i></button>`).join('')}</div>`;
   if(keepFocus&&document.getElementById('list')){document.getElementById('list').innerHTML=list;return;}
   const bands=band(tonlyHtml(),'tonly:'+((data.tonly||[]).map(x=>x.po).join(',')))+chgBar()+pbiBar();
   const sec=(id,def)=>{try{const v=localStorage.getItem(id);return v==null?def:v==='1';}catch(e){return def;}};
@@ -1399,9 +1400,8 @@ function render(keepFocus){
   const SO=window._secOpen=window._secOpen||{I:false,S:false};try{if(localStorage.getItem('reo_secS')==='1'){SO.S=true;localStorage.removeItem('reo_secS');}}catch(e){}
   const oI=SO.I||!!q,oS=SO.S;
   body.innerHTML=`<button class="mo-btn" onclick="openManual()"><b>📝 Manual orders</b><span>POs made by hand — item, quantity, arrival day</span></button>`+covSection()+ordersBox()+bands
-    +`<details class="xs" id="secI"${oI?' open':''} ontoggle="(window._secOpen||{}).I=this.open"><summary><b>📦 Next POs by item</b><span>${c.red} urgent · ${c.amber} this week · on hand, days, plan</span></summary>
+    +`<details class="xs" id="secI"${oI?' open':''} ontoggle="(window._secOpen||{}).I=this.open"><summary><b>📦 Next POs by item</b><span>${c.red} urgent · ${c.amber} this week · film, trays, sleeves, labels… (boxes → 🎯 above)</span></summary>
       ${tabs}<div class="stick">${cats}<input class="search" type="search" placeholder="🔎 Search code, name or supplier…" value="${esc(q)}" oninput="onSearch(this.value)"></div><div id="list">${list}</div></details>`
-    +`<details class="xs" id="secS"${oS?' open':''} ontoggle="(window._secOpen||{}).S=this.open;if(this.open&&!this.dataset.f){this.dataset.f=1;}"><summary><b>🧾 Next POs by supplier</b><span>today and the next order days · pallets arriving</span></summary>${oS?supHtml():'<div id="supLazy"></div>'}</details>`
     +estSection()
     +`<details class="tmw"><summary>⋯ Tools · settings</summary>${toolsMenu()}</details>`
     +`<button class="mo-btn" style="margin-top:12px" onclick="exportReport()"><b>⬇ Export report</b><span>Excel of ${PLANT}: stock, plan, open POs, received, what the app suggests</span></button>`;
@@ -1477,15 +1477,33 @@ function covSection0(){const S=covState();if(!S)return '';
       ${done?`<div class="mut" style="font-size:12.5px;margin:6px 4px">${done} item(s) of ${esc(vName(s.k,s.raw).split(' ·')[0])} already covered for those days.</div>`:''}</div>
     ${on.length?`<div class="fri" style="margin-top:8px"><b>${on.length} item${on.length>1?'s':''} · ~${n0(tot)} pallets</b>${COV.mode==='daily'?' · '+Object.keys(byDay).sort().map(k=>day(k)+' ~'+n0(byDay[k])).join(' · '):''}
       ${sp?'<br>'+spaceTxt(pal):''}${tight&&COV.mode==='one'?'<br>💡 <b>Better split it: tap 🚚 Daily deliveries.</b>':''}
-      <div class="o-acts" style="margin-top:8px"><button class="st" onclick="covImage()">🖼 PO image</button><button class="st" onclick="covSave()">✅ Save as ordered</button></div></div>`:''}`;
+      <div class="o-acts" style="margin-top:8px;flex-wrap:wrap">${COV.mode==='daily'?Object.keys(byDay).sort().map(k=>`<button class="st" onclick="covImage('${k}')">🖼 ${day(k)} · ~${n0(byDay[k])} pal</button>`).join(''):'<button class="st" onclick="covImage()">🖼 PO image</button>'}<button class="st" onclick="covExcel()">⬇ Excel</button><button class="st" onclick="covSave()">✅ Save as ordered</button></div></div>`:''}`;
   return `<details class="xs" id="secC"${(window._secOpen||{}).C?' open':''} ontoggle="(window._secOpen=window._secOpen||{}).C=this.open"><summary><b>🎯 Order by days to cover</b><span>pick a supplier and how many production days — the app gives each item's quantity</span></summary>${body}</details>`;}
 function covLines(){const S=covState();if(!S)return null;
   const on=S.need.filter(x=>!COV.off.has(x.r.base)&&x.qty>0);
   return {S,lines:on.map(x=>({r:x.r,o:{key:'cov-'+x.r.base,qty:x.qty,dl:x.dl.map(y=>({d:y.d,q:y.q})),arrive:x.dl[0].d,vendor:(x.r.main||{}).vendor||''}}))};}
-function covImage(){const L=covLines();if(!L||!L.lines.length)return;const s=L.S.s,days=L.S.days;
+function covImage(dy){const L=covLines();if(!L||!L.lines.length)return;const s=L.S.s,days=L.S.days;
   const day=k=>{const x=new Date(k+'T12:00:00');return x.toLocaleDateString('en-US',{weekday:'short'})+' '+(x.getMonth()+1)+'/'+x.getDate();};
-  const arr=COV.mode==='daily'?[...new Set(L.lines.flatMap(l=>l.o.dl.map(y=>y.d)))].sort().map(day).join(' · '):day(days[0]);
-  poImage({k:s.k,raw:s.raw,lines:L.lines},{od:ymdL(new Date()),arr,note:'Covers '+days.length+' production day'+(days.length>1?'s':'')+': '+days.map(day).join(', ')+' + cushion'});}
+  const note='Covers '+days.length+' production day'+(days.length>1?'s':'')+': '+days.map(day).join(', ')+' + cushion';
+  if(!dy){poImage({k:s.k,raw:s.raw,lines:L.lines},{od:ymdL(new Date()),arr:COV.mode==='daily'?[...new Set(L.lines.flatMap(l=>l.o.dl.map(y=>y.d)))].sort().map(day).join(' · '):day(days[0]),note});return;}
+  // 🚚 one truck: only that day's quantities; "covers until" counts the trucks before it too
+  const trucks=[...new Set(L.lines.flatMap(l=>l.o.dl.map(y=>y.d)))].sort(),n=trucks.indexOf(dy)+1,covEx={};
+  const lines=L.lines.map(({r,o})=>{const ex={};o.dl.filter(y=>y.d<dy).forEach(y=>ex[y.d]=(ex[y.d]||0)+y.q);covEx[r.base]=ex;
+    const q=o.dl.filter(y=>y.d===dy).reduce((a,y)=>a+y.q,0);return q>0?{r,o:Object.assign({},o,{qty:q,dl:[{d:dy,q}],arrive:dy})}:null;}).filter(Boolean);
+  if(!lines.length)return;
+  poImage({k:s.k,raw:s.raw,lines},{od:ymdL(new Date()),arr:day(dy),tag:'Truck '+n+' of '+trucks.length,covEx,note});}
+async function covExcel(){const L=covLines();if(!L||!L.lines.length)return;try{await loadXlsx();}catch(e){toast('Could not load Excel');return;}
+  const s=L.S.s,k=s.k,sup=vName(k,s.raw).split(' ·')[0],days=L.S.days,today=ymdL(new Date());
+  const day=d=>{const x=new Date(d+'T12:00:00');return x.toLocaleDateString('en-US',{weekday:'short'})+' '+(x.getMonth()+1)+'/'+x.getDate();};
+  const per=r=>(r.packBy&&r.packBy[k])||(r.pack&&r.pack.p)||0,pal=(r,q)=>per(r)>1?Math.round(q/per(r)*10)/10:'';
+  const covTo=(r,ex)=>{const c=covOf(r,ex);return !c?'':c.end<0?'4+ weeks':c.end===0?'not enough for today':c.last;};
+  const head=['Supplier','Delivery day','Code','Description','Quantity','Unit','Pallets','Covers until'];
+  const top=[[sup+' — '+PLANT+' — order '+today],['Covers '+days.length+' production day(s): '+days.map(day).join(', ')+' + cushion · '+(COV.mode==='daily'?'daily deliveries':'one delivery')],[]];
+  const wb=XLSX.utils.book_new(),mk=(rows,name)=>{const ws=XLSX.utils.aoa_to_sheet(top.concat([head],rows));ws['!cols']=[{wch:16},{wch:13},{wch:14},{wch:40},{wch:10},{wch:8},{wch:8},{wch:14}];XLSX.utils.book_append_sheet(wb,ws,name);};
+  const all=[];L.lines.forEach(({r,o})=>{const ex={};o.dl.forEach(y=>{ex[y.d]=(ex[y.d]||0)+y.q;all.push([sup,y.d,(r.codes||[r.base])[0],r.name||'',y.q,unitOf(r)||'',pal(r,y.q),covTo(r,Object.assign({},ex))]);});});
+  all.sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:(+b[4])-(+a[4]));mk(all,COV.mode==='daily'?'All trucks':'PO');
+  if(COV.mode==='daily')[...new Set(all.map(x=>x[1]))].sort().forEach(d=>mk(all.filter(x=>x[1]===d),day(d).replace('/','-')));
+  XLSX.writeFile(wb,'PO_'+sup.replace(/[^A-Za-z0-9]+/g,'_')+'_'+PLANT+'_'+today+'.xlsx');toast('⬇ Excel downloaded');}
 function covSave(){const L=covLines();if(!L||!L.lines.length)return;const s=L.S.s,od=ymdL(new Date()),ts=Date.now();
   withPin(()=>{sheet(`<h2>✅ Save as ordered — ${esc(vName(s.k,s.raw).split(' ·')[0])}</h2>
     <div class="hint">${L.lines.length} item(s). They are saved like 📝 Manual orders: they count as coming and the suggestions recalculate. Type the Yooz PO # if you have it.</div>
