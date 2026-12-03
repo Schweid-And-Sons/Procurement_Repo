@@ -1176,6 +1176,11 @@
   .po-xsug{position:absolute;left:0;top:100%;z-index:60;width:300px;max-height:280px;overflow:auto;background:var(--card,#fff);border:1px solid var(--border,#ccc);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);margin-top:4px}
   .po-xsug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--border,#eee);background:none;padding:10px 12px;font-size:15px;color:inherit}
   .po-xsug button span{display:block;font-size:12px;color:var(--text3,#777);margin-top:2px}
+  @media (pointer:coarse){#po-modal-body input,#po-modal-body textarea,#po-modal-body select,.po-lines input.po-cnt{font-size:16px!important}}
+  @media (pointer:fine){   /* PC: smaller, so the code and its name fit */
+    .po-xcode{width:170px!important;font-size:13px!important;padding:6px 8px!important}
+    .po-xsug{width:340px}.po-xsug button{font-size:13px;padding:7px 10px}.po-xsug button span{font-size:11.5px}
+    .po-extra .po-nm{font-size:11.5px}}
   .po-xs-n{padding:10px 12px;font-size:13px;color:var(--text3,#777)}
   .po-find input{font-size:14px!important;padding:8px 12px!important;height:38px;box-sizing:border-box;}
   .po-find{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;}
@@ -1198,6 +1203,8 @@
     .po-lines td:nth-child(2)::before{text-align:right;}
     .po-lines input.po-cnt{width:calc(100% - 38px)!important;}
     .po-lines td:nth-child(3) input.po-cnt{width:100%!important;}
+    .po-lines td:nth-child(2) input.po-cnt{width:96px!important;}   /* Dec 3: "Ordered?" of a line not on the PO took the whole width and squeezed BOL / Count */
+    .po-xcode{width:100%!important;max-width:220px}.po-xsug{width:min(300px,calc(100vw - 60px))}
     .po-lines .po-nm{max-width:none;}
   }
 </style>
@@ -6413,7 +6420,7 @@ function poVendorOfBase(base){const ls=((loadYooz()||{}).lines||[]).filter(l=>re
 /* Nov 24 (Julian): a PO that was due and nobody knows if it came → "🙈 Dismiss": it leaves "still waiting" and the Next POs
    alerts until someone marks it arrived or cancelled. Shared like the marks (key DIS|PO, kept 21 days). */
 function reoDeleted(){const o=new Set();Object.values(loadReoMarks()).forEach(m=>{if(m&&m.deleted&&m.po)o.add(String(m.po).toUpperCase());});return o;}
-async function poDeleteWms(gkey){const g=poGroups(true).concat(poGroups()).find(x=>x.key===gkey);if(!g)return;
+async function poDeleteWms(gkey){const g=poGroups(true).concat(poGroups()).find(x=>x.key===gkey);if(!g){poDeleteManual(gkey);return;}   // Dec 3: not in Yooz (typed by hand) → delete its report
   const p=prompt('PIN to DELETE '+g.po+' ('+g.vendor+') from the WMS:','');if(p==null)return;if(p!==getPin()){showToast('Wrong PIN','error');return;}
   if(!confirm('Delete '+g.po+' from the WMS?\n\nIt disappears from Receiving and Next POs on every device (its "created" marks too). Yooz / the tracker are not changed. It can be restored for 21 days (Receiving → Earlier POs).'))return;
   const m=loadReoMarks(),P=String(g.po).toUpperCase(),list=[];
@@ -6903,7 +6910,7 @@ function isGhost(r){
 /* Nov 25 (Julian): put a PO back to "To check" (no report) — on every device, through SharePoint */
 /* Dec 3 (Julian): a truck typed by hand (not in Yooz, e.g. a test) couldn't be deleted → removes every delivery of it,
    on every device (same as "Not checked"), and its BOL photos on this device */
-function poDeleteManual(base){try{poDeleteManual0(base);}catch(e){showToast('Could not delete: '+e.message,'error');}}
+function poDeleteManual(base){try{poDeleteManual0(base);}catch(e){alert('Could not open Delete: '+e.message);showToast('Could not delete: '+e.message,'error');}}
 function poDeleteManual0(base){base=baseKeyOf(base);let ds=deliveriesFor(base);
   if(!ds.length){const r=poGetR(base)||poGetR(_poKey||'');if(r)ds=[r];}
   if(!ds.length){showToast('This report was not found on this device — tap ⟳ and try again.','error');return;}const r0=ds[0];
@@ -6935,7 +6942,7 @@ function poDeleteManualGo(){const base=window._poDel;const pin=(document.getElem
   closePoModal();renderPoView(true);showToast('🗑 '+r0.po+' deleted','success');
   if(RECEIVING_FLOW_URL)Promise.all(up.map(t=>poUpload(t))).then(()=>{if(currentView==='po')renderPoView(true);}).catch(e=>poUpErr(e));}
 function poIsManualKey(key){try{const b=baseKeyOf(key);if(poGroups(true).concat(poGroups()).some(g=>g.key===b))return false;
-  const r=poGetR(key);return !!r&&(r.lines||[]).every(l=>l.extra);}catch(e){return false;}}
+  return !!poGetR(key);}catch(e){return false;}}   // Dec 3: not in Yooz = typed by hand (even if 'Ordered' was typed on its lines)
 function poClearReceipt(key){const r=allReceipts()[key];if(!r)return;
   const p=prompt('PIN to put '+r.po+' back to "To check":','');if(p==null)return;if(p!==getPin()){showToast('Wrong PIN','error');return;}
   if(!confirm('Put '+r.po+' ('+r.vendor+') back to "To check"?\n\nThis receiving report is removed on every device. You can check the truck again.'))return;
@@ -8555,7 +8562,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.03i';
+const APP_VERSION='2026.12.03l';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
