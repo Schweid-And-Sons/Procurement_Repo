@@ -1214,6 +1214,13 @@
 .bol-ask .bol-row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:6px;font-size:13px}
 .bol-ask select{max-width:100%;padding:6px 8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
 .bol-src{margin:2px 4px 8px}
+.tc-wrap{max-width:820px;margin:0 auto 14px;padding:0 12px}
+.tc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 10px}.tc-top>div>b{display:block;font-size:17px}.tc-top>div>span{font-size:13px;color:var(--text2)}
+.tc-btns{display:flex;gap:6px;flex-shrink:0}
+.tc-c{background:var(--surface);border:1px solid var(--border);border-left:4px solid #16a34a;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.tc-c.red{border-left-color:#dc2626}.tc-c.amber{border-left-color:#ca8a04}.tc-c.nodata{border-left-color:#94a3b8}
+.tc-h{font-weight:700;font-size:14px}.tc-i{font-size:12.5px;color:var(--text2);margin-top:3px}
+.tc-r{font-size:13px;margin-top:6px;line-height:1.35;word-break:break-word}.tc-r[onclick]{cursor:pointer;text-decoration:underline dotted}
 </style>
 <script>
 
@@ -1285,7 +1292,7 @@ try{
       <button class="nav-btn" onclick="setView('plan')">Daily Plan</button>
       <button class="nav-btn" onclick="setView('po')">Receiving</button>
       <button class="nav-btn" onclick="setView('log')">Log</button>
-      <button class="nav-btn" id="nav-check" onclick="setView('check')">🔎 Check</button>
+      <button class="nav-btn" id="nav-check" onclick="setView('check')">✅ Check</button>
     </div>
     <div class="sidebar-body">
       <div class="stat-grid">
@@ -1393,7 +1400,7 @@ try{
     <button class="bnav-btn" id="bnav-plan" onclick="setView('plan')"><span class="bnav-icon">📅</span>Plan</button>
     <button class="bnav-btn" id="bnav-po" onclick="setView('po')"><span class="bnav-icon">🚚</span>Receive</button>
     <button class="bnav-btn" id="bnav-log" onclick="setView('log')"><span class="bnav-icon">📋</span>Log</button>
-    <button class="bnav-btn" id="bnav-check" onclick="setView('check')"><span class="bnav-icon">🔎</span>Check</button>
+    <button class="bnav-btn" id="bnav-check" onclick="setView('check')"><span class="bnav-icon">✅</span>Check</button>
   </div>
 </nav>
 
@@ -2869,7 +2876,7 @@ function setView(v){
   currentView=v;
   closeSidebar();
   document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('active',['map','items','stats','plan','po','log','check'][i]===v));
-  document.getElementById('view-title').textContent={check:'Check counts',map:'Warehouse Map',items:'Item Inventory',locations:'Location Detail',stats:'Statistics',plan:'Daily Plan',po:'Receiving · Yooz POs',log:'Activity Log'}[v];
+  document.getElementById('view-title').textContent={check:"Today's check",map:'Warehouse Map',items:'Item Inventory',locations:'Location Detail',stats:'Statistics',plan:'Daily Plan',po:'Receiving · Yooz POs',log:'Activity Log'}[v];
   document.getElementById('mode-tabs').classList.toggle('mode-tabs-off',v!=='map');
   
   ['map','items','stats','plan','po','log','check'].forEach(tab=>{
@@ -6309,17 +6316,100 @@ function chkCompute(){try{if(!loadLeadTime())return null;const rows=reorderRows(
     _chk={rows,at:Date.now(),n:rows.length};}catch(e){console.error(e);_chk={rows:[],at:Date.now(),n:0};}
   chkBadge();return _chk.rows;}
 function chkBadge(){const n=_chk.n||0;['nav-check','bnav-check'].forEach(id=>{const b=document.getElementById(id);if(!b)return;
-  const t=id==='nav-check'?'🔎 Check':'<span class="bnav-icon">🔎</span>Check';b.innerHTML=t+(n?` <span class="chk-n">${n}</span>`:'');});}
+  const t=id==='nav-check'?'✅ Check':'<span class="bnav-icon">✅</span>Check';b.innerHTML=t+(n?` <span class="chk-n">${n}</span>`:'');});}
 function chkSetOk(base){const r=(_chk.rows||[]).find(x=>x.base===base);if(!r)return;
   try{const o=JSON.parse(localStorage.getItem(chkOkKey())||'{}');o[base]=r.recount.c;localStorage.setItem(chkOkKey(),JSON.stringify(o));}catch(e){}
   showToast('✓ '+base+': count is right','success');chkCompute();renderCheckView();}
 function chkGo(id){if(!id)return;setView('map');setTimeout(()=>{try{openModal(id);}catch(e){}},120);}
+/* ✅ Today's check: 5 daily checks per plant. Read only — it never changes data or sends messages.
+   tcRun() returns plain JSON ({plant, at, checks:[{id,title,items:[{lv,code,po,text}]}]}) so a future agent
+   (Copilot Studio through a service-account flow) can read the same result the screen shows. */
+const TC_LV={red:3,amber:2,info:1,ok:0};
+function tcPrevWork(d){const x=new Date(d);do{x.setDate(x.getDate()-1);}while(x.getDay()===0||x.getDay()===6);return ymd(x);}
+function tcRun(){const out={plant:currentPlant,at:new Date().toISOString(),app:APP_VERSION,checks:[]};
+  const today=ymd(new Date()),prev=tcPrevWork(new Date()),dayStart=new Date();dayStart.setHours(0,0,0,0);
+  const nm=b=>{const it=ITEMS.find(i=>reoBase(i.code)===b);return it?(it.name||it.box||''):'';};
+  const fmtN=x=>Math.round(x).toLocaleString();
+  let rows=null;try{rows=loadLeadTime()?reorderRows(getItemSummary()):null;}catch(e){rows=null;}
+  // 1) stock vs. the plan, tonight and tomorrow night (open Yooz POs + POs created in Next POs count as coming)
+  {const c={id:'cover',title:'Stock covers the plan (today + tomorrow)',items:[]};
+    if(!rows)c.nodata='Needs the lead-time data — open Next POs once.';
+    else rows.forEach(r=>{const p=r.proj;if(!p||!p.p0)return;
+      const fx=(r.orders||[]).filter(o=>o.fixed);
+      for(let i=0;i<2&&i<p.d.length;i++){const add=fx.reduce((a,o)=>a+(o.dl||[]).filter(x=>x.d<=p.d[i]).reduce((s,x)=>s+(+x.q||0),0),0);
+        const v=p.p0[i]+add;
+        if(v<0){c.items.push({lv:'red',code:r.base,text:`${r.base} ${nm(r.base)}: short ~${fmtN(-v)} by ${i?'tomorrow':'tonight'} — nothing coming in time`});break;}
+        if(r.ss>0&&v<r.ss*0.5){c.items.push({lv:'amber',code:r.base,text:`${r.base} ${nm(r.base)}: ~${fmtN(v)} left ${i?'tomorrow':'tonight'}, under half the cushion (${fmtN(r.ss)})`});break;}}});
+    out.checks.push(c);}
+  // 2) POs due the last work day and today: arrived? registered? BOL?
+  {const c={id:'arrived',title:'POs due yesterday / today arrived and registered',items:[]};
+    let groups=[];try{groups=poGroups();const DEL=reoDeleted();groups=groups.filter(g=>!DEL.has(String(g.po).toUpperCase()));}catch(e){}
+    if(!loadYooz())c.nodata='No Yooz data on this device yet — open Receiving once.';
+    const BM=typeof bolMatch==='function'?bolMatch(groups):{by:{},ask:[],none:[]};
+    const yzRecv=g=>(g.lines.length&&g.lines.every(l=>l.recv))||!!(g.pt&&g.pt.rcv);
+    groups.filter(g=>g.due>=prev&&g.due<=today).forEach(g=>{const s=groupStatus(g.key),b=BM.by[g.key];
+      if(!['pend','late'].includes(s)||yzRecv(g))return;
+      if(b&&b.how!=='prob')c.items.push({lv:'red',po:g.po,due:g.due,text:`${g.po} · ${g.vendor}: BOL is in SharePoint but no receiving report`});
+      else if(g.due<today)c.items.push({lv:'red',po:g.po,due:g.due,text:`${g.po} · ${g.vendor}: due ${fmtDay(g.due)}, not received — did it come?`});
+      else c.items.push({lv:'info',po:g.po,due:g.due,text:`${g.po} · ${g.vendor}: expected today`});});
+    if(BM.ask.length||BM.none.length)c.items.push({lv:'amber',text:`${BM.ask.length+BM.none.length} BOL(s) in SharePoint without a PO identified`});
+    Object.values(allReceipts()).filter(r=>r.due>=prev&&!r.notArrived).forEach(r=>{
+      if(RCV_NOPO.test(String(r.po||'')))c.items.push({lv:'amber',po:r.po,text:`Truck from ${r.vendor||'?'} (${fmtDay(r.due)}) received without a PO number`});
+      else if(!r.photos)c.items.push({lv:'info',po:r.po,text:`${r.po} received without BOL photos`});});
+    out.checks.push(c);}
+  // 3) POs created in Next POs before today that Yooz / the planner still don't show
+  {const c={id:'inyooz',title:'POs created yesterday or earlier are in Yooz',items:[]};
+    const yz=loadYooz();
+    if(yz&&yz.loaded&&new Date(yz.loaded)<new Date(Date.now()-30*3600e3))c.items.push({lv:'amber',text:`Yooz data is from ${new Date(yz.loaded).toLocaleString('en-US',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})} — it didn't refresh last night`});
+    if(!rows)c.nodata='Needs the lead-time data — open Next POs once.';
+    else{const by={};rows.forEach(r=>(r.orders||[]).forEach(o=>{if(!o.fixed||!o.done||o.inYooz||!o.at||new Date(o.at)>=dayStart)return;
+        const k=(o.po||'no PO #')+'|'+(o.vendor||'');(by[k]=by[k]||{po:o.po,vendor:o.vendor,at:o.at,codes:[]}).codes.push(r.base);}));
+      Object.values(by).forEach(x=>c.items.push({lv:'red',po:x.po||'',text:`${x.po?x.po:'PO without number'} · ${x.vendor||'?'} (${x.codes.join(', ')}): marked created ${fmtDay(ymd(new Date(x.at)))}, not in Yooz yet`}));}
+    out.checks.push(c);}
+  // 4) counts that don't add up + today's count saved
+  {const c={id:'counts',title:'Counts make sense',items:[]};
+    const h=loadCntHist(),ds=h&&h.days?Object.keys(h.days).sort():[];
+    if(!ds.length)c.nodata='No saved counts on this device yet.';
+    else if(new Date().getHours()>=10&&ds[ds.length-1]<today)c.items.push({lv:'amber',text:`Today's morning count is not saved yet (last copy ${fmtDay(ds[ds.length-1])})`});
+    if(rows)rows.filter(r=>r.recount&&!chkOk(r)).forEach(r=>{const x=r.recount;
+      c.items.push({lv:'amber',code:r.base,text:`${r.base} ${nm(r.base)}: ${x.why==='up'?'went up with no delivery recorded':x.why==='big'?'dropped much more than its usual use':"didn't move but should have been used"}`});});
+    out.checks.push(c);}
+  // 5) pallets arriving today + tomorrow vs. free spots (floor counts half, like Next POs)
+  {const c={id:'space',title:'Room for what arrives',items:[]};
+    try{const b=getRackFloorBreakdown(),sum=o=>Object.values(o).reduce((a,x)=>({occ:a.occ+x.occ,total:a.total+x.total}),{occ:0,total:0}),rk=sum(b.rackAreas),fl=sum(b.floorAreas);
+      const tot=rk.total+fl.total,free=Math.round(Math.max(0,rk.total-rk.occ)+Math.max(0,fl.total-fl.occ)*0.5);
+      const tmr=ymd(new Date(Date.now()+864e5));let pal=0;
+      poGroups().filter(g=>g.due>=today&&g.due<=tmr&&['pend','late'].includes(groupStatus(g.key))).forEach(g=>g.lines.forEach(l=>{const pk=packFor(l.code,g.vendor);if(pk&&pk.p>0)pal+=Math.ceil((+l.ordered||0)/pk.p);}));
+      if(!tot)c.nodata='No rack / floor areas mapped.';
+      else{const pct=1-free/tot;c.info=`~${free} free spots · ${Math.round(pct*100)}% full · ~${pal} pallet(s) arriving today + tomorrow`;
+        if(pal>free)c.items.push({lv:'red',text:`~${pal} pallets arriving, only ~${free} free spots — check the floor first`});
+        else if(pct>=0.85)c.items.push({lv:'amber',text:`Warehouse ${Math.round(pct*100)}% full — ~${free} free spots`});}}catch(e){c.nodata='Could not read the map.';}
+    out.checks.push(c);}
+  out.checks.forEach(c=>{c.lv=c.nodata&&!c.items.length?'nodata':c.items.reduce((m,i)=>TC_LV[i.lv]>TC_LV[m]?i.lv:m,'ok');});
+  out.red=out.checks.reduce((a,c)=>a+c.items.filter(i=>i.lv==='red').length,0);
+  out.amber=out.checks.reduce((a,c)=>a+c.items.filter(i=>i.lv==='amber').length,0);
+  try{localStorage.setItem('wms_todaycheck_'+currentPlant,JSON.stringify(out));}catch(e){}
+  return out;}
+window.wmsTodaysCheck=tcRun;
+let _tc=null;
+const TC_IC={red:'🔴',amber:'🟡',info:'⚪',ok:'🟢',nodata:'⚪'};
+function tcText(o){return `Today's check · ${o.plant} · ${new Date(o.at).toLocaleString('en-US',{weekday:'short',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})}\n`+
+  o.checks.map(c=>`${TC_IC[c.lv]} ${c.title}${c.nodata&&!c.items.length?' — '+c.nodata:''}${c.info?' — '+c.info:''}`+c.items.filter(i=>i.lv!=='info').map(i=>`\n   ${TC_IC[i.lv]} ${i.text}`).join('')).join('\n');}
+function tcCopy(){if(!_tc)return;const t=tcText(_tc);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>showToast('📋 Copied — paste it in Teams','success')).catch(()=>{prompt('Copy:',t);});}
+function tcHtml(){const o=_tc=tcRun();
+  const sum=o.red||o.amber?`<b style="color:#dc2626">${o.red} 🔴</b> · <b style="color:#ca8a04">${o.amber} 🟡</b>`:'<b style="color:var(--success)">🟢 All good</b>';
+  return `<div class="tc-wrap"><div class="tc-top"><div><b>✅ Today's check · ${currentPlant}</b><span>${sum} · ${new Date(o.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span></div>
+    <div class="tc-btns"><button class="chk-b" onclick="renderCheckView()">⟳</button><button class="chk-b" onclick="tcCopy()">📋 Copy</button></div></div>
+    ${o.checks.map(c=>`<div class="tc-c ${c.lv}"><div class="tc-h">${TC_IC[c.lv]} ${c.title}</div>
+      ${c.info?`<div class="tc-i">${poEsc(c.info)}</div>`:''}${c.nodata&&!c.items.length?`<div class="tc-i">${poEsc(c.nodata)}</div>`:''}
+      ${c.items.map(i=>`<div class="tc-r" ${i.po&&!RCV_NOPO.test(i.po)&&c.id==='arrived'?`onclick="openReceiving('${currentPlant}')"`:i.code&&c.id!=='counts'?`onclick="setView('items')"`:''}>${TC_IC[i.lv]} ${poEsc(i.text)}</div>`).join('')}
+    </div>`).join('')}</div>`;}
 function renderCheckView(){const el=document.getElementById('main-content');
   const h=loadCntHist();if(!h||!h.days||Object.keys(h.days).length<2){
-    el.innerHTML=`<div class="chk-wrap"><div class="po-empty">🔎 Loading the morning counts… (they are saved after 10 AM)</div></div>`;
+    el.innerHTML=tcHtml()+`<div class="chk-wrap"><div class="po-empty">🔎 Loading the morning counts… (they are saved after 10 AM)</div></div>`;
     if(!cntFetch.busy)loadCntHistFromFlow().then(()=>{if(currentView==='check'){chkCompute();renderCheckView();}}).catch(()=>{});return;}
   const rows=(_chk.rows&&Date.now()-_chk.at<5*60e3)?_chk.rows:chkCompute();
-  if(rows==null){el.innerHTML=`<div class="chk-wrap"><div class="po-empty">🔎 Needs the lead-time data first — open Next POs once and come back.</div></div>`;return;}
+  if(rows==null){el.innerHTML=tcHtml()+`<div class="chk-wrap"><div class="po-empty">🔎 Needs the lead-time data first — open Next POs once and come back.</div></div>`;return;}
   const U=b=>{const it=ITEMS.find(i=>i.code===b);return it&&it.unit?' '+it.unit:'';};
   const dd=k=>{const d=new Date(k+'T12:00:00');return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' '+(d.getMonth()+1)+'/'+d.getDate();};
   const card=r=>{const c=r.recount,sh=Math.max(0,Math.round(c.qa-c.exp+c.got)),df=c.qc-sh,u=U(r.base);
@@ -6341,7 +6431,7 @@ function renderCheckView(){const el=document.getElementById('main-content');
       <div class="chk-a"><button class="chk-b ok" onclick="chkSetOk('${poEsc(r.base)}')">✓ The count is right</button>
         ${c.why==='up'?`<button class="chk-b" onclick="openReceiving('${currentPlant}')">🚚 A truck came → Receiving</button>`:''}
         ${r._loc?`<button class="chk-b" onclick="chkGo('${poEsc(r._loc.id)}')">📍 Go to the spot</button>`:''}</div></div>`;};
-  el.innerHTML=`<div class="chk-wrap"><div class="chk-top"><b>🔎 Check counts · ${currentPlant}</b><span>Last count − what should be used + what arrived = what today's count should be. Only the ones that don't add up, in walking order.</span></div>
+  el.innerHTML=tcHtml()+`<div class="chk-wrap"><div class="chk-top"><b>🔎 Check counts · ${currentPlant}</b><span>Last count − what should be used + what arrived = what today's count should be. Only the ones that don't add up, in walking order.</span></div>
     ${rows.length?rows.map(card).join(''):'<div class="po-empty">✓ All counts add up.</div>'}</div>`;}
 /* when the stock really changed last: opening the app on a new day starts the shift and stamps every item with its start time — that is not a count. */
 /* today's count = at least CNT_MIN positions really changed today. Also keeps the last real change BEFORE today: a few moves today don't hide yesterday's use in the estimate. */
@@ -8347,7 +8437,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.03r';
+const APP_VERSION='2026.12.03s';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
