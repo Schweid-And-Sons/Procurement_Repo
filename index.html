@@ -1215,12 +1215,24 @@
 .bol-ask select{max-width:100%;padding:6px 8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
 .bol-src{margin:2px 4px 8px}
 .tc-wrap{max-width:820px;margin:0 auto 14px;padding:0 12px}
-.tc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 10px}.tc-top>div>b{display:block;font-size:17px}.tc-top>div>span{font-size:13px;color:var(--text2)}
+.tc-top{display:flex;align-items:center;gap:12px;margin:12px 0 10px}.tc-tt{flex:1;min-width:0}.tc-tt b{display:block;font-size:17px}.tc-tt span{font-size:12.5px;color:var(--text2)}
+.tc-hero{flex-shrink:0;width:64px;height:64px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;line-height:1}
+.tc-hero b{font-size:26px}.tc-hero span{font-size:9.5px;margin-top:3px;text-align:center;opacity:.95}
+.tc-hero.red{background:linear-gradient(145deg,#ef4444,#b91c1c)}.tc-hero.amber{background:linear-gradient(145deg,#f59e0b,#b45309)}.tc-hero.ok{background:linear-gradient(145deg,#22c55e,#15803d)}
 .tc-btns{display:flex;gap:6px;flex-shrink:0}
-.tc-c{background:var(--surface);border:1px solid var(--border);border-left:4px solid #16a34a;border-radius:14px;padding:10px 12px;margin-bottom:8px}
-.tc-c.red{border-left-color:#dc2626}.tc-c.amber{border-left-color:#ca8a04}.tc-c.nodata{border-left-color:#94a3b8}
-.tc-h{font-weight:700;font-size:14px}.tc-i{font-size:12.5px;color:var(--text2);margin-top:3px}
-.tc-r{font-size:13px;margin-top:6px;line-height:1.35;word-break:break-word}.tc-r[onclick]{cursor:pointer;text-decoration:underline dotted}
+.tc-c{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:10px 12px 6px;margin-bottom:8px}
+.tc-h{font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;margin-bottom:4px}.tc-h em{font-style:normal;font-size:11px;background:var(--border);border-radius:9px;padding:1px 7px;margin-left:auto}
+.tc-c.red .tc-h em{background:#fee2e2;color:#b91c1c}.tc-c.amber .tc-h em{background:#fef3c7;color:#92400e}
+.tc-r{display:flex;align-items:center;gap:10px;padding:8px 0 8px 10px;border-top:1px solid var(--border);border-left:3px solid transparent;margin-left:-2px}
+.tc-r.red{border-left-color:#dc2626}.tc-r.amber{border-left-color:#ca8a04}.tc-r.info{border-left-color:#94a3b8}
+.tc-rt{flex:1;min-width:0}.tc-rt b{display:block;font-size:13.5px;line-height:1.3;word-break:break-word}.tc-rt span{display:block;font-size:12px;color:var(--text2);margin-top:2px;word-break:break-word}
+.tc-go{flex-shrink:0;border:1px solid var(--primary,#2563eb);color:var(--primary,#2563eb);background:transparent;border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:600;cursor:pointer;min-height:36px}
+.tc-i{font-size:12px;color:var(--text2);padding:6px 0 4px;border-top:1px dashed var(--border)}
+.tc-ok{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:6px 12px;margin-bottom:8px}
+.tc-okr{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;color:var(--text2);flex-wrap:wrap}.tc-okr+.tc-okr{border-top:1px solid var(--border)}
+.tc-pill{font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:#dcfce7;color:#166534;white-space:nowrap}.tc-pill.nodata{background:var(--border);color:var(--text2)}
+.tc-meter{height:6px;border-radius:4px;background:var(--border);overflow:hidden;margin:2px 0 6px}.tc-meter i{display:block;height:100%}
+.tc-meter i.ok{background:#22c55e}.tc-meter i.amber{background:#eab308}.tc-meter i.orange{background:#f97316}.tc-meter i.red{background:#dc2626}
 </style>
 <script>
 
@@ -4161,7 +4173,7 @@ function reorderRows(summary){
   // 🚫 no production that day (Settings, Saturday 11/28 cancelled): its plan moves to the next work day
   const NOP=new Set(cfg.noProd||[]);NOP.forEach(k=>planWork.delete(k));
   const isWork=k=>{if(NOP.has(k))return false;if(planWork.has(k))return true;const d=new Date(k+'T12:00:00'),w=d.getDay();return w>0&&w<6&&!hol.has(k);};
-  const invUse=b=>{if(!ch||!ch.days)return null;const ds=Object.keys(ch.days).sort();if(ds.length<2)return null;
+  const invUse=(b,kind)=>{if(!ch||!ch.days)return null;const ds=Object.keys(ch.days).sort();if(ds.length<2)return null;
     let used=0,wd=0,n=0,skip=0;
     for(let i=1;i<ds.length;i++){const a=ds[i-1],c=ds[i];
       let w=0;for(let d=new Date(a+'T12:00:00');ymd(d)<c;d.setDate(d.getDate()+1))if(isWork(ymd(d)))w++;
@@ -4172,6 +4184,10 @@ function reorderRows(summary){
       // too high when the truck entered the count on another day
       const u=qa-qc;if(u<0||got>0){skip++;continue;}
       used+=u;wd+=w;n++;}
+    // count-based items (patty paper, film, bags…): only the stretches. A count that went up = a delivery → that stretch
+    // is left out of the average. The balance below would put those days back in and hide the use when a delivery
+    // isn't in Yooz (P2000: ~2.6/day vs ~20 real).
+    if(kind==='inv'){if(n<2||wd<2)return null;return {rate:used/wd,used,days:wd,pairs:n,skip,from:ds[0],to:ds[ds.length-1],st:used/wd,bal:null,rcvAll:0,wAll:0,how:'stretches'};}
     if(n<3||wd<3)return null;                                 // not enough mornings yet → the old way
     // BALANCE of the whole period: first count − last count + everything received in Yooz, over the working days.
     // Pallets taken to the line before a count and brought back later (count down, then up) cancel out here, while
@@ -4332,7 +4348,7 @@ function reorderRows(summary){
     const staleLate=(inc[f.base]||[]).filter(x=>x.stale);
     const open=coming.reduce((a,x)=>a+x.qty,0);
     const y12=(USE12[currentPlant]||{})[f.base]||0,y12day=/^(BX|T2)/.test(f.base)?y12/365:0;
-    const iu=kind!=='box'?invUse(f.base):null;                       // trays and the rest: what goes down in the counts
+    const iu=kind!=='box'?invUse(f.base,kind):null;                       // trays and the rest: what goes down in the counts
     // rate = per CALENDAR day (dem turns it into rate × 7/5 on each work day). The counts give use per WORKING day,
     // so × 5/7 here
     let rate=iu?iu.rate*5/7:(hist>0?hist:(ptot>0?ptot/H:y12day));         // after the plan ends: what we usually use
@@ -4369,9 +4385,15 @@ function reorderRows(summary){
           const mvT=(window.REO_MOVED||{})[f.base];if(useLive&&mvT&&mvT>after)after=mvT;   // received after the base (not put away in it yet)
           try{Object.values(allReceipts()).forEach(x=>{if(x.notArrived||rcvInCnt(x)||String(x.ts||'')<=after)return;
             (x.lines||[]).forEach(l=>{if(reoBase(l.code)!==f.base)return;const q=l.counted!=null?+l.counted:l.bol!=null?+l.bol:0;if(q>0)got+=toUnits(l.code,q);});});}catch(e){}
-          const used=Math.min(real+got,Math.max(0,rW*w));
+          // boxes: the days Power BI already has (Settings → 📊 Power BI box use) are the REAL use, not the plan.
+          // The file is a total for its range → per work day of the file × the work days it covers here.
+          const PB=cfg.pbiBox;let pb=null;
+          if(kind==='box'&&PB&&PB.codes&&PB.days>0){let cov=0;for(let d=new Date(from+'T12:00:00');ymd(d)<ymd(today);d.setDate(d.getDate()+1)){const k2=ymd(d);if(isWork(k2)&&k2>=PB.from&&k2<=PB.to)cov++;}
+            if(cov){const q=Object.entries(PB.codes).reduce((a,[c,v])=>reoBase(c)===f.base?a+(+v||0):a,0);pb={cov,q:q*Math.min(cov,PB.days)/PB.days,from:PB.from,to:PB.to,prorated:cov<PB.days};}}
+          const used=Math.min(real+got,Math.max(0,(pb?pb.q:0)+rW*Math.max(0,w-(pb?pb.cov:0))));
           est={real,at:from,days:w,used:Math.round(used),got:Math.round(got),live:f.stock,hand:ov!=null,base:useLive?'screen':'copy',
-            src:kind==='box'?"Production Plan":kind==='tray'?(pbT?"Line 22/23 + Power BI":"Production Plan / Line 22-23"):'usual use'};
+            pb:pb?{days:pb.cov,used:Math.round(pb.q),from:pb.from,to:pb.to,prorated:pb.prorated}:null,
+            src:kind==='box'?(pb?(pb.cov>=w?'Power BI (real use)':`Power BI ${pb.cov} day${pb.cov>1?'s':''} + Production Plan ${w-pb.cov}`):"Production Plan"):kind==='tray'?(pbT?"Line 22/23 + Power BI":"Production Plan / Line 22-23"):'usual use'};
           f.stock=Math.max(0,Math.round(real-used+got));}}}
     // ⏱ After 9am: once the After shift starts, the screen is for the day's control (boxes sent to production
     // go down there) and today's plan already counts that use → the order uses today's BEFORE 9AM copy + what Receiving
@@ -6313,102 +6335,121 @@ function chkOkKey(){return 'reo_cntok_'+currentPlant;}
 function chkOk(r){try{const o=JSON.parse(localStorage.getItem(chkOkKey())||'{}');return !!(r.recount&&o[r.base]===r.recount.c);}catch(e){return false;}}
 function chkCompute(){try{if(!loadLeadTime())return null;const rows=reorderRows(getItemSummary()).filter(r=>r.recount&&!chkOk(r));
     const L=reoLocs();rows.forEach(r=>r._loc=L[r.base]||null);rows.sort((a,b)=>(a._loc?a._loc.k:9e9)-(b._loc?b._loc.k:9e9));
-    _chk={rows,at:Date.now(),n:rows.length};}catch(e){console.error(e);_chk={rows:[],at:Date.now(),n:0};}
+    _chk={rows,at:Date.now(),n:rows.length,plant:currentPlant};}catch(e){console.error(e);_chk={rows:[],at:Date.now(),n:0,plant:currentPlant};}
   chkBadge();return _chk.rows;}
-function chkBadge(){const n=_chk.n||0;['nav-check','bnav-check'].forEach(id=>{const b=document.getElementById(id);if(!b)return;
+function chkBadge(){const n=_chk.plant===currentPlant?(_chk.n||0):0;['nav-check','bnav-check'].forEach(id=>{const b=document.getElementById(id);if(!b)return;
   const t=id==='nav-check'?'✅ Check':'<span class="bnav-icon">✅</span>Check';b.innerHTML=t+(n?` <span class="chk-n">${n}</span>`:'');});}
 function chkSetOk(base){const r=(_chk.rows||[]).find(x=>x.base===base);if(!r)return;
   try{const o=JSON.parse(localStorage.getItem(chkOkKey())||'{}');o[base]=r.recount.c;localStorage.setItem(chkOkKey(),JSON.stringify(o));}catch(e){}
   showToast('✓ '+base+': count is right','success');chkCompute();renderCheckView();}
 function chkGo(id){if(!id)return;setView('map');setTimeout(()=>{try{openModal(id);}catch(e){}},120);}
 /* ✅ Today's check: 5 daily checks per plant. Read only — it never changes data or sends messages.
-   tcRun() returns plain JSON ({plant, at, checks:[{id,title,items:[{lv,code,po,text}]}]}) so a future agent
+   tcRun() returns plain JSON ({plant, at, checks:[{id,title,lv,items:[{lv,main,sub,text,code,po,act}]}]}) so a future agent
    (Copilot Studio through a service-account flow) can read the same result the screen shows. */
 const TC_LV={red:3,amber:2,info:1,ok:0};
 function tcPrevWork(d){const x=new Date(d);do{x.setDate(x.getDate()-1);}while(x.getDay()===0||x.getDay()===6);return ymd(x);}
 function tcRun(){const out={plant:currentPlant,at:new Date().toISOString(),app:APP_VERSION,checks:[]};
   const today=ymd(new Date()),prev=tcPrevWork(new Date()),dayStart=new Date();dayStart.setHours(0,0,0,0);
-  const nm=b=>{const it=ITEMS.find(i=>reoBase(i.code)===b);return it?(it.name||it.box||''):'';};
-  const fmtN=x=>Math.round(x).toLocaleString();
+  const nm=b=>{const it=ITEMS.find(i=>reoBase(i.code)===b);return it?(it.name||''):'';};
+  const N=x=>Math.round(x).toLocaleString();
+  const I=(lv,main,sub,o)=>Object.assign({lv,main,sub,text:main+(sub?' — '+sub:'')},o||{});
+  const ACT_RCV={label:'🚚 Receiving',go:'rcv'},ACT_REO={label:'📦 Next POs',go:'reo'},ACT_CNT={label:'↓ See the counts',go:'cnt'};
   let rows=null;try{rows=loadLeadTime()?reorderRows(getItemSummary()):null;}catch(e){rows=null;}
-  // 1) stock vs. the plan, tonight and tomorrow night (open Yooz POs + POs created in Next POs count as coming)
-  {const c={id:'cover',title:'Stock covers the plan (today + tomorrow)',items:[]};
-    if(!rows)c.nodata='Needs the lead-time data — open Next POs once.';
-    else rows.forEach(r=>{const p=r.proj;if(!p||!p.p0)return;
-      const fx=(r.orders||[]).filter(o=>o.fixed);
-      for(let i=0;i<2&&i<p.d.length;i++){const add=fx.reduce((a,o)=>a+(o.dl||[]).filter(x=>x.d<=p.d[i]).reduce((s,x)=>s+(+x.q||0),0),0);
-        const v=p.p0[i]+add;
-        if(v<0){c.items.push({lv:'red',code:r.base,text:`${r.base} ${nm(r.base)}: short ~${fmtN(-v)} by ${i?'tomorrow':'tonight'} — nothing coming in time`});break;}
-        if(r.ss>0&&v<r.ss*0.5){c.items.push({lv:'amber',code:r.base,text:`${r.base} ${nm(r.base)}: ~${fmtN(v)} left ${i?'tomorrow':'tonight'}, under half the cushion (${fmtN(r.ss)})`});break;}}});
+  // 1) stock vs. the plan tonight and tomorrow night (open Yooz POs + POs created in Next POs count as coming)
+  {const c={id:'cover',title:'Stock for the plan',items:[]};
+    if(!rows)c.nodata='Open Next POs once to load lead times.';
+    else rows.forEach(r=>{const p=r.proj;if(!p||!p.p0)return;const fx=(r.orders||[]).filter(o=>o.fixed);
+      for(let i=0;i<2&&i<p.d.length;i++){const v=p.p0[i]+fx.reduce((a,o)=>a+(o.dl||[]).filter(x=>x.d<=p.d[i]).reduce((s,x)=>s+(+x.q||0),0),0);
+        const when=i?'tomorrow':'tonight';
+        if(v<0){c.items.push(I('red',`${r.base} short ~${N(-v)} ${when}`,`${nm(r.base)} · nothing arrives in time`,{code:r.base,act:ACT_REO}));break;}
+        if(r.ss>0&&v<r.ss*0.5){c.items.push(I('amber',`${r.base} low ${when}: ~${N(v)} left`,`${nm(r.base)} · under half the cushion (${N(r.ss)})`,{code:r.base,act:ACT_REO}));break;}}});
+    if(rows&&!c.items.length)c.okTxt='Every item in the plan is covered tonight and tomorrow.';
     out.checks.push(c);}
-  // 2) POs due the last work day and today: arrived? registered? BOL?
-  {const c={id:'arrived',title:'POs due yesterday / today arrived and registered',items:[]};
+  // 2) POs due the last work day and today
+  {const c={id:'arrived',title:'Deliveries',items:[]};
     let groups=[];try{groups=poGroups();const DEL=reoDeleted();groups=groups.filter(g=>!DEL.has(String(g.po).toUpperCase()));}catch(e){}
-    if(!loadYooz())c.nodata='No Yooz data on this device yet — open Receiving once.';
+    if(!loadYooz())c.nodata='Open Receiving once to load the POs.';
     const BM=typeof bolMatch==='function'?bolMatch(groups):{by:{},ask:[],none:[]};
     const yzRecv=g=>(g.lines.length&&g.lines.every(l=>l.recv))||!!(g.pt&&g.pt.rcv);
+    let exp=[];
     groups.filter(g=>g.due>=prev&&g.due<=today).forEach(g=>{const s=groupStatus(g.key),b=BM.by[g.key];
       if(!['pend','late'].includes(s)||yzRecv(g))return;
-      if(b&&b.how!=='prob')c.items.push({lv:'red',po:g.po,due:g.due,text:`${g.po} · ${g.vendor}: BOL is in SharePoint but no receiving report`});
-      else if(g.due<today)c.items.push({lv:'red',po:g.po,due:g.due,text:`${g.po} · ${g.vendor}: due ${fmtDay(g.due)}, not received — did it come?`});
-      else c.items.push({lv:'info',po:g.po,due:g.due,text:`${g.po} · ${g.vendor}: expected today`});});
-    if(BM.ask.length||BM.none.length)c.items.push({lv:'amber',text:`${BM.ask.length+BM.none.length} BOL(s) in SharePoint without a PO identified`});
+      if(b&&b.how!=='prob')c.items.push(I('red',`${g.po} has a BOL but no receiving report`,`${g.vendor} · due ${fmtDay(g.due)}`,{po:g.po,act:ACT_RCV}));
+      else if(g.due<today)c.items.push(I('red',`${g.po} not received`,`${g.vendor} · was due ${fmtDay(g.due)} — did it come?`,{po:g.po,act:ACT_RCV}));
+      else exp.push(g);});
+    if(BM.ask.length+BM.none.length)c.items.push(I('amber',`${BM.ask.length+BM.none.length} BOL(s) without a PO`,'In SharePoint — pick the PO in Receiving',{act:ACT_RCV}));
+    let noPhoto=0;
     Object.values(allReceipts()).filter(r=>r.due>=prev&&!r.notArrived).forEach(r=>{
-      if(RCV_NOPO.test(String(r.po||'')))c.items.push({lv:'amber',po:r.po,text:`Truck from ${r.vendor||'?'} (${fmtDay(r.due)}) received without a PO number`});
-      else if(!r.photos)c.items.push({lv:'info',po:r.po,text:`${r.po} received without BOL photos`});});
+      if(RCV_NOPO.test(String(r.po||'')))c.items.push(I('amber',`Truck from ${r.vendor||'?'} without a PO number`,`Received ${fmtDay(r.due)} — assign the PO`,{po:r.po,act:ACT_RCV}));
+      else if(!r.photos)noPhoto++;});
+    if(noPhoto)c.items.push(I('info',`${noPhoto} receipt(s) without BOL photos`,'Add them from the receiving report',{act:ACT_RCV}));
+    if(exp.length)c.info=`${exp.length} PO(s) expected today: ${exp.map(g=>g.po.replace(/^YZ-\d+-/,'')+' '+String(g.vendor).split(' ')[0]).join(' · ')}`;
+    if(!c.items.length&&!c.nodata)c.okTxt='Everything due yesterday is received.';
     out.checks.push(c);}
-  // 3) POs created in Next POs before today that Yooz / the planner still don't show
-  {const c={id:'inyooz',title:'POs created yesterday or earlier are in Yooz',items:[]};
+  // 3) POs created before today that Yooz still doesn't show
+  {const c={id:'inyooz',title:'POs in Yooz',items:[]};
     const yz=loadYooz();
-    if(yz&&yz.loaded&&new Date(yz.loaded)<new Date(Date.now()-30*3600e3))c.items.push({lv:'amber',text:`Yooz data is from ${new Date(yz.loaded).toLocaleString('en-US',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})} — it didn't refresh last night`});
-    if(!rows)c.nodata='Needs the lead-time data — open Next POs once.';
+    if(yz&&yz.loaded&&new Date(yz.loaded)<new Date(Date.now()-30*3600e3))c.items.push(I('amber',"Yooz data didn't refresh last night",`Last data: ${new Date(yz.loaded).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})}`));
+    if(!rows)c.nodata='Open Next POs once to load lead times.';
     else{const by={};rows.forEach(r=>(r.orders||[]).forEach(o=>{if(!o.fixed||!o.done||o.inYooz||!o.at||new Date(o.at)>=dayStart)return;
         const k=(o.po||'no PO #')+'|'+(o.vendor||'');(by[k]=by[k]||{po:o.po,vendor:o.vendor,at:o.at,codes:[]}).codes.push(r.base);}));
-      Object.values(by).forEach(x=>c.items.push({lv:'red',po:x.po||'',text:`${x.po?x.po:'PO without number'} · ${x.vendor||'?'} (${x.codes.join(', ')}): marked created ${fmtDay(ymd(new Date(x.at)))}, not in Yooz yet`}));}
+      Object.values(by).forEach(x=>c.items.push(I('red',`${x.po||'PO without number'} not in Yooz`,`${x.vendor||'?'} · ${x.codes.join(', ')} · created ${fmtDay(ymd(new Date(x.at)))}`,{po:x.po||'',act:ACT_REO})));}
+    if(!c.items.length&&!c.nodata)c.okTxt='Every PO created before today is in Yooz.';
     out.checks.push(c);}
-  // 4) counts that don't add up + today's count saved
-  {const c={id:'counts',title:'Counts make sense',items:[]};
+  // 4) the morning count: saved today? how many items don't add up (details stay in the cards below)
+  {const c={id:'counts',title:'Morning count',items:[]};
     const h=loadCntHist(),ds=h&&h.days?Object.keys(h.days).sort():[];
     if(!ds.length)c.nodata='No saved counts on this device yet.';
-    else if(new Date().getHours()>=10&&ds[ds.length-1]<today)c.items.push({lv:'amber',text:`Today's morning count is not saved yet (last copy ${fmtDay(ds[ds.length-1])})`});
-    if(rows)rows.filter(r=>r.recount&&!chkOk(r)).forEach(r=>{const x=r.recount;
-      c.items.push({lv:'amber',code:r.base,text:`${r.base} ${nm(r.base)}: ${x.why==='up'?'went up with no delivery recorded':x.why==='big'?'dropped much more than its usual use':"didn't move but should have been used"}`});});
+    else if(new Date().getHours()>=10&&ds[ds.length-1]<today)c.items.push(I('amber',"Today's count is not saved",`Last copy ${fmtDay(ds[ds.length-1])}`));
+    if(ds.length&&!reoCntDone()){const last=ds.filter(k=>k<today).pop(),PB=(loadReoCfg()||{}).pbiBox;
+      if(last){const to=prev;if(!(PB&&PB.from<=last&&PB.to>=to))c.items.push(I('amber','No count today — load the Power BI box use',`From ${fmtDay(last)} to ${fmtDay(to)} · Next POs → 📐 No count today`,{act:ACT_REO}));}}
+    if(rows){const bad=rows.filter(r=>r.recount&&!chkOk(r)),k={up:0,big:0,same:0};bad.forEach(r=>k[r.recount.why]=(k[r.recount.why]||0)+1);
+      if(bad.length)c.items.push(I('amber',`${bad.length} item(s) don't add up`,[k.up&&`${k.up} went up with no delivery`,k.big&&`${k.big} dropped too much`,k.same&&`${k.same} didn't move`].filter(Boolean).join(' · '),{act:ACT_CNT,codes:bad.map(r=>r.base)}));}
+    if(!c.items.length&&!c.nodata)c.okTxt='Saved today and every count adds up.';
     out.checks.push(c);}
   // 5) pallets arriving today + tomorrow vs. free spots (floor counts half, like Next POs)
-  {const c={id:'space',title:'Room for what arrives',items:[]};
+  {const c={id:'space',title:'Space',items:[]};
     try{const b=getRackFloorBreakdown(),sum=o=>Object.values(o).reduce((a,x)=>({occ:a.occ+x.occ,total:a.total+x.total}),{occ:0,total:0}),rk=sum(b.rackAreas),fl=sum(b.floorAreas);
       const tot=rk.total+fl.total,free=Math.round(Math.max(0,rk.total-rk.occ)+Math.max(0,fl.total-fl.occ)*0.5);
       const tmr=ymd(new Date(Date.now()+864e5));let pal=0;
       poGroups().filter(g=>g.due>=today&&g.due<=tmr&&['pend','late'].includes(groupStatus(g.key))).forEach(g=>g.lines.forEach(l=>{const pk=packFor(l.code,g.vendor);if(pk&&pk.p>0)pal+=Math.ceil((+l.ordered||0)/pk.p);}));
       if(!tot)c.nodata='No rack / floor areas mapped.';
-      else{const pct=1-free/tot;c.info=`~${free} free spots · ${Math.round(pct*100)}% full · ~${pal} pallet(s) arriving today + tomorrow`;
-        if(pal>free)c.items.push({lv:'red',text:`~${pal} pallets arriving, only ~${free} free spots — check the floor first`});
-        else if(pct>=0.85)c.items.push({lv:'amber',text:`Warehouse ${Math.round(pct*100)}% full — ~${free} free spots`});}}catch(e){c.nodata='Could not read the map.';}
+      else{const pct=Math.round((1-free/tot)*100);c.meter={pct,free,pal};
+        if(pal>free)c.items.push(I('red',`${pal} pallets coming, ${free} free spots`,'Make room before the trucks arrive'));
+        else if(pct>=85)c.items.push(I('amber',`Warehouse ${pct}% full`,`${free} free spots · ${pal} pallet(s) coming`));
+        else c.okTxt=`${free} free spots · ${pal} pallet(s) coming today + tomorrow`;}}catch(e){c.nodata='Could not read the map.';}
     out.checks.push(c);}
-  out.checks.forEach(c=>{c.lv=c.nodata&&!c.items.length?'nodata':c.items.reduce((m,i)=>TC_LV[i.lv]>TC_LV[m]?i.lv:m,'ok');});
+  out.checks.forEach(c=>{c.items.sort((a,b)=>TC_LV[b.lv]-TC_LV[a.lv]);c.lv=c.nodata&&!c.items.length?'nodata':c.items.reduce((m,i)=>TC_LV[i.lv]>TC_LV[m]?i.lv:m,'ok');});
   out.red=out.checks.reduce((a,c)=>a+c.items.filter(i=>i.lv==='red').length,0);
   out.amber=out.checks.reduce((a,c)=>a+c.items.filter(i=>i.lv==='amber').length,0);
   try{localStorage.setItem('wms_todaycheck_'+currentPlant,JSON.stringify(out));}catch(e){}
   return out;}
 window.wmsTodaysCheck=tcRun;
 let _tc=null;
-const TC_IC={red:'🔴',amber:'🟡',info:'⚪',ok:'🟢',nodata:'⚪'};
+const TC_IC={red:'🔴',amber:'🟡',info:'⚪',ok:'🟢',nodata:'⚪'},TC_EM={cover:'📦',arrived:'🚚',inyooz:'🧾',counts:'🔢',space:'🏬'};
 function tcText(o){return `Today's check · ${o.plant} · ${new Date(o.at).toLocaleString('en-US',{weekday:'short',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})}\n`+
-  o.checks.map(c=>`${TC_IC[c.lv]} ${c.title}${c.nodata&&!c.items.length?' — '+c.nodata:''}${c.info?' — '+c.info:''}`+c.items.filter(i=>i.lv!=='info').map(i=>`\n   ${TC_IC[i.lv]} ${i.text}`).join('')).join('\n');}
+  o.checks.map(c=>`${TC_IC[c.lv]} ${c.title}${c.items.length?'':' — '+(c.nodata||c.okTxt||'OK')}`+c.items.filter(i=>i.lv!=='info').map(i=>`\n   • ${i.text}`).join('')).join('\n');}
 function tcCopy(){if(!_tc)return;const t=tcText(_tc);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>showToast('📋 Copied — paste it in Teams','success')).catch(()=>{prompt('Copy:',t);});}
+function tcGo(g){if(g==='rcv')openReceiving(currentPlant);else if(g==='reo')location.href='reorder.html?plant='+currentPlant;
+  else if(g==='cnt'){const e=document.querySelector('.chk-wrap .chk-top');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});}}
 function tcHtml(){const o=_tc=tcRun();
-  const sum=o.red||o.amber?`<b style="color:#dc2626">${o.red} 🔴</b> · <b style="color:#ca8a04">${o.amber} 🟡</b>`:'<b style="color:var(--success)">🟢 All good</b>';
-  return `<div class="tc-wrap"><div class="tc-top"><div><b>✅ Today's check · ${currentPlant}</b><span>${sum} · ${new Date(o.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span></div>
-    <div class="tc-btns"><button class="chk-b" onclick="renderCheckView()">⟳</button><button class="chk-b" onclick="tcCopy()">📋 Copy</button></div></div>
-    ${o.checks.map(c=>`<div class="tc-c ${c.lv}"><div class="tc-h">${TC_IC[c.lv]} ${c.title}</div>
-      ${c.info?`<div class="tc-i">${poEsc(c.info)}</div>`:''}${c.nodata&&!c.items.length?`<div class="tc-i">${poEsc(c.nodata)}</div>`:''}
-      ${c.items.map(i=>`<div class="tc-r" ${i.po&&!RCV_NOPO.test(i.po)&&c.id==='arrived'?`onclick="openReceiving('${currentPlant}')"`:i.code&&c.id!=='counts'?`onclick="setView('items')"`:''}>${TC_IC[i.lv]} ${poEsc(i.text)}</div>`).join('')}
-    </div>`).join('')}</div>`;}
+  const bad=o.checks.filter(c=>c.items.length),ok=o.checks.filter(c=>!c.items.length);
+  const hero=o.red?`<div class="tc-hero red"><b>${o.red}</b><span>to fix today</span></div>`:o.amber?`<div class="tc-hero amber"><b>${o.amber}</b><span>to look at</span></div>`:`<div class="tc-hero ok"><b>✓</b><span>All good</span></div>`;
+  const pill=c=>`<span class="tc-pill ${c.lv}">${TC_EM[c.id]} ${c.title}</span>`;
+  const row=i=>`<div class="tc-r ${i.lv}"><div class="tc-rt"><b>${poEsc(i.main)}</b>${i.sub?`<span>${poEsc(i.sub)}</span>`:''}</div>${i.act?`<button class="tc-go" onclick="tcGo('${i.act.go}')">${i.act.label}</button>`:''}</div>`;
+  const meter=c=>c.meter?`<div class="tc-meter"><i style="width:${Math.min(100,c.meter.pct)}%" class="${c.meter.pct>=95?'red':c.meter.pct>=85?'orange':c.meter.pct>=70?'amber':'ok'}"></i></div>`:'';
+  return `<div class="tc-wrap">
+    <div class="tc-top">${hero}<div class="tc-tt"><b>Today's check · ${currentPlant}</b><span>${new Date(o.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})} · ${o.red} 🔴 · ${o.amber} 🟡</span></div>
+      <div class="tc-btns"><button class="chk-b" onclick="renderCheckView()" title="Check again">⟳</button><button class="chk-b" onclick="tcCopy()">📋 Copy</button></div></div>
+    ${bad.map(c=>`<div class="tc-c ${c.lv}"><div class="tc-h">${TC_EM[c.id]} ${c.title}<em>${c.items.filter(i=>i.lv!=='info').length||''}</em></div>${meter(c)}
+      ${c.items.map(row).join('')}${c.info?`<div class="tc-i">${poEsc(c.info)}</div>`:''}</div>`).join('')}
+    ${ok.length?`<div class="tc-ok">${ok.map(c=>`<div class="tc-okr">${pill(c)}<span>${poEsc(c.nodata||c.okTxt||'OK')}${c.info?' · '+poEsc(c.info):''}</span></div>${c.id==='space'?meter(c):''}`).join('')}</div>`:''}
+  </div>`;}
 function renderCheckView(){const el=document.getElementById('main-content');
   const h=loadCntHist();if(!h||!h.days||Object.keys(h.days).length<2){
     el.innerHTML=tcHtml()+`<div class="chk-wrap"><div class="po-empty">🔎 Loading the morning counts… (they are saved after 10 AM)</div></div>`;
     if(!cntFetch.busy)loadCntHistFromFlow().then(()=>{if(currentView==='check'){chkCompute();renderCheckView();}}).catch(()=>{});return;}
-  const rows=(_chk.rows&&Date.now()-_chk.at<5*60e3)?_chk.rows:chkCompute();
+  const rows=(_chk.rows&&_chk.plant===currentPlant&&Date.now()-_chk.at<5*60e3)?_chk.rows:chkCompute();
   if(rows==null){el.innerHTML=tcHtml()+`<div class="chk-wrap"><div class="po-empty">🔎 Needs the lead-time data first — open Next POs once and come back.</div></div>`;return;}
   const U=b=>{const it=ITEMS.find(i=>i.code===b);return it&&it.unit?' '+it.unit:'';};
   const dd=k=>{const d=new Date(k+'T12:00:00');return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' '+(d.getMonth()+1)+'/'+d.getDate();};
@@ -6617,7 +6658,7 @@ function renderPoSyncLine(){const el=document.getElementById('po-sync');if(el)el
 /* 📄 BOLs in SharePoint: the flow WMS_BOL_List returns the file names of a BOL month folder (names only, the PDFs are not opened).
    NJ names carry the PO → exact match. GA names are usually "date supplier.pdf" → probable PO by supplier and date (±2 days), confirmed with one tap.
    A BOL is a sign the truck came; quantities still come from Receiving and the count. */
-const BOL_LIST_URL='';   // ☁️ flow "WMS_BOL_List" — empty = feature hidden
+const BOL_LIST_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/30/workflows/407dd2eb0b3f4dbb9bb2e6719ab214e5/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=ikfb9WH9D1uIPSHNEBAgw17GcOhTkea4inOc42O9aUk';   // ☁️ flow "WMS_BOL_List" — empty = feature hidden
 const BOL_LIST_KEY=p=>'wms_bol_list_'+p,BOL_OK_KEY='wms_bol_confirm';
 let _bolListAt={},_bolListBusy=false;
 function bolListLoad(p){try{return JSON.parse(localStorage.getItem(BOL_LIST_KEY(p||currentPlant)))||null;}catch(e){return null;}}
@@ -8437,7 +8478,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.03s';
+const APP_VERSION='2026.12.04d';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){

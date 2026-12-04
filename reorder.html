@@ -309,13 +309,16 @@
 .o-row.tk{background:rgba(22,163,74,.08);border-radius:8px}
 .o-cov{color:#15803d}
 .o-how{border:0;background:rgba(0,122,255,.10);color:var(--accent,#007aff);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:600;margin-left:4px}
+.pbb{margin:0 6px 10px;padding:10px 12px;border-radius:14px;border:1px solid #f5c26b;background:rgba(245,158,11,.08);font-size:13.5px;line-height:1.4}
+.pbb.ok{border-color:#86efac;background:rgba(34,197,94,.08);display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.row2>input{min-width:0;width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
 <script>(function(){try{if(localStorage.getItem('wms_theme')==='dark')document.documentElement.classList.add('theme-dark');}catch(e){}})();</script>
 <div class="strip"><div>🛒 <b id="plant-name">NEW JERSEY</b><span class="sub">· Next POs</span></div><span class="tb-right"><button class="tb-btn theme-mini" onclick="toggleThemeMini(event)" title="Night mode">🌙</button><a class="tb-btn" id="plant-switch" href="#" title="Switch plant">⇄</a><a class="tb-btn" href="index.html?menu=1" title="Main menu">⌂ Menu</a></span></div>
 <div class="wrap">
-  <div class="head"><h1>Next POs <span class="ver">v 2026.12.03f</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
+  <div class="head"><h1>Next POs <span class="ver">v 2026.12.04a</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
   <div class="views"><button id="v-pos" class="vw on" onclick="setView('pos')">🛒 Orders</button><button id="v-tdy" class="vw" onclick="setView('tdy')">📝 Today's orders</button><button id="v-chg" class="vw" onclick="setView('chg')">🔄 Changes</button></div>
   <div class="status" id="status">Checking stock, plan and Yooz…</div>
   <div id="body"><div class="loading"><div class="spin"></div>Checking stock, production plan and Yooz POs…<br><span style="font-size:12px;color:var(--text3)">This can take up to a minute the first time.</span></div></div>
@@ -836,7 +839,10 @@ function ordersBox(){const rows=(data&&data.rows)||[];if(!rows.length)return '';
   const lp=Object.values(LP).sort((a,b)=>a.eta.localeCompare(b.eta));
   const lpw=lp.length?`<div class="ob-w">🚚 <b>${lp.length} PO${lp.length>1?'s were':' was'} due and ${lp.length>1?'are':'is'} not verified</b> — we don't know if ${lp.length>1?'they are':'it is'} in the inventory. Verify before ordering.
     <details class="ob-l" style="margin:6px 0 0"><summary>See which ▾</summary>${lp.map(x=>`<div class="ob-it" style="font-size:13px"><b>${esc(x.po)}</b>${x.sup?' · '+esc(x.sup):''} · due ${dShort(x.eta)} <button class="st" style="float:right;padding:3px 9px;font-size:12px" onclick="poDismissR('${esc(x.po)}')">🙈 Dismiss</button><br><span class="mut">${x.ls.join(' · ')}</span></div>`).join('')}</details></div>`:'';
-  const warn=lpw+(!today?`<div class="ob-w">⚠ <b>Today's inventory count isn't in yet</b> — on hand is <b>📐 estimated</b> (last count + what was received − the use of the work days since then). See “No count today?” below. Order after the count, or check the numbers.${(()=>{const er=rows.filter(r=>r.est);const a=er.length?estAge(er):null;return a?'<br><b>'+a.t+'</b>':'';})()}</div>`:'');
+  const pbs=!today?pbbState():null;
+  const warn=lpw+(!today&&pbs&&pbs.ok?`<div class="ob-w" style="border-color:var(--line,#ddd);background:transparent">📐 <b>On hand is estimated</b> · last count ${dShort(pbs.need.from)} − real use from Power BI (${dShort(pbs.PB.from)} – ${dShort(pbs.PB.to)}) + what was received.</div>`
+    :!today&&pbs?`<div class="ob-w">⚠ <b>Today's inventory count isn't in yet</b> — on hand is <b>📐 estimated</b> with the plan. <a href="#" onclick="pbbPick();return false"><b>📊 Load the Power BI box use from ${dShort(pbs.need.from)} to ${dShort(pbs.need.to)}</b></a> for the real use.</div>`
+    :'')+(!today&&!(pbs)?`<div class="ob-w">⚠ <b>Today's inventory count isn't in yet</b> — on hand is <b>📐 estimated</b> (last count + what was received − the use of the work days since then). See “No count today?” below. Order after the count, or check the numbers.${(()=>{const er=rows.filter(r=>r.est);const a=er.length?estAge(er):null;return a?'<br><b>'+a.t+'</b>':'';})()}</div>`:'');
   // the old box added up every PO of the day per supplier (Sonic "149 pallets") and looked like ONE order.
   // Now: one block per supplier and, inside, one PO per ARRIVAL DAY (what she really types in Yooz) with its own button.
   window._obG=[];
@@ -1353,17 +1359,61 @@ function cntDoneToday(){if(data&&data.cntDone!=null)return !!data.cntDone;if(dat
 function estAge(rows){const d=Math.max(0,...rows.map(r=>r.est.days||0));
   return d>=6?{c:'r',t:`🔴 The last count was ${d} work days ago — the estimate is rough. Count the items you're about to order.`}
     :d>=3?{c:'o',t:`🟡 The last count was ${d} work days ago — check the big items before ordering.`}:null;}
+/* 📊 Power BI box use for the days without a count: the export "Box | Usage" (Production Receipts, no pork).
+   The dates come from the file's "Applied filters" line; they can be fixed before saving. */
+function pbbPrev(){const hol=new Set(((data&&data.cfg&&data.cfg.holidays)||[]).map(h=>h.d)),d=new Date();
+  do{d.setDate(d.getDate()-1);}while(d.getDay()===0||d.getDay()===6||hol.has(ymdL(d)));return ymdL(d);}
+function pbbNeed(){const rows=((data&&data.rows)||[]).filter(r=>r.est&&r.kind==='box');if(!rows.length)return null;
+  const from=rows.map(r=>r.est.at).filter(Boolean).sort()[0];return from?{from,to:pbbPrev()}:null;}
+function pbbState(){const n=pbbNeed(),PB=data&&data.cfg&&data.cfg.pbiBox;if(!n)return null;
+  const ok=PB&&PB.from<=n.from&&PB.to>=n.to;return {need:n,PB,ok,partial:!ok&&PB&&PB.to>=n.from&&PB.from<=n.to};}
+function pbbBlock(){const s=pbbState();if(!s)return '';const n=s.need;
+  if(s.ok)return `<div class="pbb ok">✅ <b>Power BI loaded</b> · ${dShort(s.PB.from)} – ${dShort(s.PB.to)} · ${Object.keys(s.PB.codes||{}).length} boxes — the estimate uses the <b>real use</b>.
+    <button class="st" onclick="pbbPick()">Replace</button></div>`;
+  return `<div class="pbb">📊 <b>Load the Power BI box use from ${dShort(n.from)} to ${dShort(n.to)}</b>
+    <div class="mut">Power BI → Production Receipts by box · filter those dates · Export data → Excel. Until then the estimate uses the plan.${s.partial?`<br>⚠ The one loaded covers ${dShort(s.PB.from)} – ${dShort(s.PB.to)} only.`:''}</div>
+    <button class="big" style="margin-top:8px" onclick="pbbPick()">📊 Load Excel</button></div>`;}
+function pbbPick(){const i=document.createElement('input');i.type='file';i.accept='.xlsx,.xls,.csv';i.onchange=()=>{if(i.files[0])pbbRead(i.files[0]);};i.click();}
+const PBB_MON={january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12};
+function pbbDate(t){const m=String(t).match(/([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})/);if(!m||!PBB_MON[m[1].toLowerCase()])return '';return m[3]+'-'+String(PBB_MON[m[1].toLowerCase()]).padStart(2,'0')+'-'+m[2].padStart(2,'0');}
+async function pbbRead(file){try{await loadXlsx();}catch(e){toast('Could not load the Excel reader');return;}
+  const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]],aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true});
+  const codes={};let from='',to='',plantBad=0;
+  aoa.forEach(r=>{const a=String(r[0]==null?'':r[0]).trim(),b=r[1];
+    if(/^[A-Z]{1,3}\d{3,5}[A-Z]*-\d$/i.test(a)&&b!==''&&!isNaN(+b)){const c=a.toUpperCase();
+      if((PLANT==='NJ'&&!/-1$/.test(c))||(PLANT==='GA'&&!/-4$/.test(c)))plantBad++;codes[c]=(codes[c]||0)+(+b);}
+    const t=r.map(x=>String(x==null?'':x)).join(' ');
+    if(/transaction_date/i.test(t)){const seg=t.split(/transaction_date/i)[1].split(/\n/)[0];const ds=(seg.match(/[A-Za-z]+,?\s+[A-Za-z]+\s+\d{1,2},\s*\d{4}/g)||[]).map(pbbDate).filter(Boolean);
+      if(ds.length){from=ds[0];to=ds[ds.length-1];if(/\bbefore\b/i.test(seg)&&ds.length>1){const d=new Date(to+'T12:00:00');d.setDate(d.getDate()-1);to=ymdL(d);}}}});
+  const n=Object.keys(codes).length;if(!n){toast('No box codes found — export the table "Box | Usage"');return;}
+  if(plantBad>n/2){toast(`This file is not ${PLANT} (box codes of the other plant)`);return;}
+  const need=pbbNeed()||{};window._pbb={codes,file:file.name};
+  const tot=Object.values(codes).reduce((a,x)=>a+x,0);
+  sheet(`<h2>📊 Power BI box use · ${PLANT}</h2>
+    <div class="hint">${n} boxes · ${n0(tot)} used in total${from?'':' · <span class="late">no dates found in the file — type them</span>'}</div>
+    <div class="hint">Dates of the file (production days it covers):</div>
+    <div class="row2"><input type="date" id="pbbf" value="${from||need.from||''}" onchange="pbbDays()"><input type="date" id="pbbt" value="${to||need.to||''}" onchange="pbbDays()"></div>
+    <div class="hint" id="pbbn"></div>
+    <button class="big" onclick="pbbSave()">Save</button><button class="big gray" onclick="closeSheet()">Cancel</button>`);pbbDays();}
+function pbbDays(){const f=document.getElementById('pbbf').value,t=document.getElementById('pbbt').value,n=pbiProdDays(f,t),need=pbbNeed();
+  const cov=need&&f<=need.from&&t>=need.to;
+  document.getElementById('pbbn').innerHTML=n?`<b>${n}</b> production day${n>1?'s':''}${need?(cov?` · ✅ covers ${dShort(need.from)} – ${dShort(need.to)}`:` · <span class="late">needed: ${dShort(need.from)} – ${dShort(need.to)}</span>`):''}`:'<span class="late">Pick a valid range</span>';}
+function pbbSave(){const f=document.getElementById('pbbf').value,t=document.getElementById('pbbt').value,n=pbiProdDays(f,t);
+  if(!n){toast('Pick a valid date range');return;}const P=window._pbb;if(!P)return;
+  const c=JSON.parse(JSON.stringify((data&&data.cfg)||{days:[false,false,true,true,true,true,false],holidays:[],extra:{}}));
+  c.pbiBox={from:f,to:t,days:n,codes:P.codes,file:P.file,at:new Date().toISOString()};
+  withPin(()=>{closeSheet();sendSave({type:'wms-reorder-cfg',cfg:c});toast('✓ Power BI box use saved · '+dShort(f)+' – '+dShort(t));});}
 function estSection(){const rows=((data&&data.rows)||[]).filter(r=>r.est);
   const today=cntDoneToday();
   const sub=rows.length?`${estAge(rows)?(estAge(rows).c==='r'?'🔴':'🟡'):'📐'} in use · last count ${dShort(data.lastCopy||rows[0].est.at)} — the orders above use the estimate`:"✓ today's count is in — orders use the real count";
   const list=rows.slice().sort((a,b)=>({red:0,amber:1}[a.st]??2)-({red:0,amber:1}[b.st]??2)).map(r=>{const e=r.est,u=esc(unitOf(r)||'');
     return `<div class="es-r"><div><b>${esc((r.codes||[r.base])[0])}</b> <span class="mut">${esc(r.name||'')}</span></div>
-      <div class="es-f"><span>${n0(e.real)}<i>${e.base==='screen'?'stock left':'count'} ${dShort(e.at)}</i></span><span>+ ${n0(e.got||0)}<i>received</i></span><span>− ${n0(e.used)}<i>used · ${e.days} day${e.days>1?'s':''}</i></span><span class="eq">= ${n0(r.stock)}<i>${u} now</i></span></div>
+      <div class="es-f"><span>${n0(e.real)}<i>${e.base==='screen'?'stock left':'count'} ${dShort(e.at)}</i></span><span>+ ${n0(e.got||0)}<i>received</i></span><span>− ${n0(e.used)}<i>used · ${e.days} day${e.days>1?'s':''}${e.pb?' · 📊':''}</i></span><span class="eq">= ${n0(r.stock)}<i>${u} now</i></span></div>
       <div class="mut" style="font-size:12px">use from ${esc(e.src||'')}${e.live!=null&&Math.round(e.live)!==Math.round(e.real)?' · on the screen now: '+n0(e.live):''}</div></div>`;}).join('');
   const nC=data.cntN||0,mC=data.cntMin||10;
   const sw=`<div class="es-sw"><span>Today's count: <b>${today?'✓ done':'not done yet'}</b></span>
     <span class="mut">(set by itself: ${data.turno&&data.turno!=='pre9'&&today?'the After 9am shift started — the morning count was done':n0(nC)+' position'+(nC===1?'':'s')+' changed today'+(today?'':' — it counts as done at '+mC)})</span></div>`;
-  return `<details class="xs" id="secE"${(window._secOpen||{}).E?' open':''} ontoggle="(window._secOpen=window._secOpen||{}).E=this.open"><summary><b>📐 No count today? Estimated inventory</b><span>${sub}</span></summary>${sw}
+  return `<details class="xs" id="secE"${(window._secOpen||{}).E?' open':''} ontoggle="(window._secOpen=window._secOpen||{}).E=this.open"><summary><b>📐 No count today? Estimated inventory</b><span>${sub}</span></summary>${sw}${today?'':pbbBlock()}
     <div class="hint" style="margin:0 6px 8px">When the morning count can't be done (day off, sick…), the app estimates each item:
       <b>last count + what shipping received in Receiving − what was used</b> (Production Plan / Line 22-23 for boxes, sleeves and trays; the usual use for the rest).
       It only works well if <b>Eleni marks the POs as created</b> and <b>shipping marks what arrived in Receiving</b>. The real count replaces it as soon as it's in.</div>
