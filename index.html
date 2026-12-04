@@ -1233,6 +1233,11 @@
 .tc-pill{font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:#dcfce7;color:#166534;white-space:nowrap}.tc-pill.nodata{background:var(--border);color:var(--text2)}
 .tc-meter{height:6px;border-radius:4px;background:var(--border);overflow:hidden;margin:2px 0 6px}.tc-meter i{display:block;height:100%}
 .tc-meter i.ok{background:#22c55e}.tc-meter i.amber{background:#eab308}.tc-meter i.orange{background:#f97316}.tc-meter i.red{background:#dc2626}
+
+.bol-ask,.bol-alert{display:block!important}
+.bol-ask .bol-row{display:flex!important;width:100%;box-sizing:border-box;padding:6px 0;border-top:1px solid rgba(0,0,0,.06)}
+.bol-ask .bol-row>span{flex:1;min-width:0}.bol-ask details summary{cursor:pointer;margin-top:6px;color:var(--text2)}
+.bol-alert a{margin-right:6px}
 </style>
 <script>
 
@@ -6696,27 +6701,28 @@ function bolVendHit(v,g){if(!v)return false;const words=String(g.vendor||'').toL
   return words.some(w=>w.length>=3&&!BOL_SKIP.has(w)&&v.includes(w))||(ac.length>=2&&vs.includes(ac))||vs.some(t=>t.length>=3&&words.some(w=>w.startsWith(t)&&!BOL_SKIP.has(w)));}
 const bolDays=(a,b)=>Math.round((new Date(a+'T12:00')-new Date(b+'T12:00'))/864e5);
 /* → {by: {groupKey: {f, how:'exact'|'ok'|'prob'}}, ask: [{f, cands:[g]}], none: [f]} — only BOLs of the last 14 days */
-function bolMatch(groups){const L=bolListLoad();const res={by:{},ask:[],none:[]};if(!L||!L.files)return res;
+function bolMatch(groups){const L=bolListLoad();const res={by:{},ask:[],none:[],extra:{}};if(!L||!L.files)return res;
   const lim=ymd(new Date(Date.now()-14*864e5)),OK=bolOkLoad(),d5=s=>String(s).replace(/\D/g,'').slice(-5);
   const fs=L.files.map(f=>bolParse(f,currentPlant)).filter(f=>f.date&&f.date>=lim).sort((a,b)=>a.date.localeCompare(b.date)||a.n-b.n);
-  const take=(g,f,how)=>{if(!res.by[g.key])res.by[g.key]={f,how};};
+  const take=(g,f,how)=>{if(!res.by[g.key])res.by[g.key]={f,how};else res.extra[f.name]=g.po;};   // 2nd delivery / re-upload of the same PO
   const rest=[];
   fs.forEach(f=>{const ok=OK[f.name];
     if(ok==='-'){return;}
     if(ok){const g=groups.find(g=>d5(g.po)===d5(ok));if(g){take(g,f,'ok');return;}}
     if(f.po){const gs=groups.filter(g=>d5(g.po)===f.po.slice(-5));if(gs.length){gs.sort((a,b)=>Math.abs(bolDays(a.due,f.date))-Math.abs(bolDays(b.due,f.date)));take(gs[0],f,'exact');return;}
-      f.why=(f.poTxt||'PO')+' not in Yooz';f.noYz=true;res.none.push(f);return;}
+      f.why=(f.poTxt||'PO')+' not in Yooz';f.noYz=true;if(f.date>=ymd(new Date(Date.now()-7*864e5)))res.none.push(f);return;}
     rest.push(f);});
   const used=new Set(Object.keys(res.by));
   const cl={};rest.forEach(f=>{(cl[f.date+'|'+f.vend]=cl[f.date+'|'+f.vend]||[]).push(f);});
   Object.values(cl).forEach(list=>{const f0=list[0];
     const cands=groups.filter(g=>!used.has(g.key)&&bolVendHit(f0.vend,g)&&Math.abs(bolDays(g.due,f0.date))<=2)
       .sort((a,b)=>Math.abs(bolDays(a.due,f0.date))-Math.abs(bolDays(b.due,f0.date))||String(a.po).localeCompare(String(b.po)));
-    if(!cands.length){list.forEach(f=>res.none.push(f));return;}
+    const recent=f0.date>=ymd(new Date(Date.now()-4*864e5));
+    if(!cands.length){if(recent)list.forEach(f=>res.none.push(f));return;}
     const same=cands.filter(g=>g.due===f0.date);
     const pick=cands.length===list.length?cands:same.length===list.length?same:list.length===1&&cands.length===1?cands:null;
     if(pick){list.forEach((f,i)=>{take(pick[i],f,'prob');used.add(pick[i].key);});}
-    else list.forEach(f=>res.ask.push({f,cands}));});
+    else{const open=cands.filter(g=>['pend','late'].includes(groupStatus(g.key)));if(recent&&open.length)list.forEach(f=>res.ask.push({f,cands:open}));}});
   return res;}
 const bolOpen=f=>f.link?`<a href="${poEsc(f.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${poEsc(f.name)}</a>`:poEsc(f.name);
 function bolTagHtml(m){if(!m)return '';const f=m.f;
@@ -6734,10 +6740,10 @@ function bolTopHtml(groups,M,isOpen){if(!BOL_LIST_URL)return '';let h='';
       +M.ask.map(a=>`<div class="bol-row"><span>${fmtDay(a.f.date)} · ${bolOpen(a.f)}</span><select onchange="if(this.value)bolOkSet(${poEsc(JSON.stringify(a.f.name))},this.value)"><option value="">Which PO?</option>${a.cands.map(g=>`<option value="${poEsc(g.po)}">${poEsc(g.po)} · due ${fmtDay(g.due)}</option>`).join('')}<option value="-">Not a PO / ignore</option></select></div>`).join('')
       +nN.map(f=>`<div class="bol-row"><span>${fmtDay(f.date)} · ${bolOpen(f)} · <i>no PO recognized</i></span><button class="po-btn" onclick="bolOkSet(${poEsc(JSON.stringify(f.name))},'-')">Ignore</button></div>`).join('')
       +(nY.length?`<details class="bol-files"${M.ask.length+nN.length?'':' style="margin-top:0"'}><summary>📄 ${nY.length} BOL(s) with a PO that isn't in Yooz (pallets, non-DM, or a typo)</summary>${nY.map(f=>`<div class="bol-row"><span>${fmtDay(f.date)} · ${bolOpen(f)} · <i>${poEsc(f.why)}</i></span><button class="po-btn" onclick="bolOkSet(${poEsc(JSON.stringify(f.name))},'-')">Ignore</button></div>`).join('')}</details>`:'')+`</div>`;}
-  const fl=L&&L.files?L.files:[],nm=f=>{for(const k in M.by)if(M.by[k].f.name===f.name)return M.by[k].how==='prob'?'probable':'✓ '+((groups.find(g=>g.key===k)||{}).po||'');const x=M.none.find(y=>y.name===f.name);return x?(x.why||'no PO'):M.ask.some(a=>a.f.name===f.name)?'to pick':'older than 14 days';};
+  const fl=L&&L.files?L.files:[],nm=f=>{for(const k in M.by)if(M.by[k].f.name===f.name)return M.by[k].how==='prob'?'probable':'✓ '+((groups.find(g=>g.key===k)||{}).po||'');const x=M.none.find(y=>y.name===f.name);return M.extra[f.name]?'✓ '+M.extra[f.name]:x?(x.why||'no PO'):M.ask.some(a=>a.f.name===f.name)?'to pick':'—';};
   h+=`<div class="po-sub bol-src">📄 BOL folder ${L?'read '+new Date(L.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+` · <b>${fl.length}</b> PDF${fl.length===1?'':'s'}`:'not read yet'} · <a href="#" onclick="bolListRefresh(true);return false">${_bolListBusy?'reading…':'read now'}</a>
     ${L&&!fl.length?'<br><span class="late">The flow returned no PDFs — check WMS_BOL_List → Run history (folder path).</span>':''}
-    ${fl.length?`<details class="bol-files"><summary>See the files</summary>${fl.slice().sort((a,b)=>String(b.created).localeCompare(String(a.created))).slice(0,40).map(f=>`<div>${bolOpen(f)} <i>· ${poEsc(nm(f))}</i></div>`).join('')}</details>`:''}</div>`;
+    ${fl.length?`<details class="bol-files"><summary>See the last 7 days</summary>${fl.filter(f=>String(f.created||'')>=ymd(new Date(Date.now()-7*864e5))).sort((a,b)=>String(b.created).localeCompare(String(a.created))).slice(0,40).map(f=>`<div>${bolOpen(f)} <i>· ${poEsc(nm(f))}</i></div>`).join('')}</details>`:''}</div>`;
   return h;}
 setInterval(()=>{if(currentView==='po'&&document.visibilityState==='visible')bolListRefresh();},60000);
 function renderPoView(noSync){try{poAutoAssign();}catch(e){}
@@ -8484,7 +8490,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.04e';
+const APP_VERSION='2026.12.04f';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
