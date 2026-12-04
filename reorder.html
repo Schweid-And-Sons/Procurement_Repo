@@ -318,7 +318,7 @@
 <script>(function(){try{if(localStorage.getItem('wms_theme')==='dark')document.documentElement.classList.add('theme-dark');}catch(e){}})();</script>
 <div class="strip"><div>🛒 <b id="plant-name">NEW JERSEY</b><span class="sub">· Next POs</span></div><span class="tb-right"><button class="tb-btn theme-mini" onclick="toggleThemeMini(event)" title="Night mode">🌙</button><a class="tb-btn" id="plant-switch" href="#" title="Switch plant">⇄</a><a class="tb-btn" href="index.html?menu=1" title="Main menu">⌂ Menu</a></span></div>
 <div class="wrap">
-  <div class="head"><h1>Next POs <span class="ver">v 2026.12.04a</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
+  <div class="head"><h1>Next POs <span class="ver">v 2026.12.04b</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
   <div class="views"><button id="v-pos" class="vw on" onclick="setView('pos')">🛒 Orders</button><button id="v-tdy" class="vw" onclick="setView('tdy')">📝 Today's orders</button><button id="v-chg" class="vw" onclick="setView('chg')">🔄 Changes</button></div>
   <div class="status" id="status">Checking stock, plan and Yooz…</div>
   <div id="body"><div class="loading"><div class="spin"></div>Checking stock, production plan and Yooz POs…<br><span style="font-size:12px;color:var(--text3)">This can take up to a minute the first time.</span></div></div>
@@ -1373,6 +1373,8 @@ function pbbBlock(){const s=pbbState();if(!s)return '';const n=s.need;
   return `<div class="pbb">📊 <b>Load the Power BI box use from ${dShort(n.from)} to ${dShort(n.to)}</b>
     <div class="mut">Power BI → Production Receipts by box · filter those dates · Export data → Excel. Until then the estimate uses the plan.${s.partial?`<br>⚠ The one loaded covers ${dShort(s.PB.from)} – ${dShort(s.PB.to)} only.`:''}</div>
     <button class="big" style="margin-top:8px" onclick="pbbPick()">📊 Load Excel</button></div>`;}
+function pbbIdle(){const PB=data&&data.cfg&&data.cfg.pbiBox;
+  return `<div class="pbb ok"><span>📊 <b>Power BI box use</b> · ${PB?'loaded '+dShort(PB.from)+' – '+dShort(PB.to):'none loaded'} <span class="mut">— only used on days without a morning count</span></span><button class="st" onclick="pbbPick()">📊 Load Excel</button></div>`;}
 function pbbPick(){const i=document.createElement('input');i.type='file';i.accept='.xlsx,.xls,.csv';i.onchange=()=>{if(i.files[0])pbbRead(i.files[0]);};i.click();}
 const PBB_MON={january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12};
 function pbbDate(t){const m=String(t).match(/([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})/);if(!m||!PBB_MON[m[1].toLowerCase()])return '';return m[3]+'-'+String(PBB_MON[m[1].toLowerCase()]).padStart(2,'0')+'-'+m[2].padStart(2,'0');}
@@ -1413,7 +1415,7 @@ function estSection(){const rows=((data&&data.rows)||[]).filter(r=>r.est);
   const nC=data.cntN||0,mC=data.cntMin||10;
   const sw=`<div class="es-sw"><span>Today's count: <b>${today?'✓ done':'not done yet'}</b></span>
     <span class="mut">(set by itself: ${data.turno&&data.turno!=='pre9'&&today?'the After 9am shift started — the morning count was done':n0(nC)+' position'+(nC===1?'':'s')+' changed today'+(today?'':' — it counts as done at '+mC)})</span></div>`;
-  return `<details class="xs" id="secE"${(window._secOpen||{}).E?' open':''} ontoggle="(window._secOpen=window._secOpen||{}).E=this.open"><summary><b>📐 No count today? Estimated inventory</b><span>${sub}</span></summary>${sw}${today?'':pbbBlock()}
+  return `<details class="xs" id="secE"${(window._secOpen||{}).E?' open':''} ontoggle="(window._secOpen=window._secOpen||{}).E=this.open"><summary><b>📐 No count today? Estimated inventory</b><span>${sub}</span></summary>${sw}${pbbBlock()||pbbIdle()}
     <div class="hint" style="margin:0 6px 8px">When the morning count can't be done (day off, sick…), the app estimates each item:
       <b>last count + what shipping received in Receiving − what was used</b> (Production Plan / Line 22-23 for boxes, sleeves and trays; the usual use for the rest).
       It only works well if <b>Eleni marks the POs as created</b> and <b>shipping marks what arrived in Receiving</b>. The real count replaces it as soon as it's in.</div>

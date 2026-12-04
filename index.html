@@ -1213,7 +1213,7 @@
 .bol-prob{color:#c76a00}.bol-q{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:4px}
 .bol-ask .bol-row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:6px;font-size:13px}
 .bol-ask select{max-width:100%;padding:6px 8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
-.bol-src{margin:2px 4px 8px}
+.bol-src{margin:2px 4px 8px}.bol-files summary{cursor:pointer;color:var(--primary,#2563eb)}.bol-files div{font-size:12px;margin:3px 0;word-break:break-all}
 .tc-wrap{max-width:820px;margin:0 auto 14px;padding:0 12px}
 .tc-top{display:flex;align-items:center;gap:12px;margin:12px 0 10px}.tc-tt{flex:1;min-width:0}.tc-tt b{display:block;font-size:17px}.tc-tt span{font-size:12.5px;color:var(--text2)}
 .tc-hero{flex-shrink:0;width:64px;height:64px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;line-height:1}
@@ -6377,7 +6377,7 @@ function tcRun(){const out={plant:currentPlant,at:new Date().toISOString(),app:A
       if(b&&b.how!=='prob')c.items.push(I('red',`${g.po} has a BOL but no receiving report`,`${g.vendor} · due ${fmtDay(g.due)}`,{po:g.po,act:ACT_RCV}));
       else if(g.due<today)c.items.push(I('red',`${g.po} not received`,`${g.vendor} · was due ${fmtDay(g.due)} — did it come?`,{po:g.po,act:ACT_RCV}));
       else exp.push(g);});
-    if(BM.ask.length+BM.none.length)c.items.push(I('amber',`${BM.ask.length+BM.none.length} BOL(s) without a PO`,'In SharePoint — pick the PO in Receiving',{act:ACT_RCV}));
+    const bN=BM.ask.length+BM.none.filter(f=>!f.noYz).length;if(bN)c.items.push(I('amber',`${bN} BOL(s) without a PO`,'In SharePoint — pick the PO in Receiving',{act:ACT_RCV}));
     let noPhoto=0;
     Object.values(allReceipts()).filter(r=>r.due>=prev&&!r.notArrived).forEach(r=>{
       if(RCV_NOPO.test(String(r.po||'')))c.items.push(I('amber',`Truck from ${r.vendor||'?'} without a PO number`,`Received ${fmtDay(r.due)} — assign the PO`,{po:r.po,act:ACT_RCV}));
@@ -6680,7 +6680,7 @@ async function bolListRefresh(force){const p=currentPlant;if(!BOL_LIST_URL||_bol
 const BOL_MMM={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12};
 /* name → {date, po (digits), vend (text), n (delivery #)} */
 function bolParse(f,plant){const nm=f.name.replace(/\.pdf$/i,'').trim(),pa=f.path||'';let date='',po='',n=1,vend=nm;
-  const pm=nm.match(/\bPO\s*#?\s*([A-Z]{0,3}-?\d{2}-?\d{3,6}|\d{4,7})/i);if(pm){po=pm[1].replace(/\D/g,'');vend=vend.replace(pm[0],' ');}
+  const pm=nm.match(/\bPO\s*#?\s*([A-Z]{0,3}-?\d{2}-?\d{3,6}|\d{4,7})/i)||nm.match(/\b(YZ-?\d{2}-?\d{4,6})\b/i);let poTxt='';if(pm){po=pm[1].replace(/\D/g,'');poTxt=pm[1].toUpperCase();vend=vend.replace(pm[0],' ');}
   let m=nm.match(/(\d{1,2})-(\d{1,2})-(\d{4})/);
   if(m){date=m[3]+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0');vend=vend.replace(m[0],' ');}
   else if((m=nm.match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/))){const y=m[3].length===2?'20'+m[3]:m[3];date=y+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0');vend=vend.replace(m[0],' ');}
@@ -6689,7 +6689,7 @@ function bolParse(f,plant){const nm=f.name.replace(/\.pdf$/i,'').trim(),pa=f.pat
   else if(f.created)date=ymd(new Date(f.created));
   const dm=vend.match(/_(\d{4})\s*$/)||vend.match(/\((\d+)\)\s*$/);if(dm){n=+dm[1]||1;vend=vend.replace(dm[0],' ');}
   vend=vend.replace(/[_#]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
-  return {name:f.name,link:f.link,path:pa,date,po,n,vend};}
+  return {name:f.name,link:f.link,path:pa,date,po,poTxt,n,vend};}
 const BOL_SKIP=new Set(['inc','llc','co','corp','corporation','company','the','of','and','packaging','america','usa','group','industries','products','ltd']);
 function bolVendHit(v,g){if(!v)return false;const words=String(g.vendor||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
   const ac=words.filter(w=>!['of','the','and'].includes(w)).map(w=>w[0]).join('');const vs=v.split(' ');
@@ -6704,7 +6704,8 @@ function bolMatch(groups){const L=bolListLoad();const res={by:{},ask:[],none:[]}
   fs.forEach(f=>{const ok=OK[f.name];
     if(ok==='-'){return;}
     if(ok){const g=groups.find(g=>d5(g.po)===d5(ok));if(g){take(g,f,'ok');return;}}
-    if(f.po){const gs=groups.filter(g=>d5(g.po)===f.po.slice(-5));if(gs.length){gs.sort((a,b)=>Math.abs(bolDays(a.due,f.date))-Math.abs(bolDays(b.due,f.date)));take(gs[0],f,'exact');return;}}
+    if(f.po){const gs=groups.filter(g=>d5(g.po)===f.po.slice(-5));if(gs.length){gs.sort((a,b)=>Math.abs(bolDays(a.due,f.date))-Math.abs(bolDays(b.due,f.date)));take(gs[0],f,'exact');return;}
+      f.why=(f.poTxt||'PO')+' not in Yooz';f.noYz=true;res.none.push(f);return;}
     rest.push(f);});
   const used=new Set(Object.keys(res.by));
   const cl={};rest.forEach(f=>{(cl[f.date+'|'+f.vend]=cl[f.date+'|'+f.vend]||[]).push(f);});
@@ -6727,11 +6728,16 @@ function bolTopHtml(groups,M,isOpen){if(!BOL_LIST_URL)return '';let h='';
   const L=bolListLoad();
   const notReg=groups.filter(g=>M.by[g.key]&&M.by[g.key].how!=='prob'&&['pend','late'].includes(groupStatus(g.key))&&!(g.lines.length&&g.lines.every(l=>l.recv))&&!(g.pt&&g.pt.rcv));
   if(notReg.length)h+=`<div class="po-pending bol-alert">📄 <b>${notReg.length}</b> BOL(s) uploaded but not registered in Receiving: ${notReg.map(g=>`<a href="#" onclick="poDate='${g.due}';openPoGroup('${poEsc(g.key)}');return false">${poEsc(g.po)}</a>`).join(', ')}</div>`;
-  if(M.ask.length||M.none.length){
-    h+=`<div class="po-pending bol-ask"><div>📄 <b>${M.ask.length+M.none.length}</b> BOL(s) to identify</div>`
+  const nY=M.none.filter(f=>f.noYz),nN=M.none.filter(f=>!f.noYz);
+  if(M.ask.length||nN.length||nY.length){
+    h+=`<div class="po-pending bol-ask">${M.ask.length+nN.length?`<div>📄 <b>${M.ask.length+nN.length}</b> BOL(s) to identify</div>`:''}`
       +M.ask.map(a=>`<div class="bol-row"><span>${fmtDay(a.f.date)} · ${bolOpen(a.f)}</span><select onchange="if(this.value)bolOkSet(${poEsc(JSON.stringify(a.f.name))},this.value)"><option value="">Which PO?</option>${a.cands.map(g=>`<option value="${poEsc(g.po)}">${poEsc(g.po)} · due ${fmtDay(g.due)}</option>`).join('')}<option value="-">Not a PO / ignore</option></select></div>`).join('')
-      +M.none.map(f=>`<div class="bol-row"><span>${fmtDay(f.date)} · ${bolOpen(f)} · <i>no PO recognized</i></span><button class="po-btn" onclick="bolOkSet(${poEsc(JSON.stringify(f.name))},'-')">Ignore</button></div>`).join('')+`</div>`;}
-  h+=`<div class="po-sub bol-src">📄 BOL folder ${L?'read '+new Date(L.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'not read yet'} · <a href="#" onclick="bolListRefresh(true);return false">${_bolListBusy?'reading…':'read now'}</a></div>`;
+      +nN.map(f=>`<div class="bol-row"><span>${fmtDay(f.date)} · ${bolOpen(f)} · <i>no PO recognized</i></span><button class="po-btn" onclick="bolOkSet(${poEsc(JSON.stringify(f.name))},'-')">Ignore</button></div>`).join('')
+      +(nY.length?`<details class="bol-files"${M.ask.length+nN.length?'':' style="margin-top:0"'}><summary>📄 ${nY.length} BOL(s) with a PO that isn't in Yooz (pallets, non-DM, or a typo)</summary>${nY.map(f=>`<div class="bol-row"><span>${fmtDay(f.date)} · ${bolOpen(f)} · <i>${poEsc(f.why)}</i></span><button class="po-btn" onclick="bolOkSet(${poEsc(JSON.stringify(f.name))},'-')">Ignore</button></div>`).join('')}</details>`:'')+`</div>`;}
+  const fl=L&&L.files?L.files:[],nm=f=>{for(const k in M.by)if(M.by[k].f.name===f.name)return M.by[k].how==='prob'?'probable':'✓ '+((groups.find(g=>g.key===k)||{}).po||'');const x=M.none.find(y=>y.name===f.name);return x?(x.why||'no PO'):M.ask.some(a=>a.f.name===f.name)?'to pick':'older than 14 days';};
+  h+=`<div class="po-sub bol-src">📄 BOL folder ${L?'read '+new Date(L.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+` · <b>${fl.length}</b> PDF${fl.length===1?'':'s'}`:'not read yet'} · <a href="#" onclick="bolListRefresh(true);return false">${_bolListBusy?'reading…':'read now'}</a>
+    ${L&&!fl.length?'<br><span class="late">The flow returned no PDFs — check WMS_BOL_List → Run history (folder path).</span>':''}
+    ${fl.length?`<details class="bol-files"><summary>See the files</summary>${fl.slice().sort((a,b)=>String(b.created).localeCompare(String(a.created))).slice(0,40).map(f=>`<div>${bolOpen(f)} <i>· ${poEsc(nm(f))}</i></div>`).join('')}</details>`:''}</div>`;
   return h;}
 setInterval(()=>{if(currentView==='po'&&document.visibilityState==='visible')bolListRefresh();},60000);
 function renderPoView(noSync){try{poAutoAssign();}catch(e){}
@@ -8478,7 +8484,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.04d';
+const APP_VERSION='2026.12.04e';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
