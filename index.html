@@ -1209,6 +1209,11 @@
     .po-xcode{width:100%!important;max-width:220px}
     .po-lines .po-nm{max-width:none;}
   }
+.bol-in{color:var(--success)}.bol-in a,.bol-prob a,.bol-ask a{color:inherit;text-decoration:underline;word-break:break-all}
+.bol-prob{color:#c76a00}.bol-q{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:4px}
+.bol-ask .bol-row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:6px;font-size:13px}
+.bol-ask select{max-width:100%;padding:6px 8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.bol-src{margin:2px 4px 8px}
 </style>
 <script>
 
@@ -6519,8 +6524,87 @@ function poSyncLineHtml(){
 }
 function renderPoSyncLine(){const el=document.getElementById('po-sync');if(el)el.innerHTML=poSyncLineHtml();}
 
+/* 📄 BOLs in SharePoint: the flow WMS_BOL_List returns the file names of a BOL month folder (names only, the PDFs are not opened).
+   NJ names carry the PO → exact match. GA names are usually "date supplier.pdf" → probable PO by supplier and date (±2 days), confirmed with one tap.
+   A BOL is a sign the truck came; quantities still come from Receiving and the count. */
+const BOL_LIST_URL='';   // ☁️ flow "WMS_BOL_List" — empty = feature hidden
+const BOL_LIST_KEY=p=>'wms_bol_list_'+p,BOL_OK_KEY='wms_bol_confirm';
+let _bolListAt={},_bolListBusy=false;
+function bolListLoad(p){try{return JSON.parse(localStorage.getItem(BOL_LIST_KEY(p||currentPlant)))||null;}catch(e){return null;}}
+function bolOkLoad(){try{return JSON.parse(localStorage.getItem(BOL_OK_KEY))||{};}catch(e){return {};}}
+function bolOkSet(name,po){const o=bolOkLoad();if(po==null)delete o[name];else o[name]=po;try{localStorage.setItem(BOL_OK_KEY,JSON.stringify(o));}catch(e){}renderPoView(true);}
+function bolFolders(plant){const out=[],d=new Date();
+  for(let i=0;i<2;i++){const x=new Date(d.getFullYear(),d.getMonth()-i,1),y=x.getFullYear(),m=x.getMonth();
+    out.push(plant==='GA'?"PROCUREMENT/Direct Material Bol's GA/"+y+'/'+BOL_MON[m].slice(0,1)+BOL_MON[m].slice(1,3).toLowerCase()+' '+y:'PROCUREMENT/NJ BOLs/'+y+'/'+BOL_MON[m]);}
+  return out;}
+async function bolListRefresh(force){const p=currentPlant;if(!BOL_LIST_URL||_bolListBusy)return;
+  if(!force&&Date.now()-(_bolListAt[p]||0)<15*60000)return;_bolListAt[p]=Date.now();_bolListBusy=true;
+  try{let files=[];
+    for(const folder of bolFolders(p)){const r=await fetch(BOL_LIST_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({folder})});
+      if(!r.ok)continue;const j=await r.json().catch(()=>null);const a=Array.isArray(j)?j:(j&&(j.files||j.value))||[];
+      a.forEach(f=>{const name=f.name||f['{FilenameWithExtension}']||'';if(/\.pdf$/i.test(name))files.push({name,path:f.path||f['{FullPath}']||'',link:f.link||f['{Link}']||'',created:f.created||f.Created||''});});}
+    localStorage.setItem(BOL_LIST_KEY(p),JSON.stringify({at:Date.now(),files}));_bolListBusy=false;
+    if(currentView==='po'&&p===currentPlant&&!document.querySelector('.modal-overlay.show,.po-modal.show'))renderPoView(true);
+  }catch(e){}finally{_bolListBusy=false;}}
+const BOL_MMM={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12};
+/* name → {date, po (digits), vend (text), n (delivery #)} */
+function bolParse(f,plant){const nm=f.name.replace(/\.pdf$/i,'').trim(),pa=f.path||'';let date='',po='',n=1,vend=nm;
+  const pm=nm.match(/\bPO\s*#?\s*([A-Z]{0,3}-?\d{2}-?\d{3,6}|\d{4,7})/i);if(pm){po=pm[1].replace(/\D/g,'');vend=vend.replace(pm[0],' ');}
+  let m=nm.match(/(\d{1,2})-(\d{1,2})-(\d{4})/);
+  if(m){date=m[3]+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0');vend=vend.replace(m[0],' ');}
+  else if((m=nm.match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/))){const y=m[3].length===2?'20'+m[3]:m[3];date=y+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0');vend=vend.replace(m[0],' ');}
+  else if((m=pa.match(/\/(\d{2})-(\d{2})-(\d{4})\//)))date=m[3]+'-'+m[1]+'-'+m[2];
+  else if((m=pa.match(/\/(\d{4})\/[A-Z]+\/([A-Z]{3}) (\d{1,2})\//i))&&BOL_MMM[m[2].toUpperCase()])date=m[1]+'-'+String(BOL_MMM[m[2].toUpperCase()]).padStart(2,'0')+'-'+m[3].padStart(2,'0');
+  else if(f.created)date=ymd(new Date(f.created));
+  const dm=vend.match(/_(\d{4})\s*$/)||vend.match(/\((\d+)\)\s*$/);if(dm){n=+dm[1]||1;vend=vend.replace(dm[0],' ');}
+  vend=vend.replace(/[_#]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+  return {name:f.name,link:f.link,path:pa,date,po,n,vend};}
+const BOL_SKIP=new Set(['inc','llc','co','corp','corporation','company','the','of','and','packaging','america','usa','group','industries','products','ltd']);
+function bolVendHit(v,g){if(!v)return false;const words=String(g.vendor||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+  const ac=words.filter(w=>!['of','the','and'].includes(w)).map(w=>w[0]).join('');const vs=v.split(' ');
+  return words.some(w=>w.length>=3&&!BOL_SKIP.has(w)&&v.includes(w))||(ac.length>=2&&vs.includes(ac))||vs.some(t=>t.length>=3&&words.some(w=>w.startsWith(t)&&!BOL_SKIP.has(w)));}
+const bolDays=(a,b)=>Math.round((new Date(a+'T12:00')-new Date(b+'T12:00'))/864e5);
+/* → {by: {groupKey: {f, how:'exact'|'ok'|'prob'}}, ask: [{f, cands:[g]}], none: [f]} — only BOLs of the last 14 days */
+function bolMatch(groups){const L=bolListLoad();const res={by:{},ask:[],none:[]};if(!L||!L.files)return res;
+  const lim=ymd(new Date(Date.now()-14*864e5)),OK=bolOkLoad(),d5=s=>String(s).replace(/\D/g,'').slice(-5);
+  const fs=L.files.map(f=>bolParse(f,currentPlant)).filter(f=>f.date&&f.date>=lim).sort((a,b)=>a.date.localeCompare(b.date)||a.n-b.n);
+  const take=(g,f,how)=>{if(!res.by[g.key])res.by[g.key]={f,how};};
+  const rest=[];
+  fs.forEach(f=>{const ok=OK[f.name];
+    if(ok==='-'){return;}
+    if(ok){const g=groups.find(g=>d5(g.po)===d5(ok));if(g){take(g,f,'ok');return;}}
+    if(f.po){const gs=groups.filter(g=>d5(g.po)===f.po.slice(-5));if(gs.length){gs.sort((a,b)=>Math.abs(bolDays(a.due,f.date))-Math.abs(bolDays(b.due,f.date)));take(gs[0],f,'exact');return;}}
+    rest.push(f);});
+  const used=new Set(Object.keys(res.by));
+  const cl={};rest.forEach(f=>{(cl[f.date+'|'+f.vend]=cl[f.date+'|'+f.vend]||[]).push(f);});
+  Object.values(cl).forEach(list=>{const f0=list[0];
+    const cands=groups.filter(g=>!used.has(g.key)&&bolVendHit(f0.vend,g)&&Math.abs(bolDays(g.due,f0.date))<=2)
+      .sort((a,b)=>Math.abs(bolDays(a.due,f0.date))-Math.abs(bolDays(b.due,f0.date))||String(a.po).localeCompare(String(b.po)));
+    if(!cands.length){list.forEach(f=>res.none.push(f));return;}
+    const same=cands.filter(g=>g.due===f0.date);
+    const pick=cands.length===list.length?cands:same.length===list.length?same:list.length===1&&cands.length===1?cands:null;
+    if(pick){list.forEach((f,i)=>{take(pick[i],f,'prob');used.add(pick[i].key);});}
+    else list.forEach(f=>res.ask.push({f,cands}));});
+  return res;}
+const bolOpen=f=>f.link?`<a href="${poEsc(f.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${poEsc(f.name)}</a>`:poEsc(f.name);
+function bolTagHtml(m){if(!m)return '';const f=m.f;
+  if(m.how!=='prob')return `<div class="po-x bol-in">📄 <b>BOL in SharePoint</b> · ${fmtDay(f.date)} · ${bolOpen(f)}</div>`;
+  return `<div class="po-x bol-prob">📄 <b>Probable BOL</b> · ${fmtDay(f.date)} · ${bolOpen(f)} <span class="bol-q">Is it this PO?
+    <button class="po-btn" onclick="event.stopPropagation();bolOkSet(${poEsc(JSON.stringify(f.name))},'__PO__')">✓ Yes</button>
+    <button class="po-btn" onclick="event.stopPropagation();bolOkSet(${poEsc(JSON.stringify(f.name))},'-')">✕ No</button></span></div>`;}
+function bolTopHtml(groups,M,isOpen){if(!BOL_LIST_URL)return '';let h='';
+  const L=bolListLoad();
+  const notReg=groups.filter(g=>M.by[g.key]&&M.by[g.key].how!=='prob'&&['pend','late'].includes(groupStatus(g.key))&&!(g.lines.length&&g.lines.every(l=>l.recv))&&!(g.pt&&g.pt.rcv));
+  if(notReg.length)h+=`<div class="po-pending bol-alert">📄 <b>${notReg.length}</b> BOL(s) uploaded but not registered in Receiving: ${notReg.map(g=>`<a href="#" onclick="poDate='${g.due}';openPoGroup('${poEsc(g.key)}');return false">${poEsc(g.po)}</a>`).join(', ')}</div>`;
+  if(M.ask.length||M.none.length){
+    h+=`<div class="po-pending bol-ask"><div>📄 <b>${M.ask.length+M.none.length}</b> BOL(s) to identify</div>`
+      +M.ask.map(a=>`<div class="bol-row"><span>${fmtDay(a.f.date)} · ${bolOpen(a.f)}</span><select onchange="if(this.value)bolOkSet(${poEsc(JSON.stringify(a.f.name))},this.value)"><option value="">Which PO?</option>${a.cands.map(g=>`<option value="${poEsc(g.po)}">${poEsc(g.po)} · due ${fmtDay(g.due)}</option>`).join('')}<option value="-">Not a PO / ignore</option></select></div>`).join('')
+      +M.none.map(f=>`<div class="bol-row"><span>${fmtDay(f.date)} · ${bolOpen(f)} · <i>no PO recognized</i></span><button class="po-btn" onclick="bolOkSet(${poEsc(JSON.stringify(f.name))},'-')">Ignore</button></div>`).join('')+`</div>`;}
+  h+=`<div class="po-sub bol-src">📄 BOL folder ${L?'read '+new Date(L.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'not read yet'} · <a href="#" onclick="bolListRefresh(true);return false">${_bolListBusy?'reading…':'read now'}</a></div>`;
+  return h;}
+setInterval(()=>{if(currentView==='po'&&document.visibilityState==='visible')bolListRefresh();},60000);
 function renderPoView(noSync){try{poAutoAssign();}catch(e){}
-  if(!noSync){yoozAutoRefresh();plannerAutoRefresh();potAutoRefresh();rcvMarksRefresh();}
+  if(!noSync){yoozAutoRefresh();plannerAutoRefresh();potAutoRefresh();rcvMarksRefresh();bolListRefresh();}
   const data=loadYooz();
   const el=document.getElementById('main-content');
   if(!poDate)poDate=ymd(new Date());
@@ -6544,6 +6628,7 @@ function renderPoView(noSync){try{poAutoAssign();}catch(e){}
     h+=`<div class="po-empty">Load the Yooz export to see the POs expected each day.<br>Past receiving reports can still be found below.</div>`;
   }else{
     let groups=poGroups();{const DEL=reoDeleted();if(DEL.size)groups=groups.filter(g=>!DEL.has(String(g.po).toUpperCase()));}   // 🗑 deleted from the WMS
+    const BM=bolMatch(groups);h+=bolTopHtml(groups,BM);
     const today=groups.filter(g=>g.due===poDate).sort((a,b)=>a.vendor.localeCompare(b.vendor));
     const lim=new Date(poDate+'T12:00');lim.setDate(lim.getDate()-14);const limS=ymd(lim);
     const yoozRecv=g=>(g.lines.length&&g.lines.every(l=>l.recv))||!!(g.pt&&g.pt.rcv);   // already received in Yooz or in the tracker
@@ -6564,6 +6649,7 @@ function renderPoView(noSync){try{poAutoAssign();}catch(e){}
         ${g.mark?`<div class="po-x">🚚 <b>Truck coming</b> — created in Next POs${RCV_NOPO.test(g.po)?' · <b>PO to assign</b> <button class="po-btn" onclick="event.stopPropagation();poGiveNumber(\''+poEsc(g.key)+'\')">＃ Add PO #</button>':''}</div>`:''}
         <div class="po-v">${poEsc(g.vendor)} · ${g.lines.length} line(s)${g.lines.length&&g.lines.every(l=>l.recv)?' · <span style="color:var(--success);font-weight:600">received in Yooz '+fmtDay(g.lines.map(l=>l.recv).sort().pop())+'</span>':g.pt&&g.pt.rcv?' · <span style="color:var(--success);font-weight:600">received '+fmtDay(g.pt.rcv)+" (Eleni's tracker)</span>":''}${g.pt&&!g.pt.rcv&&g.pt.eta&&g.pt.eta!==g.due?' · <span class="po-tag" title="Estimated delivery in Eleni\'s PO Tracker">Eleni: ETA '+fmtDay(g.pt.eta)+'</span>':''}${g.pt&&g.pt.short?' · <span class="po-tag" title="'+poEsc(g.pt.notes)+'">Eleni: short</span>':''}</div>${g.pnote?`<div class="po-v" style="color:#c76a00">⚠ ${poEsc(g.pnote)} — check the PO # with Procurement</div>`:''}
         <div class="po-l">${g.lines.map(l=>l.code+' '+(l.ordered!=null?l.ordered.toLocaleString():'')).join(' · ')}</div>
+        ${bolTagHtml(BM.by[g.key]).replace(/'__PO__'/g,"'"+poEsc(g.po)+"'")}
       </div><span class="po-st ${s}">${ST_LABEL[s]}</span></div>`;};
     h+=`<div class="po-sec">Expected ${fmtDay(poDate)}</div>`+(today.length?today.map(card).join(''):`<div class="po-empty">No DM purchase orders due on ${fmtDay(poDate)}.</div>`);
     if(earlier.length)h+=`<button class="po-earlier-btn${poEarlierOpen?' open':''}" onclick="poEarlierOpen=!poEarlierOpen;renderPoView(true)">
@@ -8261,7 +8347,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.03q';
+const APP_VERSION='2026.12.03r';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
