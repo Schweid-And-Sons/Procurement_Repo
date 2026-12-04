@@ -6912,17 +6912,20 @@ function poDeleteManual0(base){base=baseKeyOf(base);let ds=deliveriesFor(base);
     <div class="modal-actions"><button class="btn-primary" style="background:var(--danger)" onclick="poDeleteManualGo()">🗑 Delete</button><button class="btn-cancel" onclick="openPoReport('${poEsc(r0.key)}')">Cancel</button></div>`;
   document.getElementById('po-overlay').classList.remove('hidden');
   setTimeout(()=>{const x=document.getElementById('po-del-pin');if(x)x.focus();},80);}
+/* a report removed (deleted or put back to "To check") takes its BOL PDF out of SharePoint too — only the file the app
+   uploaded (its path is kept on this device) — and then the photos here */
+function bolRemoveSP(r){return bolGet(r.key).then(o=>{const u=o&&o.up&&o.up.path;if(u&&BOL_FLOW_URL){const k=u.lastIndexOf('/');
+    fetch(BOL_FLOW_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',plant:o.plant||r.plant||currentPlant,path:u.slice(0,k),fileName:u.slice(k+1),po:r.po||'',vendor:r.vendor||'',contentBase64:''})})
+      .then(res=>{if(!res.ok)throw new Error('HTTP '+res.status);showToast('🗑 BOL removed from SharePoint · '+u.slice(k+1),'success');try{_bolListAt={};}catch(e){}})
+      .catch(e=>showToast('⚠ The BOL is still in SharePoint ('+e.message+') — delete it there: '+u,'error'));}
+  return bolDel(r.key);}).catch(()=>{});}
 function poDeleteManualGo(){const base=window._poDel;const pin=(document.getElementById('po-del-pin')||{}).value||'';
   if(pin!==getPin()){const e=document.getElementById('po-del-err');if(e){e.textContent='Wrong PIN';e.style.display='block';}return;}
   let ds=deliveriesFor(base);if(!ds.length){const r=poGetR(base);if(r)ds=[r];}if(!ds.length)return;const r0=ds[0];
   const all=loadReceipts(),ts=new Date().toISOString(),by=(localStorage.getItem('wms_receiver_name')||''),up=[];
   ds.forEach(r=>{const t={key:r.key,po:r.po,vendor:r.vendor,due:r.due,plant:r.plant||currentPlant,ts,by,notes:'',notArrived:false,cleared:true,lines:[]};all[r.key]=t;up.push(t);
     // its BOL PDF in SharePoint goes too (only the file the app uploaded — the path is kept on this device), then the photos here
-    bolGet(r.key).then(o=>{const u=o&&o.up&&o.up.path;if(u&&BOL_FLOW_URL){const k=u.lastIndexOf('/');
-        fetch(BOL_FLOW_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',plant:o.plant||currentPlant,path:u.slice(0,k),fileName:u.slice(k+1),po:r.po||'',vendor:r.vendor||'',contentBase64:''})})
-          .then(res=>{if(!res.ok)throw new Error('HTTP '+res.status);showToast('🗑 BOL removed from SharePoint · '+u.slice(k+1),'success');})
-          .catch(e=>showToast('⚠ The BOL is still in SharePoint ('+e.message+') — delete it there: '+u,'error'));}
-      return bolDel(r.key);}).catch(()=>{});});
+    bolRemoveSP(r);});
   saveReceipts(all);try{if(_spRec){ds.forEach(r=>{if(_spRec[r.key])_spRec[r.key].cleared=true;});}}catch(e){}
   addLog('RECEIVE','PO '+r0.po+' · '+r0.vendor+' — deleted (typed by hand)');
   closePoModal();renderPoView(true);showToast('🗑 '+r0.po+' deleted','success');
@@ -6933,7 +6936,7 @@ function poClearReceipt(key){const r=allReceipts()[key];if(!r)return;
   const p=prompt('PIN to put '+r.po+' back to "To check":','');if(p==null)return;if(p!==getPin()){showToast('Wrong PIN','error');return;}
   if(!confirm('Put '+r.po+' ('+r.vendor+') back to "To check"?\n\nThis receiving report is removed on every device. You can check the truck again.'))return;
   const t={key,po:r.po,vendor:r.vendor,due:r.due,plant:r.plant||currentPlant,ts:new Date().toISOString(),by:(localStorage.getItem('wms_receiver_name')||''),notes:'',notArrived:false,cleared:true,lines:[]};
-  const all=loadReceipts();all[key]=t;saveReceipts(all);
+  const all=loadReceipts();all[key]=t;saveReceipts(all);bolRemoveSP(r);
   addLog('RECEIVE','PO '+r.po+' · '+r.vendor+' — put back to not checked');
   closePoModal();renderPoView(true);showToast(r.po+' is back to To check','success');
   if(RECEIVING_FLOW_URL)poUpload(t).then(()=>{if(currentView==='po')renderPoView(true);}).catch(e=>poUpErr(e));}
@@ -7080,7 +7083,10 @@ async function bolUpload(key,quiet){if(!BOL_FLOW_URL){if(!quiet)showToast('☁�
   try{const b64=await new Promise((ok,bad)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=()=>bad(f.error);f.readAsDataURL(x.blob);});
     const res=await fetch(BOL_FLOW_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plant:x.plant,path:x.path,fileName:x.name,po:x.r.po||'',vendor:x.r.vendor||'',contentBase64:b64})});
     if(!res.ok)throw new Error('HTTP '+res.status);
-    x.o.up={at:new Date().toISOString(),path:x.path+'/'+x.name};await bolPut(x.o);
+    // one PDF per receiving report: saved again (edited, another day, renumbered) → the old file goes. Same name = replaced.
+    const old=x.o.up&&x.o.up.path,nw=x.path+'/'+x.name;
+    if(old&&old!==nw){const k=old.lastIndexOf('/');fetch(BOL_FLOW_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',plant:x.plant,path:old.slice(0,k),fileName:old.slice(k+1),po:x.r.po||'',vendor:x.r.vendor||'',contentBase64:''})}).catch(()=>{});}
+    x.o.up={at:new Date().toISOString(),path:nw};await bolPut(x.o);
     showToast('☁️ BOL saved in SharePoint · '+x.name,'success');try{if(typeof openPoReport==='function'&&document.getElementById('po-overlay')&&!document.getElementById('po-overlay').classList.contains('hidden'))openPoReport(key);}catch(e){}
     return true;}
   catch(e){showToast('☁️ Could not upload the BOL ('+e.message+'). Try again with ☁️ Upload, or use 📄 BOL PDF.','error');return false;}}
@@ -8499,7 +8505,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.04h';
+const APP_VERSION='2026.12.04j';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
