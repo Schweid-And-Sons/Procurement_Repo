@@ -1238,6 +1238,12 @@
 .bol-ask .bol-row{display:flex!important;width:100%;box-sizing:border-box;padding:6px 0;border-top:1px solid rgba(0,0,0,.06)}
 .bol-ask .bol-row>span{flex:1;min-width:0}.bol-ask details summary{cursor:pointer;margin-top:6px;color:var(--text2)}
 .bol-alert a{margin-right:6px}
+.bol-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:12px}
+.bol-box>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;font-size:13.5px}
+.bol-box>summary::-webkit-details-marker{display:none}.bol-box>summary::after{content:'▾';margin-left:4px;color:var(--text2)}.bol-box[open]>summary::after{content:'▴'}
+.bol-t{font-weight:700}.bol-m{margin-left:auto;font-size:12px;color:var(--text2)}
+.bol-ch{font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px}.bol-ch.o{background:#ffedd5;color:#9a3412}.bol-ch.a{background:#fef3c7;color:#92400e}.bol-ch.g{background:var(--border);color:var(--text2)}.bol-ch.ok{background:#dcfce7;color:#166534}
+.bol-in-box{padding:0 10px 6px}.bol-in-box .po-pending{margin-bottom:8px}
 </style>
 <script>
 
@@ -6744,7 +6750,12 @@ function bolTopHtml(groups,M,isOpen){if(!BOL_LIST_URL)return '';let h='';
   h+=`<div class="po-sub bol-src">📄 BOL folder ${L?'read '+new Date(L.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+` · <b>${fl.length}</b> PDF${fl.length===1?'':'s'}`:'not read yet'} · <a href="#" onclick="bolListRefresh(true);return false">${_bolListBusy?'reading…':'read now'}</a>
     ${L&&!fl.length?'<br><span class="late">The flow returned no PDFs — check WMS_BOL_List → Run history (folder path).</span>':''}
     ${fl.length?`<details class="bol-files"><summary>See the last 7 days</summary>${fl.filter(f=>String(f.created||'')>=ymd(new Date(Date.now()-7*864e5))).sort((a,b)=>String(b.created).localeCompare(String(a.created))).slice(0,40).map(f=>`<div>${bolOpen(f)} <i>· ${poEsc(nm(f))}</i></div>`).join('')}</details>`:''}</div>`;
-  return h;}
+  const nA=M.ask.length+nN.length,ch=[];
+  if(notReg.length)ch.push(`<span class="bol-ch o">${notReg.length} not registered</span>`);
+  if(nA)ch.push(`<span class="bol-ch a">${nA} to identify</span>`);
+  if(nY.length)ch.push(`<span class="bol-ch g">${nY.length} not in Yooz</span>`);
+  const tm=L?new Date(L.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
+  return `<details class="bol-box"${window._bolOpen?' open':''} ontoggle="window._bolOpen=this.open"><summary><span class="bol-t">📄 BOLs in SharePoint</span>${ch.join('')||'<span class="bol-ch ok">all matched</span>'}<span class="bol-m">${L?fl.length+' PDFs · '+tm:'not read yet'}</span></summary><div class="bol-in-box">${h}</div></details>`;}
 setInterval(()=>{if(currentView==='po'&&document.visibilityState==='visible')bolListRefresh();},60000);
 function renderPoView(noSync){try{poAutoAssign();}catch(e){}
   if(!noSync){yoozAutoRefresh();plannerAutoRefresh();potAutoRefresh();rcvMarksRefresh();bolListRefresh();}
@@ -8490,7 +8501,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.04f';
+const APP_VERSION='2026.12.04g';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
