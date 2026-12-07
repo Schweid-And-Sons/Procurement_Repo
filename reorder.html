@@ -312,13 +312,14 @@
 .pbb{margin:0 6px 10px;padding:10px 12px;border-radius:14px;border:1px solid #f5c26b;background:rgba(245,158,11,.08);font-size:13.5px;line-height:1.4}
 .pbb.ok{border-color:#86efac;background:rgba(34,197,94,.08);display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .row2>input{min-width:0;width:100%;box-sizing:border-box}
+.c-brand{font-size:11.5px;font-weight:600;color:#6d28d9;background:rgba(124,58,237,.1);border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}
 </style>
 </head>
 <body>
 <script>(function(){try{if(localStorage.getItem('wms_theme')==='dark')document.documentElement.classList.add('theme-dark');}catch(e){}})();</script>
 <div class="strip"><div>🛒 <b id="plant-name">NEW JERSEY</b><span class="sub">· Next POs</span></div><span class="tb-right"><button class="tb-btn theme-mini" onclick="toggleThemeMini(event)" title="Night mode">🌙</button><a class="tb-btn" id="plant-switch" href="#" title="Switch plant">⇄</a><a class="tb-btn" href="index.html?menu=1" title="Main menu">⌂ Menu</a></span></div>
 <div class="wrap">
-  <div class="head"><h1>Next POs <span class="ver">v 2026.12.07a</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
+  <div class="head"><h1>Next POs <span class="ver">v 2026.12.07b</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
   <div class="views"><button id="v-pos" class="vw on" onclick="setView('pos')">🛒 Orders</button><button id="v-tdy" class="vw" onclick="setView('tdy')">📝 Today's orders</button><button id="v-chg" class="vw" onclick="setView('chg')">🔄 Changes</button></div>
   <div class="status" id="status">Checking stock, plan and Yooz…</div>
   <div id="body"><div class="loading"><div class="spin"></div>Checking stock, production plan and Yooz POs…<br><span style="font-size:12px;color:var(--text3)">This can take up to a minute the first time.</span></div></div>
@@ -800,7 +801,7 @@ function card(r){
   const al=[{a:'rec',c:'warn',t:'',h:''},{a:'late',c:'warn',t:'⏳ '+(nLate>1?nLate+' POs':'PO')+' late or due',h:lateTxt(r)},
     {a:'same',c:'info',t:'🔁 Same use',h:sameTxt(r)},{a:'sug',c:'info',t:'💡 '+nSug+' suggestion'+(nSug>1?'s':''),h:nSug?suggestions(r):''},{a:'info',c:'',t:'ℹ️ Covered until · lead time',h:`<div class="c-sub">${subLine(r)}</div>`}].filter(x=>x.h&&x.h.replace(/<[^>]*>/g,'').trim());
   return `<div class="card ${r.st}" data-k="${k}">
-    <div class="c-top">${r.cls?`<span class="cls ${r.cls}">${r.cls}</span>`:''}<span class="c-code">${esc((r.codes||[r.base]).join(' + '))}</span><span class="c-name">${esc(r.name||'')}</span></div>
+    <div class="c-top">${r.cls?`<span class="cls ${r.cls}">${r.cls}</span>`:''}<span class="c-code">${esc((r.codes||[r.base]).join(' + '))}</span><span class="c-name">${esc(r.name||'')}</span>${r.brand?`<span class="c-brand">${esc(r.brand)}</span>`:''}</div>
     <div class="c-body"><div class="c-l">
       ${metrics(r)}
       ${truckTxt(r)}
@@ -1218,7 +1219,7 @@ function render(keepFocus){
   let rows=all;
   if(tab==='now')rows=rows.filter(r=>r.st==='red');else if(tab==='week')rows=rows.filter(r=>r.st==='amber');
   else if(tab==='cnt')rows=rows.filter(toCheck).sort((a,b)=>locK(a)-locK(b));else if(tab==='trk')rows=rows.filter(truckWait);
-  if(q)rows=all.filter(r=>((r.codes||[]).join(' ')+' '+r.name+' '+((r.main||{}).vendor||'')).toLowerCase().includes(q));
+  if(q)rows=all.filter(r=>((r.codes||[]).join(' ')+' '+r.name+' '+(r.brandAll||r.brand||'')+' '+((r.main||{}).vendor||'')).toLowerCase().includes(q));
   const SEC=[['red','Order today','var(--danger)'],['amber','This week','var(--warn)'],['ok','OK','var(--success)']];
   const secOf=r=>r.st==='red'?'red':r.st==='amber'?'amber':'ok';
   let list='';
@@ -1244,7 +1245,7 @@ function render(keepFocus){
   const oI=SO.I||!!q,oS=SO.S;
   body.innerHTML=`<button class="mo-btn" onclick="openManual()"><b>📝 Manual orders</b><span>POs made by hand — item, quantity, arrival day</span></button>`+covSection()+ordersBox()+bands
     +`<details class="xs" id="secI"${oI?' open':''} ontoggle="(window._secOpen||{}).I=this.open"><summary><b>📦 Next POs by item</b><span>${c.red} urgent · ${c.amber} this week · film, trays, sleeves, labels… (boxes → 🎯 above)</span></summary>
-      ${tabs}<div class="stick">${cats}<input class="search" type="search" placeholder="🔎 Search code, name or supplier…" value="${esc(q)}" oninput="onSearch(this.value)"></div><div id="list">${list}</div></details>`
+      ${tabs}<div class="stick">${cats}<input class="search" type="search" placeholder="🔎 Search code, name, customer or supplier…" value="${esc(q)}" oninput="onSearch(this.value)"></div><div id="list">${list}</div></details>`
     +estSection()
     +`<details class="tmw"><summary>⋯ Tools · settings</summary>${toolsMenu()}</details>`
     +`<button class="mo-btn" style="margin-top:12px" onclick="exportReport()"><b>⬇ Export report</b><span>Excel of ${PLANT}: stock, plan, open POs, received, what the app suggests</span></button>`;
@@ -1300,7 +1301,7 @@ function covSection0(){const S=covState();if(!S)return '';
     const q=COV.mode==='daily'&&x.dl.length>1?x.dl.map(y=>`${DAYN[new Date(y.d+'T12:00:00').getDay()]} <b>${n0(y.q)}</b>`).join(' · '):`<b>${n0(x.qty)}</b> ${u}`;
     return `<div class="o-row${off?' done':''}" style="display:flex;gap:8px;align-items:flex-start">
       <button class="o-ck${off?'':' on'}" style="width:26px;height:26px;flex:none" onclick="COV.off.has('${esc(x.r.base)}')?COV.off.delete('${esc(x.r.base)}'):COV.off.add('${esc(x.r.base)}');render()" title="Include">${off?'':'✓'}</button>
-      <div style="flex:1"><b>${esc((x.r.codes||[x.r.base]).join(' + '))}</b> <span class="mut">${esc(x.r.name||'')}</span><br>
+      <div style="flex:1"><b>${esc((x.r.codes||[x.r.base]).join(' + '))}</b> <span class="mut">${esc(x.r.name||'')}</span>${x.r.brand?` <span class="c-brand">${esc(x.r.brand)}</span>`:''}<br>
       ${x.qty?q+(x.pal>=0.05?' <span class="mut">('+(Math.abs(x.pal-Math.round(x.pal))<0.05?Math.round(x.pal):n1(x.pal))+' pal)</span>':'')+(x.cov?' → <span class="o-cov"><b>'+x.cov+'</b></span>':''):''}
       ${x.before?`<div class="late">⚠ runs out ${day(x.before)} — before ${day(days[0])}: call for a rush</div>`:''}</div></div>`;};
   const body=`<div class="fri" style="line-height:1.5">
@@ -1409,7 +1410,7 @@ function estSection(){const rows=((data&&data.rows)||[]).filter(r=>r.est);
   const today=cntDoneToday();
   const sub=rows.length?`${estAge(rows)?(estAge(rows).c==='r'?'🔴':'🟡'):'📐'} in use · last count ${dShort(data.lastCopy||rows[0].est.at)} — the orders above use the estimate`:"✓ today's count is in — orders use the real count";
   const list=rows.slice().sort((a,b)=>({red:0,amber:1}[a.st]??2)-({red:0,amber:1}[b.st]??2)).map(r=>{const e=r.est,u=esc(unitOf(r)||'');
-    return `<div class="es-r"><div><b>${esc((r.codes||[r.base])[0])}</b> <span class="mut">${esc(r.name||'')}</span></div>
+    return `<div class="es-r"><div><b>${esc((r.codes||[r.base])[0])}</b> <span class="mut">${esc(r.name||'')}</span>${r.brand?` <span class="c-brand">${esc(r.brand)}</span>`:''}</div>
       <div class="es-f"><span>${n0(e.real)}<i>${e.base==='screen'?'stock left':'count'} ${dShort(e.at)}</i></span><span>+ ${n0(e.got||0)}<i>received</i></span><span>− ${n0(e.used)}<i>used · ${e.days} day${e.days>1?'s':''}${e.pb?' · 📊':''}</i></span><span class="eq">= ${n0(r.stock)}<i>${u} now</i></span></div>
       <div class="mut" style="font-size:12px">use from ${esc(e.src||'')}${e.live!=null&&Math.round(e.live)!==Math.round(e.real)?' · on the screen now: '+n0(e.live):''}</div></div>`;}).join('');
   const nC=data.cntN||0,mC=data.cntMin||10;
@@ -1443,7 +1444,7 @@ function row(r){const key=r.base,k=esc(key).replace(/'/g,''),u=esc(unitOf(r)||''
   const act2=tab==='cnt'&&r.recount?(()=>{const c=r.recount,sh=Math.round(c.qa-c.exp+c.got),df=c.qc-sh;return `<b style="color:var(--warn)">${df>0?'+':''}${n0(df)}</b><i>vs expected</i>`;})():act;
   return `<div class="row${isOpen?' open':''}"><div class="rh" onclick="openRow=openRow==='${k}'?'':'${k}';render();if(openRow)setTimeout(()=>{const e=document.querySelector('.row.open');if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'})},30)">
     <div class="rb" style="background:${col}"></div>
-    <div class="rm"><div class="rt"><b>${esc((r.codes||[r.base])[0])}</b> <span class="mut">${esc(r.name||'')}</span>${truckWait(r)||(r.late||[]).length?' <span class="rw">⚠ verify</span>':''}${[...JOIN.values()].some(x=>x.base===r.base)?' <span class="o-join">✓ joined</span>':''}</div>
+    <div class="rm"><div class="rt"><b>${esc((r.codes||[r.base])[0])}</b> <span class="mut">${esc(r.name||'')}</span>${r.brand?` <span class="c-brand">${esc(r.brand)}</span>`:''}${truckWait(r)||(r.late||[]).length?' <span class="rw">⚠ verify</span>':''}${[...JOIN.values()].some(x=>x.base===r.base)?' <span class="o-join">✓ joined</span>':''}</div>
       ${d!=null?`<div class="gg" title="days of stock vs days the supplier takes"><div style="width:${w}%;background:${col}"></div><span style="left:${mk}%"></span></div>`:''}
       ${tab==='cnt'?`<div class="rs" style="color:var(--accent)">📍 ${locOf(r)?esc(locOf(r).l)+(locOf(r).n>1?' (+'+(locOf(r).n-1)+' more spot'+(locOf(r).n>2?'s':'')+')':''):'no spot on the map'}</div>`:''}
       <div class="rs">${r.est?'📐 ~':''}${n0(r.stock)} ${u}${d!=null?' · '+(d<10?n1(d):n0(d))+' days':''} · supplier ${L} day${L>1?'s':''} · <span class="cf ${cf[0]}" title="how sure the daily use is">●</span> ${cf[1]}</div></div>
@@ -1697,7 +1698,7 @@ function supHtml(){if(!data||!data.rows)return '';
       const hint=alt==='SONIC'&&o.rush?`<div class="s" style="color:var(--warn)">💡 Rush: Sonic is faster than PCA — consider sending it to Sonic.</div>`:'';
       const jid=r.base+'|'+o.key,jon=JOIN.has(jid),jf=[...JOIN.values()][0],joff=!jon&&jf&&jf.vk!==joinVk(r,o);
       const ck=o.done?'':`<button class="o-ck${jon?' on':''}${joff?' off':''}" style="width:28px;height:28px;font-size:15px;vertical-align:middle;margin-right:6px" onclick="joinTap('${esc(r.base)}','${esc(o.key).replace(/'/g,'')}')" title="Join into one PO">${jon?'✓':''}</button>`;
-      return `<div class="o-row${o.done?' done':''}">${ck}<b>${esc((r.codes||[r.base]).join(' + '))}</b> <span class="mut">${esc(r.name||'')}</span>${jon&&JOIN.size>=2?' <span class="o-join">in the joined PO ↓</span>':''}<br>
+      return `<div class="o-row${o.done?' done':''}">${ck}<b>${esc((r.codes||[r.base]).join(' + '))}</b> <span class="mut">${esc(r.name||'')}</span>${r.brand?` <span class="c-brand">${esc(r.brand)}</span>`:''}${jon&&JOIN.size>=2?' <span class="o-join">in the joined PO ↓</span>':''}<br>
         ${qtyTxt(r,o.qty,palOf(r,o,g.k))}${o.rush?' <span class="late">rush</span>':''} · ${dlTxt(o)} ${st}${hint}
         ${now&&!o.done?`<div class="o-acts"><button class="st" onclick="editQty('${esc(r.base)}','${esc(o.key).replace(/'/g,'')}')">✏️ Qty</button>${alt?`<button class="st" onclick="switchSup('${esc(r.base)}','${esc(o.key).replace(/'/g,'')}','${alt}')">⇄ Send to ${alt==='PCA'?'PCA':'Sonic'}</button>`:''}</div>`:''}</div>`;}).join('');
     return `<div class="card ${now?(nN?'red':'ok'):''}" style="border-left-color:${now?'':'var(--border)'}"><div class="c-top"><span class="c-code">${esc(vName(g.k,g.raw))}</span></div>
@@ -1766,7 +1767,7 @@ function renderToday(){
       <div class="c-sub">${arrs.length?'arrives '+arrs.map(a=>dShort(a)).join(' · ')+' · ':''}${g.lines.length} item${g.lines.length>1?'s':''}${pal>=0.5?' · ~'+n0(pal)+' pallet'+(pal>=1.5?'s':''):''}${who?' · '+esc(who):''} · ${timeTxt(g.at)}</div>
       <div class="td-l">${(()=>{const sum={},yz={},shown=new Set();g.lines.forEach(({r,o})=>{sum[r.base]=(sum[r.base]||0)+(+o.qty||0);if(o.yzQ)yz[r.base]=o.yzQ;});   // Yooz rules — show it when it differs
         return g.lines.map(({r,o})=>{const y=yz[r.base],dif=y&&Math.abs(y-sum[r.base])>=1&&!shown.has(r.base);if(dif)shown.add(r.base);
-        return `<div class="td-r"><span>${st(o)} <b>${esc((r.codes||[r.base])[0])}</b> <span class="mut">${esc(r.name||'')}</span></span><span class="td-q">${qtyTxt(r,o.qty,o.pallets)}${dif?` · <b style="color:var(--warn)" title="Yooz has a different quantity for this item in ${esc(g.po)} — the app uses Yooz">Yooz ${n0(y)}</b>`:''}${o.manual?' · <i>We ordered…</i>':''}</span><button class="td-u" title="Undo this line" onclick="undoMark('${esc(r.base)}','${esc(o.key).replace(/'/g,'')}')">↩</button></div>`;}).join('');})()}</div>
+        return `<div class="td-r"><span>${st(o)} <b>${esc((r.codes||[r.base])[0])}</b> <span class="mut">${esc(r.name||'')}</span>${r.brand?` <span class="c-brand">${esc(r.brand)}</span>`:''}</span><span class="td-q">${qtyTxt(r,o.qty,o.pallets)}${dif?` · <b style="color:var(--warn)" title="Yooz has a different quantity for this item in ${esc(g.po)} — the app uses Yooz">Yooz ${n0(y)}</b>`:''}${o.manual?' · <i>We ordered…</i>':''}</span><button class="td-u" title="Undo this line" onclick="undoMark('${esc(r.base)}','${esc(o.key).replace(/'/g,'')}')">↩</button></div>`;}).join('');})()}</div>
       <div class="o-acts"><button class="st" onclick="undoGroup(${gi})">↩ Undo this PO</button><button class="st" onclick="poImage(window._tdG[${gi}])">🖼 Image</button><button class="st" onclick="poExcelG(window._tdG[${gi}])">⬇ Excel</button></div></div>`;}).join('')
       :'<div class="empty"><b>—</b>Nothing marked today yet.</div>');
 }

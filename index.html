@@ -4150,6 +4150,13 @@ async function loadCntHistFromFlow(){
 }
 // ✓ a receipt already inside the morning count (asked when saved; kept in the notes so every device knows)
 function rcvInCnt(x){return !!(x&&(x.inCnt||/Already in the morning count/i.test(String(x.notes||''))));}
+/* who each box is for (box catalog, Dec 2026) — shown next to the box so a shortage says which customer it hits */
+const BOX_BRAND={BX1000:'Schweid & Sons',BX1003:"Rancher's Select",BX1050:'Schweid & Sons',BX1075:'Burger Maker',BX1100:'Schweid & Sons',BX1200:'Schweid & Sons',
+  BX1300:'Schweid & Sons',BX1350:'Schweid & Sons',BX1400:'Schweid & Sons',BX1850:'Burger Maker',BX2003:'Burger Maker',BX2050:'Schweid & Sons',
+  BX2075:'Honor Foods · Colony Lane',BX2300:'Schweid & Sons',BX3000:"US Foods · Cattleman's",BX3050:"US Foods · Cattleman's",BX3100:"US Foods · Cattleman's",
+  BX3150:"US Foods · Cattleman's",BX3200:'US Foods · Harvest Value',BX3300:'US Foods · Stock Yards',BX5LBS:'Schweid & Sons',BXFSSPLAIN:'Schweid & Sons',
+  BX6550:'Prairie Creek',BX7500:'Five Guys (FGE)',BX7600:'Five Guys (FGE)',BX7800:'Schweid & Sons',BX7900:'Schweid & Sons',BX8200:"Rancher's Select"};
+const boxBrand=b=>BOX_BRAND[String(b||'').toUpperCase().replace(/-\d+$/,'').replace(/PCA$/,'')]||'';
 function reorderRows(summary){
   const lt=(loadLeadTime()||{}).rows||[],yz=loadYooz(),lines=(yz&&yz.lines||[]).filter(l=>l.plant===currentPlant);
   const today=new Date();today.setHours(0,0,0,0);const since=new Date(today.getTime()-REO_USE_DAYS*864e5);
@@ -4431,7 +4438,7 @@ function reorderRows(summary){
       try{Object.values(allReceipts()).forEach(x=>{if(x.notArrived||rcvInCnt(x)||!after||String(x.ts||'')<=after)return;
         (x.lines||[]).forEach(l=>{if(reoBase(l.code)!==f.base)return;const q=l.counted!=null?+l.counted:l.bol!=null?+l.bol:0;if(q>0)got+=toUnits(l.code,q);});});}catch(e){}
       am={copy:Math.round(+ch.days[ymd(today)][f.base]||0),got:Math.round(got),screen:Math.round(f.stock)};f.stock=am.copy+am.got;}
-    const r={am,est,kind,iu,capped,ltSrc,pbi:pbT?Object.assign({},pbT,{from:PBI.from,to:PBI.to,days:PBI.days,age:PBI.age,old:PBI.old,up:PBI.up,at:PBI.at,by:PBI.by,planTo:Hd>0?ymd(new Date(today.getTime()+(Hd-1)*864e5)):''}):null,vKey:vK,holBuf,packBy:{SONIC:(packFor(f.base,'SONIC')||{}).p||0,PCA:(packFor(f.base,'PCA')||{}).p||0},rcvNew:f.rcv||[],pdone,sched,late:coming.filter(x=>x.late).concat(staleLate).map(x=>({po:x.po,eta:x.late,qty:x.qty,sup:x.sup,wl:x.wl,stale:!!x.stale,partial:!!x.partial,early:x.early||'',ord:x.ord||0,rec:x.rec||0})),
+    const _bb=boxBrand(f.base),r={brand:/^(Schweid|Burger Maker)/.test(_bb)?'':_bb,brandAll:_bb,am,est,kind,iu,capped,ltSrc,pbi:pbT?Object.assign({},pbT,{from:PBI.from,to:PBI.to,days:PBI.days,age:PBI.age,old:PBI.old,up:PBI.up,at:PBI.at,by:PBI.by,planTo:Hd>0?ymd(new Date(today.getTime()+(Hd-1)*864e5)):''}):null,vKey:vK,holBuf,packBy:{SONIC:(packFor(f.base,'SONIC')||{}).p||0,PCA:(packFor(f.base,'PCA')||{}).p||0},rcvNew:f.rcv||[],pdone,sched,late:coming.filter(x=>x.late).concat(staleLate).map(x=>({po:x.po,eta:x.late,qty:x.qty,sup:x.sup,wl:x.wl,stale:!!x.stale,partial:!!x.partial,early:x.early||'',ord:x.ord||0,rec:x.rec||0})),
       cards:Object.fromEntries([...new Set(recent.concat([main]).map(v=>potVendor(v.vendor)))].filter(k=>card[k]).map(k=>[k,card[k]])),
       base:f.base,y12,codes:[...f.codes],cat:f.cat||'',stock:f.stock,open,coming,main,vendors:f.lt.length,
       sup:recent.map(v=>({vendor:v.vendor,lt:v.lt,ltAvg:v.ltAvg,onTime:v.onTime,pos:v.pos,last:v.last,qtyAvg:v.qtyAvg})),
@@ -6389,8 +6396,8 @@ function tcRun(){const out={plant:currentPlant,at:new Date().toISOString(),app:A
     else rows.forEach(r=>{const p=r.proj;if(!p||!p.p0)return;const fx=(r.orders||[]).filter(o=>o.fixed);
       for(let i=0;i<2&&i<p.d.length;i++){const v=p.p0[i]+fx.reduce((a,o)=>a+(o.dl||[]).filter(x=>x.d<=p.d[i]).reduce((s,x)=>s+(+x.q||0),0),0);
         const when=i?'tomorrow':'tonight';
-        if(v<0){c.items.push(I('red',`${r.base} short ~${N(-v)} ${when}`,`${nm(r.base)} · nothing arrives in time`,{code:r.base,act:ACT_REO}));break;}
-        if(r.ss>0&&v<r.ss*0.5){c.items.push(I('amber',`${r.base} low ${when}: ~${N(v)} left`,`${nm(r.base)} · under half the cushion (${N(r.ss)})`,{code:r.base,act:ACT_REO}));break;}}});
+        if(v<0){c.items.push(I('red',`${r.base} short ~${N(-v)} ${when}`,`${nm(r.base)}${r.brand?' · '+r.brand:''} · nothing arrives in time`,{code:r.base,brand:r.brand||'',act:ACT_REO}));break;}
+        if(r.ss>0&&v<r.ss*0.5){c.items.push(I('amber',`${r.base} low ${when}: ~${N(v)} left`,`${nm(r.base)}${r.brand?' · '+r.brand:''} · under half the cushion (${N(r.ss)})`,{code:r.base,brand:r.brand||'',act:ACT_REO}));break;}}});
     if(rows&&!c.items.length)c.okTxt='Every item in the plan is covered tonight and tomorrow.';
     out.checks.push(c);}
   // 2) POs due the last work day and today
@@ -7095,6 +7102,20 @@ async function bolPdf(key){const x=await bolMake(key);if(!x){showToast('No BOL p
   try{const file=new File([x.blob],x.name,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:x.name});return;}}catch(e){if(e&&e.name==='AbortError')return;}
   const a=document.createElement('a');a.href=URL.createObjectURL(x.blob);a.download=x.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
 // ☁️ send the PDF to the BOL folder of the plant (the flow creates the month/day folders when they don't exist)
+/* the same PO + delivery saved again on a later day (from any device): older PDFs of it with the app's own name
+   format ("SONIC PO YZ-26-x 12.4.26_0001.pdf" / "12-04-2026 sonic PO YZ-26-x.pdf") are replaced → deleted.
+   Files with any other name (scans uploaded by hand) are never touched. Uses the BOL folder list (WMS_BOL_List). */
+const BOL_APPNAME={NJ:/^.+ PO [A-Z0-9-]+ \d{1,2}\.\d{1,2}\.\d{2}_\d{4}\.pdf$/i,GA:/^\d{2}-\d{2}-\d{4} .+ PO [A-Z0-9-]+( \(\d+\))?\.pdf$/i};
+async function bolDropOlder(x,nw){if(!BOL_LIST_URL)return;const L=bolListLoad(x.plant);if(!L||!L.files)return;
+  const k=nw.lastIndexOf('/'),me=bolParse({name:nw.slice(k+1),path:'/'+nw},x.plant);if(!me.po||!me.date)return;
+  const gone=[];
+  for(const f of L.files){if(f.name===me.name||!BOL_APPNAME[x.plant==='GA'?'GA':'NJ'].test(f.name))continue;
+    const p=bolParse(f,x.plant);if(!p.po||p.po.slice(-5)!==me.po.slice(-5)||p.n!==me.n||!p.date||p.date>=me.date)continue;
+    const rel=String(f.path||'').replace(/^\/+/,'').replace(/^sites\/[^/]+\//i,'').replace(/^(Shared Documents|Documentos compartidos)\//i,'');
+    const dir=rel.slice(0,rel.lastIndexOf('/'));if(!/^PROCUREMENT\//i.test(dir))continue;
+    try{const res=await fetch(BOL_FLOW_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',plant:x.plant,path:dir,fileName:f.name,po:x.r.po||'',vendor:x.r.vendor||'',contentBase64:''})});
+      if(res.ok)gone.push(f.name);}catch(e){}}
+  if(gone.length){showToast('🗑 Older BOL PDF replaced · '+gone.join(', '),'success');try{_bolListAt={};}catch(e){}}}
 async function bolUpload(key,quiet){if(!BOL_FLOW_URL){if(!quiet)showToast('☁️ The upload flow is not connected yet — use 📄 BOL PDF and upload it by hand.','error');return false;}
   const x=await bolMake(key);if(!x){if(!quiet)showToast('No BOL photos on this device for this PO.','error');return false;}
   try{const b64=await new Promise((ok,bad)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=()=>bad(f.error);f.readAsDataURL(x.blob);});
@@ -7104,6 +7125,7 @@ async function bolUpload(key,quiet){if(!BOL_FLOW_URL){if(!quiet)showToast('☁�
     const old=x.o.up&&x.o.up.path,nw=x.path+'/'+x.name;
     if(old&&old!==nw){const k=old.lastIndexOf('/');fetch(BOL_FLOW_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',plant:x.plant,path:old.slice(0,k),fileName:old.slice(k+1),po:x.r.po||'',vendor:x.r.vendor||'',contentBase64:''})}).catch(()=>{});}
     x.o.up={at:new Date().toISOString(),path:nw};await bolPut(x.o);
+    bolDropOlder(x,nw).catch(()=>{});
     showToast('☁️ BOL saved in SharePoint · '+x.name,'success');try{if(typeof openPoReport==='function'&&document.getElementById('po-overlay')&&!document.getElementById('po-overlay').classList.contains('hidden'))openPoReport(key);}catch(e){}
     return true;}
   catch(e){showToast('☁️ Could not upload the BOL ('+e.message+'). Try again with ☁️ Upload, or use 📄 BOL PDF.','error');return false;}}
@@ -8522,7 +8544,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.07a';
+const APP_VERSION='2026.12.07c';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
