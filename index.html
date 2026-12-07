@@ -4184,7 +4184,7 @@ function reorderRows(summary){
   // 🚫 no production that day (Settings, Saturday 11/28 cancelled): its plan moves to the next work day
   const NOP=new Set(cfg.noProd||[]);NOP.forEach(k=>planWork.delete(k));
   const isWork=k=>{if(NOP.has(k))return false;if(planWork.has(k))return true;const d=new Date(k+'T12:00:00'),w=d.getDay();return w>0&&w<6&&!hol.has(k);};
-  const invUse=(b,kind)=>{if(!ch||!ch.days)return null;const ds=Object.keys(ch.days).sort();if(ds.length<2)return null;
+  const invUse=(b,kind,pal)=>{if(!ch||!ch.days)return null;const ds=Object.keys(ch.days).sort();if(ds.length<2)return null;
     let used=0,wd=0,n=0,skip=0;
     for(let i=1;i<ds.length;i++){const a=ds[i-1],c=ds[i];
       let w=0;for(let d=new Date(a+'T12:00:00');ymd(d)<c;d.setDate(d.getDate()+1))if(isWork(ymd(d)))w++;
@@ -4198,7 +4198,24 @@ function reorderRows(summary){
     // count-based items (patty paper, film, bags…): only the stretches. A count that went up = a delivery → that stretch
     // is left out of the average. The balance below would put those days back in and hide the use when a delivery
     // isn't in Yooz (P2000: ~2.6/day vs ~20 real).
-    if(kind==='inv'){if(n<2||wd<2)return null;return {rate:used/wd,used,days:wd,pairs:n,skip,from:ds[0],to:ds[ds.length-1],st:used/wd,bal:null,rcvAll:0,wAll:0,how:'stretches'};}
+    if(kind==='inv'){
+      // a small rise (under ~1 pallet) with nothing received = a recount, not a truck → it cancels the drop before it
+      // (a short count followed by the right count). A rise of ~1 pallet or more = a delivery → left out.
+      // Then a stretch that goes down more than 3× the usual (median) is a counting error → left out too.
+      const st=[];let dl=0,rc=0;
+      for(let i=1;i<ds.length;i++){const a=ds[i-1],c=ds[i];
+        let w=0;for(let d=new Date(a+'T12:00:00');ymd(d)<c;d.setDate(d.getDate()+1))if(isWork(ymd(d)))w++;
+        if(!w)continue;const qa=ch.days[a][b]||0,qc=ch.days[c][b]||0;if(!qa&&!qc)continue;
+        const got=Object.entries(rcvD[b]||{}).reduce((s2,[k,q])=>k>a&&k<=c?s2+q:s2,0),u=qa-qc;
+        if(got>0){dl++;continue;}
+        if(u<0){const up=-u;if(pal>0&&up<0.8*pal){let left=up;for(let j=st.length-1;j>=0&&left>0;j--){const t=Math.min(left,st[j].u);st[j].u-=t;left-=t;}rc++;}else dl++;continue;}
+        st.push({u,w});}
+      let out=0,keep=st;
+      if(st.length>=4){const rs=st.map(x=>x.u/x.w).sort((x,y)=>x-y),med=rs[Math.floor(rs.length/2)];
+        if(med>0){keep=st.filter(x=>x.u/x.w<=3*med);out=st.length-keep.length;}}
+      const U=keep.reduce((a,x)=>a+x.u,0),Wd=keep.reduce((a,x)=>a+x.w,0);
+      if(keep.length<2||Wd<2)return null;
+      return {rate:U/Wd,used:U,days:Wd,pairs:keep.length,skip:dl,recount:rc,outl:out,from:ds[0],to:ds[ds.length-1],st:U/Wd,bal:null,rcvAll:0,wAll:0,how:'stretches'};}
     if(n<3||wd<3)return null;                                 // not enough mornings yet → the old way
     // BALANCE of the whole period: first count − last count + everything received in Yooz, over the working days.
     // Pallets taken to the line before a count and brought back later (count down, then up) cancel out here, while
@@ -4359,7 +4376,7 @@ function reorderRows(summary){
     const staleLate=(inc[f.base]||[]).filter(x=>x.stale);
     const open=coming.reduce((a,x)=>a+x.qty,0);
     const y12=(USE12[currentPlant]||{})[f.base]||0,y12day=/^(BX|T2)/.test(f.base)?y12/365:0;
-    const iu=kind!=='box'?invUse(f.base,kind):null;                       // trays and the rest: what goes down in the counts
+    const iu=kind!=='box'?invUse(f.base,kind,(pk&&pk.p)||0):null;                       // trays and the rest: what goes down in the counts
     // rate = per CALENDAR day (dem turns it into rate × 7/5 on each work day). The counts give use per WORKING day,
     // so × 5/7 here
     let rate=iu?iu.rate*5/7:(hist>0?hist:(ptot>0?ptot/H:y12day));         // after the plan ends: what we usually use
@@ -8505,7 +8522,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.04j';
+const APP_VERSION='2026.12.07a';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
