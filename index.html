@@ -4322,6 +4322,9 @@ function reorderRows(summary){
     const v=reoSupplier(f.base);if(!v)continue;
     f.lt.push({code:f.base,plant:currentPlant,vendor:v,lt:0,ltAvg:0,pos:0,onTime:null,last:'',manual:true});}
   const ltSup=cfg.ltSup||{},ltItem=cfg.ltItem||{};
+  // the supplier's usual lead time from Yooz (all its items, weighted by POs) — to catch one item with an odd history
+  const ltV={};try{((loadLeadTime()||{}).rows||[]).filter(x=>x.plant===currentPlant&&!x.manual&&+x.ltAvg>0).forEach(x=>{const k=reoVendorKey(x.vendor),w=+x.pos||1;
+    const o2=ltV[k]=ltV[k]||{s:0,w:0,list:[]};o2.s+=(+x.ltAvg)*w;o2.w+=w;o2.list.push({code:x.code,lt:+x.ltAvg,w});});}catch(e){}
   // suppliers that deliver WHEN WE ASK (just-in-time POs) — days from the order to our dock, shared in
   // Settings (every device). Defaults: NJ Sonic same day, PCA next day; GA both next day. Empty = not on request.
   const ltFast=Object.assign({},currentPlant==='NJ'?{SONIC:0,PCA:1}:{SONIC:1,PCA:1},cfg.ltFast||{});
@@ -4349,6 +4352,12 @@ function reorderRows(summary){
     // NJ Sonic: ordered in the morning, here the same night → in the next morning's count = 1 day (unless set for the item)
     if(currentPlant==='NJ'&&ltSrc!=='item'&&/SONIC/i.test(String(main.vendor))){P90=1;Lavg=1;ltSrc='sonic';}
     if(pcaSlow){P90=Math.max(P90,2);Lavg=Math.max(Lavg,2);if(ltSrc==='yooz'&&!(main.ltAvg>=2))ltSrc='pca';}
+    // one item far slower than its supplier (e.g. 70 days vs Bunzl ~11) = an old PO left open in Yooz, not the real lead time
+    // → the supplier's days are used and the card says so. Set the item by hand (Settings → Lead time) to override.
+    let ltOdd=null;
+    if(ltSrc==='yooz'&&+main.ltAvg>0){const V=ltV[vK];if(V){const ot=V.list.filter(x=>x.code!==f.base),sw=ot.reduce((a,x)=>a+x.w,0);
+      if(ot.length&&sw){const sv=ot.reduce((a,x)=>a+x.lt*x.w,0)/sw;
+        if(main.ltAvg>Math.max(3*sv,sv+14)){ltOdd={item:Math.round(main.ltAvg),sup:Math.round(sv)};Lavg=Math.max(1,Math.round(sv));P90=Math.max(Lavg,Math.round(sv*1.3));ltSrc='yooz-sup';}}}}
     // 🦃 holiday weeks: a holiday inside the lead time
     // → +1 day, except Sonic (delivers when we ask)
     let holBuf=false;if(ltSrc!=='sonic'&&P90>0){const lim=ymd(new Date(today.getTime()+(Math.ceil(P90)+3)*864e5));
@@ -4437,7 +4446,7 @@ function reorderRows(summary){
       try{Object.values(allReceipts()).forEach(x=>{if(x.notArrived||rcvInCnt(x)||!after||String(x.ts||'')<=after)return;
         (x.lines||[]).forEach(l=>{if(reoBase(l.code)!==f.base)return;const q=l.counted!=null?+l.counted:l.bol!=null?+l.bol:0;if(q>0)got+=toUnits(l.code,q);});});}catch(e){}
       am={copy:Math.round(+ch.days[ymd(today)][f.base]||0),got:Math.round(got),screen:Math.round(f.stock)};f.stock=am.copy+am.got;}
-    const _bb=boxBrand(f.base),r={brand:/^(Schweid|Burger Maker)/.test(_bb)?'':_bb,brandAll:_bb,am,est,kind,iu,capped,ltSrc,pbi:pbT?Object.assign({},pbT,{from:PBI.from,to:PBI.to,days:PBI.days,age:PBI.age,old:PBI.old,up:PBI.up,at:PBI.at,by:PBI.by,planTo:Hd>0?ymd(new Date(today.getTime()+(Hd-1)*864e5)):''}):null,vKey:vK,holBuf,packBy:{SONIC:(packFor(f.base,'SONIC')||{}).p||0,PCA:(packFor(f.base,'PCA')||{}).p||0},rcvNew:f.rcv||[],pdone,sched,late:coming.filter(x=>x.late).concat(staleLate).map(x=>({po:x.po,eta:x.late,qty:x.qty,sup:x.sup,wl:x.wl,stale:!!x.stale,partial:!!x.partial,early:x.early||'',ord:x.ord||0,rec:x.rec||0})),
+    const _bb=boxBrand(f.base),r={ltOdd,brand:/^(Schweid|Burger Maker)/.test(_bb)?'':_bb,brandAll:_bb,am,est,kind,iu,capped,ltSrc,pbi:pbT?Object.assign({},pbT,{from:PBI.from,to:PBI.to,days:PBI.days,age:PBI.age,old:PBI.old,up:PBI.up,at:PBI.at,by:PBI.by,planTo:Hd>0?ymd(new Date(today.getTime()+(Hd-1)*864e5)):''}):null,vKey:vK,holBuf,packBy:{SONIC:(packFor(f.base,'SONIC')||{}).p||0,PCA:(packFor(f.base,'PCA')||{}).p||0},rcvNew:f.rcv||[],pdone,sched,late:coming.filter(x=>x.late).concat(staleLate).map(x=>({po:x.po,eta:x.late,qty:x.qty,sup:x.sup,wl:x.wl,stale:!!x.stale,partial:!!x.partial,early:x.early||'',ord:x.ord||0,rec:x.rec||0})),
       cards:Object.fromEntries([...new Set(recent.concat([main]).map(v=>potVendor(v.vendor)))].filter(k=>card[k]).map(k=>[k,card[k]])),
       base:f.base,y12,codes:[...f.codes],cat:f.cat||'',stock:f.stock,open,coming,main,vendors:f.lt.length,
       sup:recent.map(v=>({vendor:v.vendor,lt:v.lt,ltAvg:v.ltAvg,onTime:v.onTime,pos:v.pos,last:v.last,qtyAvg:v.qtyAvg})),
@@ -8543,7 +8552,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.08a';
+const APP_VERSION='2026.12.08b';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){

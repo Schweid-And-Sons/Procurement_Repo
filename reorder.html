@@ -319,7 +319,7 @@
 <script>(function(){try{if(localStorage.getItem('wms_theme')==='dark')document.documentElement.classList.add('theme-dark');}catch(e){}})();</script>
 <div class="strip"><div>🛒 <b id="plant-name">NEW JERSEY</b><span class="sub">· Next POs</span></div><span class="tb-right"><button class="tb-btn theme-mini" onclick="toggleThemeMini(event)" title="Night mode">🌙</button><a class="tb-btn" id="plant-switch" href="#" title="Switch plant">⇄</a><a class="tb-btn" href="index.html?menu=1" title="Main menu">⌂ Menu</a></span></div>
 <div class="wrap">
-  <div class="head"><h1>Next POs <span class="ver">v 2026.12.08b</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
+  <div class="head"><h1>Next POs <span class="ver">v 2026.12.08d</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
   <div class="views"><button id="v-pos" class="vw on" onclick="setView('pos')">🛒 Orders</button><button id="v-tdy" class="vw" onclick="setView('tdy')">📝 Today's orders</button><button id="v-chg" class="vw" onclick="setView('chg')">🔄 Changes</button></div>
   <div class="status" id="status">Checking stock, plan and Yooz…</div>
   <div id="body"><div class="loading"><div class="spin"></div>Checking stock, production plan and Yooz POs…<br><span style="font-size:12px;color:var(--text3)">This can take up to a minute the first time.</span></div></div>
@@ -457,6 +457,7 @@ function mainLine(r){
   if(r.notNeeded)return '🚫 Not needed in '+PLANT;
   if(r.twin)return "🔗 Uses the paper one";
   if(r.noOrder)return "⛔ Don't order";
+  if(r.subCov)return '✅ Covered with '+r.subCov.oth.map(x=>x.c).join(' / ')+' — no order needed';
   if(r.st==='none')return r.kind==='inv'&&!r.iu?'Not enough morning counts yet':'No recent use';
   if(!o)return all.length?(all.some(x=>x.pending)?'⏳ Pending POs — nothing else to order now':'✓ All POs created — nothing else for 4 weeks'):'OK — nothing to order for the next 4 weeks';
   const q=' · '+qtyTxt(r,o.qty,o.pallets)+(o.rush?' · rush':o.early?' · can\'t wait for Friday':'');
@@ -468,9 +469,9 @@ function subLine(r){
   if(r.notNeeded)return 'No orders are suggested for this item in '+PLANT+'. Tap “Needed again” if the product is made here again.';
   if(r.twin)return '🔗 '+esc(r.noOrder);
   if(r.noOrder)return '⛔ '+esc(r.noOrder);
-  if(r.st==='none')return r.kind==='inv'&&!r.iu?'It needs 3+ morning counts without a delivery in between to know the use — count it carefully every morning.':'Nothing planned and nothing received in 30 days.';
+  if(r.st==='none')return r.kind==='inv'&&!r.iu?'It needs a few morning counts where it went down to know the use — count it carefully every morning.':'Nothing planned and nothing received in 30 days.';
   const cov=r.coverDay==null?'Covered for the next 6 weeks':r.coverDay<=0?'Not covered today':'Covered until '+dayTxt(addDays(r.coverDay-1));
-  const src=r.ltSrc==='item'?' (set for this item)':r.ltSrc==='supplier'?' ('+esc(r.vKey)+', set by hand)':r.ltSrc==='default'?' (estimated — set it in ⚙️ Settings → Lead time)':r.ltSrc==='pca'?' (PCA: at least 2 days — it is often a day late)':r.ltSrc==='sonic'?' (Sonic: ordered in the morning, here the same night → in tomorrow\'s count)':'';
+  const src=r.ltSrc==='item'?' (set for this item)':r.ltSrc==='supplier'?' ('+esc(r.vKey)+', set by hand)':r.ltSrc==='default'?' (estimated — set it in ⚙️ Settings → Lead time)':r.ltSrc==='pca'?' (PCA: at least 2 days — it is often a day late)':r.ltSrc==='sonic'?' (Sonic: ordered in the morning, here the same night → in tomorrow\'s count)':r.ltSrc==='yooz-sup'&&r.ltOdd?` (⚠ this item's Yooz history says ~${r.ltOdd.item} days — looks like an old PO left open; using ${esc(r.vKey||'the supplier')}'s usual ~${r.ltOdd.sup} days. Set it in ⚙️ Settings → Lead time if it's really longer)`:'';
   const hb=r.holBuf?' · +1 day (holiday week)':'';
   return cov+' (stock + POs on the way) · the supplier takes up to '+r.L+' days'+src+hb;
 }
@@ -725,11 +726,22 @@ function facts(r){const m=r.main||{};
 const SAME_USE=[['M1500','M1150']];
 /* machine tape, meters per case (6 rolls × 1,500 m / 6 × 914 m) — counted in cases */
 const TAPE_M_CASE={M1500:9000,M1150:5484};
+/* items that do the same job (machine tape M1500 / M1150): if the stock of both together lasts past the lead time + 2 weeks,
+   the one that would be ordered is covered by the other → no order, green, and the card says why. */
+function subCover(){(data.rows||[]).forEach(r=>{if(r._st){r.st=r._st;r.orders=r._orders;delete r._st;delete r._orders;}delete r.subCov;});
+  SAME_USE.forEach(g=>{const rs=(data.rows||[]).filter(x=>g.includes(String(x.base).replace(/-\d+$/,'')));if(rs.length<2)return;
+    rs.forEach(r=>{if(r.st!=='red'&&r.st!=='amber')return;const b=String(r.base).replace(/-\d+$/,''),mB=TAPE_M_CASE[b]||0;
+      let st=+r.stock||0,rt=+(r.dbar!=null?r.dbar:r.rate)||0;const oth=[];
+      rs.forEach(x=>{if(x===r)return;const mO=TAPE_M_CASE[String(x.base).replace(/-\d+$/,'')]||0,k=mB&&mO?mO/mB:1;
+        st+=(+x.stock||0)*k;rt+=(+(x.dbar!=null?x.dbar:x.rate)||0)*k;oth.push({c:x.base,eq:Math.round((+x.stock||0)*k)});});
+      if(!rt)return;const days=st/rt,need=(+r.L||7)+10;
+      if(days>=need){r._st=r.st;r._orders=r.orders;r.st='green';r.orders=(r.orders||[]).filter(o=>o.done||o.pending);r.subCov={days:Math.round(days),oth};}});});}
 function sameTxt(r){const b=String(r.base).replace(/-\d+$/,''),g=SAME_USE.find(x=>x.includes(b));if(!g)return '';
   const others=(data.rows||[]).filter(x=>x.base!==r.base&&g.includes(String(x.base).replace(/-\d+$/,'')));
   const oth=g.filter(x=>x!==b).join(' / ');
   const mB=TAPE_M_CASE[b];   // tape: the other one's stock in cases of THIS one (same meters)
-  return `<div class="c-sub" style="background:rgba(37,99,235,.08);border-radius:10px;padding:6px 10px;margin:4px 0;font-size:13px">🔁 <b>Same use as ${esc(oth)}</b> — either one works, order only one.${others.map(x=>{const mO=TAPE_M_CASE[String(x.base).replace(/-\d+$/,'')];
+  if(r.subCov)return `<div class="c-sub" style="background:rgba(22,163,74,.12);border:1.5px solid #16a34a;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:14px;font-weight:600;color:#166534">✅ Covered with ${esc(oth)}: ${n0(r.stock)} + ${r.subCov.oth.map(x=>n0(x.eq)+' (from '+esc(x.c)+')').join(' + ')} cases of ${esc(b)} ≈ <b>${r.subCov.days} days</b> for both — no order needed. Use ${esc(oth)} first.</div>`;
+  return `<div class="c-sub" style="background:rgba(37,99,235,.1);border:1.5px solid #2563eb;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:14px">🔁 <b>Same use as ${esc(oth)}</b> — either one works, order only one.${others.map(x=>{const mO=TAPE_M_CASE[String(x.base).replace(/-\d+$/,'')];
     return ` ${esc(x.base)} in stock: <b>${n0(x.stock)}</b> cases${mB&&mO?` = ${n0(x.stock*mO)} m ≈ <b>${n1(x.stock*mO/mB)}</b> cases of ${esc(b)}`:''}.`;}).join('')} Use what's on hand first.</div>`;}
 /* 📦 Have · 🚚 Coming · 📅 Need this week + the week, side by side, with the planning's own dates (Inv Date) so it reads like the sheet. Display only — the calculation does not change. */
 function weekDays(){const out=[],hol=new Set(((data&&data.cfg&&data.cfg.holidays)||[]).map(h=>h.d));const d=addDays(0);
@@ -1206,6 +1218,7 @@ function howExample(){
   </ol></div>`;
 }
 function render(keepFocus){
+  try{subCover();}catch(e){}
   _supAll=null;
   if(view==='chg'){renderChg();return;}
   if(view==='tdy'){renderToday();return;}
