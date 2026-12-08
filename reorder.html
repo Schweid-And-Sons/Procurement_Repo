@@ -319,7 +319,7 @@
 <script>(function(){try{if(localStorage.getItem('wms_theme')==='dark')document.documentElement.classList.add('theme-dark');}catch(e){}})();</script>
 <div class="strip"><div>🛒 <b id="plant-name">NEW JERSEY</b><span class="sub">· Next POs</span></div><span class="tb-right"><button class="tb-btn theme-mini" onclick="toggleThemeMini(event)" title="Night mode">🌙</button><a class="tb-btn" id="plant-switch" href="#" title="Switch plant">⇄</a><a class="tb-btn" href="index.html?menu=1" title="Main menu">⌂ Menu</a></span></div>
 <div class="wrap">
-  <div class="head"><h1>Next POs <span class="ver">v 2026.12.07b</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
+  <div class="head"><h1>Next POs <span class="ver">v 2026.12.08a</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
   <div class="views"><button id="v-pos" class="vw on" onclick="setView('pos')">🛒 Orders</button><button id="v-tdy" class="vw" onclick="setView('tdy')">📝 Today's orders</button><button id="v-chg" class="vw" onclick="setView('chg')">🔄 Changes</button></div>
   <div class="status" id="status">Checking stock, plan and Yooz…</div>
   <div id="body"><div class="loading"><div class="spin"></div>Checking stock, production plan and Yooz POs…<br><span style="font-size:12px;color:var(--text3)">This can take up to a minute the first time.</span></div></div>
@@ -1554,7 +1554,7 @@ function chgBar(){const nw=chgNew();if(!nw.length)return '';
   return `<div class="blk" style="border-left:4px solid #1a56db;cursor:pointer" onclick="setView('chg')"><div class="blk-n">🔔 <b>${PLAN_NAME} changed — ${nw.length} new change${nw.length>1?'s':''}</b><br>${top}${nw.length>3?'<br><span class="mut">+ '+(nw.length-3)+' more</span>':''}<br><b>Tap to see them in 🔄 Changes.</b></div></div>`;}
 setInterval(()=>{if(document.visibilityState==='visible'&&!chg.busy&&Date.now()-chg.at>30*60e3)askChg();},60e3);
 
-function renderChg(){
+function renderChg(onlyRes){
   document.getElementById('status').innerHTML=chg.busy?'⏳ Reading the plans of the last 2 weeks…':chg.err?'<span class="bad">'+esc(chg.err)+'</span>':
     chg.h?'Plans compared: '+chg.h.snaps.map(x=>dShort(x.day).replace(/, \w+ \d+$/,'')+' '+(x.at?timeTxt(x.at):'')).join(' · '):'';
   document.getElementById('btn-refresh').disabled=chg.busy;
@@ -1608,15 +1608,18 @@ function renderChg(){
   const listHtml=(shorts.length?`<div class="cg-sec" style="color:var(--danger)">⚠ Short — the stock doesn't reach the plan · ${shorts.length}</div>${table(shorts)}`:'')
     +(rest.length?`<div class="cg-sec" style="color:var(--text3)">Changed · ${rest.length}</div>${table(rest)}`:'');
   const quiet=its.filter(it=>!it.changed.length);
-  body.innerHTML=`<div class="fri" style="line-height:1.5">
+  const html=`<div class="fri" style="line-height:1.5">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:17px">Today's plan vs</b>
         <select style="padding:8px 10px;border-radius:10px;border:1px solid var(--border,#ccc);font-size:16px;font-weight:600" onchange="chg.pick=this.value;renderChg()">${Object.keys(h.cmpAll||{}).sort().reverse().map(dy=>{const sn=(h.snaps||[]).find(x=>x.day===dy);return `<option value="${dy}"${chg.pick===dy?' selected':''}>${esc(pTxt(sn||{day:dy}))}</option>`;}).join('')}</select>
         <button class="refresh" onclick="chgExcel()">⬇ Excel</button></div>
       <div style="margin-top:8px">${CM?`<b>${withCh.length} item${withCh.length===1?'':'s'} changed</b>${boxes.length?` · boxes <span class="up">${chgSign(up)}</span> / <span class="dn">${chgSign(dn)}</span>`:''} <span class="mut">· ${pTxt(CM.a)} → ${pTxt(CM.b)}</span>`:'⚠ Not enough saved plans to compare yet.'}</div></div>
-    <input class="search" type="search" placeholder="Search code or name…" value="${esc(chg.q)}" oninput="chg.q=this.value.trim().toLowerCase();renderChg();const i=document.querySelector('.search');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
-    ${shorts.length||rest.length?listHtml:`<div class="empty"><b>✓</b>No changes vs that plan.</div>`}
+    <input class="search" type="search" placeholder="Search code or name…" value="${esc(chg.q)}" oninput="chg.q=this.value.trim().toLowerCase();renderChg(true)">
+    <div id="chg-res">${shorts.length||rest.length?listHtml:`<div class="empty"><b>✓</b>No changes vs that plan.</div>`}
     <div class="mut" style="font-size:12px;margin:2px 6px 10px">Each day: plan before → <b>now</b> and the difference. Swipe sideways to see every day. <span style="color:var(--danger)">Red</span> = it went up and that day is short.</div>
-    ${quiet.filter(it=>!it.sh).length?`<details style="margin:10px 0"><summary class="mut">${quiet.filter(it=>!it.sh).length} item(s) without changes</summary>${table(quiet.filter(it=>!it.sh))}</details>`:''}`;
+    ${quiet.filter(it=>!it.sh).length?`<details style="margin:10px 0"><summary class="mut">${quiet.filter(it=>!it.sh).length} item(s) without changes</summary>${table(quiet.filter(it=>!it.sh))}</details>`:''}</div>`;
+  const cur=onlyRes&&document.getElementById('chg-res');
+  if(cur){const t=document.createElement('div');t.innerHTML=html;const n=t.querySelector('#chg-res');if(n){cur.replaceWith(n);return;}}
+  body.innerHTML=html;
 }
 async function chgExcel(){if(!chg.h)return;try{await loadXlsx();}catch(e){toast('Could not load Excel');return;}
   const head=['Code','Name','Unit','Inv Date','Week','First planned','Planned then','Now','Change','Changes (day: from → to)'];
