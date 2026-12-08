@@ -4206,23 +4206,22 @@ function reorderRows(summary){
     // is left out of the average. The balance below would put those days back in and hide the use when a delivery
     // isn't in Yooz (P2000: ~2.6/day vs ~20 real).
     if(kind==='inv'){
-      // a small rise (under ~1 pallet) with nothing received = a recount, not a truck → it cancels the drop before it
-      // (a short count followed by the right count). A rise of ~1 pallet or more = a delivery → left out.
-      // Then a stretch that goes down more than 3× the usual (median) is a counting error → left out too.
-      const st=[];let dl=0,rc=0;
+      // only the mornings where the count WENT DOWN are use: sum of the drops ÷ the working days of those drops.
+      // Same or higher = something came in (or nothing was counted) → that stretch is left out, the material is used every day.
+      // A drop more than 3× the usual (median) is a counting error → left out too.
+      const st=[];let up=0,flat=0,dl=0;
       for(let i=1;i<ds.length;i++){const a=ds[i-1],c=ds[i];
         let w=0;for(let d=new Date(a+'T12:00:00');ymd(d)<c;d.setDate(d.getDate()+1))if(isWork(ymd(d)))w++;
         if(!w)continue;const qa=ch.days[a][b]||0,qc=ch.days[c][b]||0;if(!qa&&!qc)continue;
         const got=Object.entries(rcvD[b]||{}).reduce((s2,[k,q])=>k>a&&k<=c?s2+q:s2,0),u=qa-qc;
-        if(got>0){dl++;continue;}
-        if(u<0){const up=-u;if(pal>0&&up<0.8*pal){let left=up;for(let j=st.length-1;j>=0&&left>0;j--){const t=Math.min(left,st[j].u);st[j].u-=t;left-=t;}rc++;}else dl++;continue;}
+        if(got>0){dl++;continue;}if(u<0){up++;continue;}if(u===0){flat++;continue;}
         st.push({u,w});}
       let out=0,keep=st;
       if(st.length>=4){const rs=st.map(x=>x.u/x.w).sort((x,y)=>x-y),med=rs[Math.floor(rs.length/2)];
         if(med>0){keep=st.filter(x=>x.u/x.w<=3*med);out=st.length-keep.length;}}
       const U=keep.reduce((a,x)=>a+x.u,0),Wd=keep.reduce((a,x)=>a+x.w,0);
-      if(keep.length<2||Wd<2)return null;
-      return {rate:U/Wd,used:U,days:Wd,pairs:keep.length,skip:dl,recount:rc,outl:out,from:ds[0],to:ds[ds.length-1],st:U/Wd,bal:null,rcvAll:0,wAll:0,how:'stretches'};}
+      if(!keep.length||!Wd)return null;
+      return {rate:U/Wd,used:U,days:Wd,pairs:keep.length,skip:dl+up,flat,outl:out,from:ds[0],to:ds[ds.length-1],st:U/Wd,bal:null,rcvAll:0,wAll:0,how:'stretches'};}
     if(n<3||wd<3)return null;                                 // not enough mornings yet → the old way
     // BALANCE of the whole period: first count − last count + everything received in Yooz, over the working days.
     // Pallets taken to the line before a count and brought back later (count down, then up) cancel out here, while
@@ -8544,7 +8543,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.07c';
+const APP_VERSION='2026.12.08a';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
