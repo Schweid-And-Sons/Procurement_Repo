@@ -312,6 +312,11 @@
 .pbb{margin:0 6px 10px;padding:10px 12px;border-radius:14px;border:1px solid #f5c26b;background:rgba(245,158,11,.08);font-size:13.5px;line-height:1.4}
 .pbb.ok{border-color:#86efac;background:rgba(34,197,94,.08);display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .row2>input{min-width:0;width:100%;box-sizing:border-box}
+.pk-dots{display:flex;justify-content:center;gap:12px;margin:14px 0 6px}.pk-dots i{width:14px;height:14px;border-radius:50%;border:2px solid #9aa0a6}.pk-dots i.on{background:#2563eb;border-color:#2563eb}.pk-dots i.bad{background:#dc2626;border-color:#dc2626}
+.pk-err{text-align:center;color:#dc2626;font-size:13px;min-height:18px}
+.pk-pad{display:grid;grid-template-columns:repeat(3,64px);gap:12px;justify-content:center;margin:6px 0 10px}
+.pk-k{width:64px;height:64px;border-radius:50%;border:0;background:rgba(120,120,128,.16);color:inherit;font:inherit;font-size:24px;font-weight:500;cursor:pointer}.pk-k:active{transform:scale(.95)}.pk-s{font-size:18px;background:none}
+.c-nick{font-size:11.5px;font-weight:700;color:#0f6e56;background:rgba(29,158,117,.12);border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}
 .c-brand{font-size:11.5px;font-weight:600;color:#6d28d9;background:rgba(124,58,237,.1);border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}
 </style>
 </head>
@@ -319,7 +324,7 @@
 <script>(function(){try{if(localStorage.getItem('wms_theme')==='dark')document.documentElement.classList.add('theme-dark');}catch(e){}})();</script>
 <div class="strip"><div>🛒 <b id="plant-name">NEW JERSEY</b><span class="sub">· Next POs</span></div><span class="tb-right"><button class="tb-btn theme-mini" onclick="toggleThemeMini(event)" title="Night mode">🌙</button><a class="tb-btn" id="plant-switch" href="#" title="Switch plant">⇄</a><a class="tb-btn" href="index.html?menu=1" title="Main menu">⌂ Menu</a></span></div>
 <div class="wrap">
-  <div class="head"><h1>Next POs <span class="ver">v 2026.12.08d</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
+  <div class="head"><h1>Next POs <span class="ver">v 2026.12.10b</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
   <div class="views"><button id="v-pos" class="vw on" onclick="setView('pos')">🛒 Orders</button><button id="v-tdy" class="vw" onclick="setView('tdy')">📝 Today's orders</button><button id="v-chg" class="vw" onclick="setView('chg')">🔄 Changes</button></div>
   <div class="status" id="status">Checking stock, plan and Yooz…</div>
   <div id="body"><div class="loading"><div class="spin"></div>Checking stock, production plan and Yooz POs…<br><span style="font-size:12px;color:var(--text3)">This can take up to a minute the first time.</span></div></div>
@@ -813,7 +818,7 @@ function card(r){
   const al=[{a:'rec',c:'warn',t:'',h:''},{a:'late',c:'warn',t:'⏳ '+(nLate>1?nLate+' POs':'PO')+' late or due',h:lateTxt(r)},
     {a:'same',c:'info',t:'🔁 Same use',h:sameTxt(r)},{a:'sug',c:'info',t:'💡 '+nSug+' suggestion'+(nSug>1?'s':''),h:nSug?suggestions(r):''},{a:'info',c:'',t:'ℹ️ Covered until · lead time',h:`<div class="c-sub">${subLine(r)}</div>`}].filter(x=>x.h&&x.h.replace(/<[^>]*>/g,'').trim());
   return `<div class="card ${r.st}" data-k="${k}">
-    <div class="c-top">${r.cls?`<span class="cls ${r.cls}">${r.cls}</span>`:''}<span class="c-code">${esc((r.codes||[r.base]).join(' + '))}</span><span class="c-name">${esc(r.name||'')}</span>${r.brand?`<span class="c-brand">${esc(r.brand)}</span>`:''}</div>
+    <div class="c-top">${r.cls?`<span class="cls ${r.cls}">${r.cls}</span>`:''}<span class="c-code">${esc((r.codes||[r.base]).join(' + '))}</span>${r.nick?`<span class="c-nick">${esc(r.nick)}</span>`:''}<span class="c-name">${esc(r.name||'')}</span>${r.brand?`<span class="c-brand">${esc(r.brand)}</span>`:''}</div>
     <div class="c-body"><div class="c-l">
       ${metrics(r)}
       ${truckTxt(r)}
@@ -916,14 +921,26 @@ function sheet(html){closeSheet();const o=document.createElement('div');o.classN
   o.innerHTML='<div class="sheet">'+html+'</div>';document.body.appendChild(o);const f=o.querySelector('input');if(f)setTimeout(()=>f.focus(),50);}
 function closeSheet(){const o=document.getElementById('ov');if(o)o.remove();}
 const PIN='1234';
+/* same PIN keypad as the inventory: tap the keys or type on a physical keyboard */
+const curPin=()=>{try{return localStorage.getItem('wms_pin')||PIN;}catch(e){return PIN;}};
+let _pinBuf='';
 function withPin(cb){
   try{if(sessionStorage.getItem('reo_pin')==='ok'){cb();return;}}catch(e){}
-  window._afterPin=cb;
-  sheet(`<h2>🔒 PIN</h2><div class="hint">Changes are saved for every device. Enter the PIN to continue.</div>
-    <input type="password" id="pin" inputmode="numeric" maxlength="8" placeholder="PIN" onkeydown="if(event.key==='Enter')checkPin()">
-    <button class="big" onclick="checkPin()">Continue</button><button class="big gray" onclick="closeSheet()">Cancel</button>`);
+  window._afterPin=cb;_pinBuf='';const L=Math.max(4,curPin().length);
+  sheet(`<h2 style="text-align:center">🔒 PIN</h2><div class="hint" style="text-align:center">Changes are saved for every device. Enter the PIN to continue.</div>
+    <div class="pk-dots">${Array.from({length:L},()=>'<i></i>').join('')}</div><div class="pk-err" id="pk-err"></div>
+    <div class="pk-pad">${['1','2','3','4','5','6','7','8','9','del','0','x'].map(k=>`<button type="button" class="pk-k${k==='del'||k==='x'?' pk-s':''}" onclick="pinPress('${k}')">${k==='del'?'⌫':k==='x'?'✕':k}</button>`).join('')}</div>`);
+  document.addEventListener('keydown',pinKeys,true);
 }
-function checkPin(){const v=document.getElementById('pin').value.trim();if(v!==PIN){toast('Wrong PIN');document.getElementById('pin').value='';return;}
+function pinKeys(e){if(!document.querySelector('.pk-pad')){document.removeEventListener('keydown',pinKeys,true);return;}
+  if(e.key>='0'&&e.key<='9')pinPress(e.key);else if(e.key==='Backspace')pinPress('del');else if(e.key==='Enter')pinPress('ok');else if(e.key==='Escape')pinPress('x');else return;e.preventDefault();e.stopPropagation();}
+function pinPress(k){const L=Math.max(4,curPin().length),err=document.getElementById('pk-err');
+  if(k==='x'){document.removeEventListener('keydown',pinKeys,true);closeSheet();return;}
+  if(k==='del')_pinBuf=_pinBuf.slice(0,-1);else if(k==='ok'){if(_pinBuf)checkPin();return;}else if(_pinBuf.length<L)_pinBuf+=k;
+  if(err)err.textContent='';document.querySelectorAll('.pk-dots i').forEach((d,i)=>{d.className=i<_pinBuf.length?'on':'';});
+  if(_pinBuf.length===L&&k!=='del')setTimeout(checkPin,120);}
+function checkPin(){if(_pinBuf!==curPin()){const e=document.getElementById('pk-err');if(e)e.textContent='Wrong PIN';document.querySelectorAll('.pk-dots i').forEach(d=>d.className='bad');setTimeout(()=>{_pinBuf='';document.querySelectorAll('.pk-dots i').forEach(d=>d.className='');},650);return;}
+  document.removeEventListener('keydown',pinKeys,true);_pinBuf='';
   try{sessionStorage.setItem('reo_pin','ok');}catch(e){}closeSheet();const cb=window._afterPin;window._afterPin=null;if(cb)cb();}
 function sendSave(msg){if(!ready){ensureFrame();queue.push(msg);busy=true;render();toast('Saving…');return;}busy=true;reqId++;msg.id=reqId;frame.contentWindow.postMessage(msg,location.origin);render();}
 
@@ -1232,7 +1249,7 @@ function render(keepFocus){
   let rows=all;
   if(tab==='now')rows=rows.filter(r=>r.st==='red');else if(tab==='week')rows=rows.filter(r=>r.st==='amber');
   else if(tab==='cnt')rows=rows.filter(toCheck).sort((a,b)=>locK(a)-locK(b));else if(tab==='trk')rows=rows.filter(truckWait);
-  if(q)rows=all.filter(r=>((r.codes||[]).join(' ')+' '+r.name+' '+(r.brandAll||r.brand||'')+' '+((r.main||{}).vendor||'')).toLowerCase().includes(q));
+  if(q)rows=all.filter(r=>((r.codes||[]).join(' ')+' '+r.name+' '+(r.nick||'')+' '+(r.brandAll||r.brand||'')+' '+((r.main||{}).vendor||'')).toLowerCase().includes(q));
   const SEC=[['red','Order today','var(--danger)'],['amber','This week','var(--warn)'],['ok','OK','var(--success)']];
   const secOf=r=>r.st==='red'?'red':r.st==='amber'?'amber':'ok';
   let list='';

@@ -140,6 +140,20 @@
   .sync-btn{padding:10px;background:transparent;color:#0ea5e9;border:1px solid #0ea5e9;border-radius:6px;cursor:pointer;font-family:inherit;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;transition:all .15s;}
   .sync-btn:hover{background:#0ea5e9;color:#fff;}
   .boxroom-modal-box{background:#fff;max-width:1000px;margin:0 auto;padding:16px;border-radius:12px;}
+  #cat-overlay{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;align-items:flex-start;padding:20px 0;display:block;}
+  #cat-overlay.hidden{display:none;}
+  .cat-box{background:var(--surface)!important;color:var(--text);max-width:1100px}.cat-box .boxroom-toolbar{background:var(--surface)!important;align-items:center}
+  .cat-ttl{font-size:18px;font-weight:800}
+  .cat-chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+  .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:0 0 16px}
+  .cat-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0}
+  .cat-card:active{transform:scale(.98)}
+  .cat-th{height:104px;border-radius:10px;background:var(--surface);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;color:var(--text3);font-size:11px}
+  .cat-th img{max-width:100%;max-height:100%;object-fit:contain;display:none}.cat-th img.on{display:block}
+  .cat-th[data-ph="ok"] .cat-ic{display:none}.cat-ic{font-size:30px;opacity:.5}
+  .cat-code{font-weight:800;font-size:14px}.cat-nm{font-size:12px;color:var(--text2);line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .cat-dim{font-size:11px;color:var(--text3)}
+  .cat-h{font-size:12px;font-weight:700;color:var(--text3);letter-spacing:.08em;margin:12px 2px 6px}
   #boxroom-overlay{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;align-items:flex-start;padding:20px 0;display:block;}
   #boxroom-overlay.hidden{display:none;}
   .boxroom-toolbar button{padding:8px 12px!important;font-size:13px!important;min-height:0!important;height:auto!important;width:auto!important;}
@@ -907,7 +921,7 @@
   /* plant screen never cuts off at the top; on laptops (wide but short) the three plants sit side by side */
   #plant-overlay{align-items:flex-start!important;overflow-y:auto;padding:16px 0;box-sizing:border-box;}
   .plant-box{margin:auto;}
-  /* 6 tiles, all the same size: tablet portrait = 2 × 3, tablet landscape / small laptop = 3 × 2 */
+  /* 8 tiles, all the same size: tablet portrait = 2 × 4, tablet landscape / laptop = 4 × 2 */
   @media(min-width:600px){
     .plant-box{width:min(760px,94vw);display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
     .plant-box>.plant-btn,.plant-box>.plant-btn.tool{grid-column:auto;justify-content:center;min-height:clamp(150px,22vh,210px);padding:18px 12px!important;}
@@ -915,7 +929,7 @@
     .plant-btn .pb-code{font-size:clamp(34px,4.6vw,46px)!important;}
   }
   @media(min-width:760px) and (orientation:landscape),(min-width:760px) and (max-height:900px){
-    .plant-box{width:min(1180px,96vw);grid-template-columns:repeat(3,1fr);gap:16px;}
+    .plant-box{width:min(1180px,96vw);grid-template-columns:repeat(4,1fr);gap:16px;}
     .plant-box>.plant-btn,.plant-box>.plant-btn.tool{min-height:clamp(140px,30vh,230px);}
     .plant-btn .pb-code{font-size:clamp(32px,3.6vw,48px)!important;}
   }
@@ -1137,6 +1151,7 @@
   .po-lines td{padding:7px 4px;border-top:1px solid var(--border);text-align:right;vertical-align:middle;}
   .po-lines td:first-child{text-align:left;}
   .po-lines .po-code{font-weight:700;color:var(--accent2);}
+  .po-see{display:inline-block;margin-top:4px;padding:4px 10px;border-radius:999px;border:0;background:color-mix(in srgb,#0f766e 14%,transparent);color:#0f766e;font-size:11px;font-weight:600;cursor:pointer}
   .po-lines .po-nm{display:block;font-size:10px;color:var(--text3);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .po-lines input.po-cnt{width:76px!important;margin:0!important;padding:6px 8px!important;text-align:right;font-size:14px!important;background:var(--fill,#f2f2f7)!important;border-radius:9px!important;border:none!important;}
   .po-lines input.po-cnt.po-missing{box-shadow:0 0 0 2px #ff3b30!important;}
@@ -1290,6 +1305,14 @@ try{
       <span class="rcv-pick"><button type="button" style="background:#1d4ed8" onclick="location.href='waste.html?plant=NJ'">NJ</button><button type="button" onclick="location.href='waste.html?plant=GA'">GA</button></span>
       <span class="pb-sum" id="plant-sum-WASTE"></span>
     </div>
+    <div class="plant-btn rcv-tile tool" style="--pc:#92400e">
+      <span class="pb-code">BOX ROOM</span><span class="pb-name">📦 MAP · PDF</span>
+      <span class="rcv-pick"><button type="button" style="background:#1d4ed8" onclick="location.href='index.html?boxroom=NJ'">NJ</button></span>
+    </div>
+    <div class="plant-btn rcv-tile tool" style="--pc:#0f766e">
+      <span class="pb-code">CATALOG</span><span class="pb-name">📚 ITEMS · PHOTOS</span>
+      <span class="rcv-pick"><button type="button" style="background:#1d4ed8" onclick="location.href='index.html?catalog=NJ'">NJ</button></span>
+    </div>
     <div class="plant-foot">
       <label class="plant-rem"><input type="checkbox" id="plant-remember"> Remember this plant on this device</label>
       <button class="theme-mini plant-theme" data-long="1" onclick="toggleThemeMini(event)">🌙 Night mode</button>
@@ -1336,7 +1359,6 @@ try{
           <button class="export-btn" onclick="askExportExcel()">⬇ Export Excel</button>
           <button class="import-btn" onclick="triggerImport()">⬆ Import Excel</button>
           <button class="sync-btn" onclick="openSyncModal()" title="Look at or restore the inventories saved in SharePoint — the live sync is automatic">📅 View inventories</button>
-          <button class="import-btn nj-only" onclick="openBoxRoomMap()">📦 Box Room Map</button>
           <button class="add-item-btn" onclick="openAddItemModal()">＋ Custom Item</button>
           <button class="clear-all-btn" style="color:var(--warn);border-color:var(--warn)" onclick="openClearSectionModal()">🗑 Clear Section</button>
           <button class="clear-all-btn" onclick="triggerClearAll()" title="Clear All Inventory">🗑 Clear All</button>
@@ -1381,7 +1403,6 @@ try{
       <button class="export-btn" onclick="closeActionsDrawer();askExportExcel()">⬇ Export Excel</button>
       <button class="import-btn" onclick="triggerImport();closeActionsDrawer()">⬆ Import Excel</button>
       <button class="sync-btn" onclick="openSyncModal();closeActionsDrawer()">📅 View inventories</button>
-      <button class="import-btn nj-only" onclick="openBoxRoomMap();closeActionsDrawer()">📦 Box Room Map</button>
       <button class="clear-all-btn" onclick="triggerClearAll();closeActionsDrawer()">🗑 Clear All</button>
       <button class="clear-all-btn" style="color:var(--warn);border-color:var(--warn)" onclick="openClearSectionModal();closeActionsDrawer()">🗑 Clear Section</button>
       <button class="add-item-btn" onclick="openAddItemModal();closeActionsDrawer()">＋ Custom Item</button>
@@ -1539,7 +1560,7 @@ try{
     </div>
     <div id="cs-pin-wrap">
       <label>PIN to confirm</label>
-      <input type="password" id="cs-pin-input" maxlength="8" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="Enter PIN" 
+      <input type="password" id="cs-pin-input" maxlength="8" readonly data-pinpad="Confirm" autocomplete="off" placeholder="Tap to enter PIN" 
         style="width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:8px 10px;font-family:inherit;font-size:14px;letter-spacing:.3em;margin-bottom:12px;"
         onkeydown="if(event.key==='Enter')submitClearSection()">
     </div>
@@ -1632,6 +1653,12 @@ try{
   </div>
 </div>
 
+<div class="modal-overlay hidden" id="cat-overlay">
+  <div class="boxroom-modal-box cat-box">
+    <div class="boxroom-toolbar"><span class="cat-ttl">📚 Catalog · NJ</span><span style="flex:1"></span><button class="btn-cancel" onclick="closeCatalog()">Close</button></div>
+    <div id="cat-body"></div>
+  </div>
+</div>
 <div class="modal-overlay hidden" id="boxroom-overlay" onclick="closeBoxRoomMap(event)">
   <div class="boxroom-modal-box" onclick="event.stopPropagation()">
     <div class="boxroom-toolbar">
@@ -1935,6 +1962,31 @@ let pinNewTemp = '';            // holds new PIN during change flow
 let countSession = null;        // {active:true, unreviewed:Set<locId>, total:n} while a Count Session is running
 const PIN_DEFAULT = '1234'; 
 function getPin(){try{return localStorage.getItem('wms_pin')||PIN_DEFAULT;}catch(e){return PIN_DEFAULT;}}
+/* One PIN keypad for every PIN in the app: tap the keys or type on a physical keyboard (digits, Backspace, Enter, Esc). Resolves true when the PIN is right, null when cancelled. */
+function pinAsk(title,sub){return new Promise(res=>{
+  document.querySelectorAll('.pinask-ov').forEach(e=>e.remove());
+  const L=Math.max(4,String(getPin()).length);let buf='';
+  const ov=document.createElement('div');ov.className='modal-overlay pinask-ov';ov.style.zIndex='10100';
+  ov.innerHTML=`<div class="pin-modal" onclick="event.stopPropagation()"><h3>${poEsc(title||'PIN')}</h3><p>${poEsc(sub||'Enter PIN to continue')}</p>
+    <div class="pin-dots">${Array.from({length:L},()=>'<div class="pin-dot"></div>').join('')}</div><div class="pin-error-msg"></div>
+    <div class="pin-keypad">${['1','2','3','4','5','6','7','8','9','del','0','x'].map(k=>`<button type="button" class="pin-key${k==='del'||k==='x'?' del':''}" data-k="${k}">${k==='del'?'⌫':k==='x'?'✕':k}</button>`).join('')}</div></div>`;
+  const dots=()=>ov.querySelectorAll('.pin-dot').forEach((d,i)=>{d.classList.toggle('filled',i<buf.length);d.classList.remove('error');});
+  const done=v=>{document.removeEventListener('keydown',kd,true);ov.remove();res(v);};
+  const press=k=>{const err=ov.querySelector('.pin-error-msg');
+    if(k==='x')return done(null);
+    if(k==='del'){buf=buf.slice(0,-1);err.textContent='';return dots();}
+    if(k==='ok'){if(buf.length)check();return;}
+    if(buf.length>=L)return;buf+=k;err.textContent='';dots();if(buf.length===L)setTimeout(check,120);};
+  const check=()=>{if(buf===String(getPin()))return done(true);
+    ov.querySelector('.pin-error-msg').textContent='Wrong PIN';ov.querySelectorAll('.pin-dot').forEach(d=>d.classList.add('error'));setTimeout(()=>{buf='';dots();},650);};
+  const kd=e=>{if(e.key>='0'&&e.key<='9')press(e.key);else if(e.key==='Backspace')press('del');else if(e.key==='Enter')press('ok');else if(e.key==='Escape')press('x');else return;e.preventDefault();e.stopPropagation();};
+  ov.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k);else if(e.target===ov)done(null);});
+  document.addEventListener('keydown',kd,true);document.body.appendChild(ov);
+});}
+// PIN fields (inputs marked data-pinpad) open the keypad; a right PIN fills the field and runs its Enter action
+document.addEventListener('focusin',e=>{const i=e.target;if(!i||!i.matches||!i.matches('input[data-pinpad]')||i._pinOpen)return;
+  i._pinOpen=true;i.blur();pinAsk(i.dataset.pinpad,'').then(ok=>{i._pinOpen=false;if(!ok)return;i.value=getPin();i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));});});
+
 function savePin(p){try{localStorage.setItem('wms_pin',p);}catch(e){}}
 
 function locId(area,sec,tier,pos){return sec?`${area}|${sec}|${tier}|${pos}`:`${area}|${pos}`;}
@@ -2145,12 +2197,12 @@ function renderSidebar(){
     const s=summary[item.code];
     if(!s&&(!q||item.disc))return;
     const normCode=normalizeSearch(item.code);
-    const normName=normalizeSearch(item.name);
+    const normName=normalizeSearch(item.name+' '+boxNick(item.code));
     const normPhys=(PHYS_CODES[item.code]||[]).map(p=>normalizeSearch(p)).join(' ');
     if(q&&!normCode.includes(q)&&!normName.includes(q)&&!normPhys.includes(q))return;
     if(!cats[item.cat])cats[item.cat]='';
     cats[item.cat]+=`<div class="side-item${selectedItem===item.code?' selected':''}" onclick="selectItem('${item.code}')">
-      <div class="side-code">${item.code}</div>
+      <div class="side-code">${item.code}${nickHtml(item.code)}</div>
       <div class="side-name">${item.name}</div>
       ${PHYS_CODES[item.code]?`<div class="side-phys">Physical: ${PHYS_CODES[item.code].join(' · ')}</div>`:''}
       <div class="side-qty">${s?`Qty: ${s.qty.toLocaleString()} · ${s.locs.length} loc(s)`:'Not in stock'}</div>
@@ -2289,7 +2341,7 @@ function renderItemsView(q=''){
     const nq=normalizeSearch(q);
     if(nq)items=items.filter(i=>{
       const nc=normalizeSearch(i.code);
-      const nn=normalizeSearch(i.name);
+      const nn=normalizeSearch(i.name+' '+boxNick(i.code));
       const np=(PHYS_CODES[i.code]||[]).map(p=>normalizeSearch(p)).join(' ');
       return nc.includes(nq)||nn.includes(nq)||np.includes(nq);
     });
@@ -2306,7 +2358,7 @@ function renderItemsView(q=''){
       const s=summary[item.code];
       const physDisp=PHYS_CODES[item.code]?`<div class="ic-phys">${PHYS_CODES[item.code].join(' · ')}</div>`:'';
       html+=`<div class="item-card ${s?'in-stock':'not-stock'}" onclick="openIlocPanel('${item.code}')">
-        <div class="ic-code">${item.code}</div>
+        <div class="ic-code">${item.code}${nickHtml(item.code)}</div>
         <div class="ic-name">${item.name}</div>${physDisp}
         <div class="ic-footer">
           ${s
@@ -2369,12 +2421,12 @@ async function healthBackups(){let L=[];try{L=await reoBackupsList();}catch(e){s
     ${L.length?L.map(b=>`<div class="hl-r"><div style="flex:1"><b>${new Date(b.at).toLocaleString()}</b><i>${Object.keys(b.marks||{}).length} marks · by ${poEsc(b.by||'?')}</i></div><button class="po-btn" onclick="healthRestore('${b.at}')">Restore</button></div>`).join(''):'<div style="padding:12px 0;color:var(--text3)">No backups yet — the first one is made today with the next save.</div>'}
     <div class="subs-bt"><span style="flex:1"></span><button class="po-btn" onclick="this.closest('.subs-ov').remove();openHealth()">Back</button></div></div>`;
   document.body.appendChild(ov);}
-async function healthRestore(at){const p=prompt('PIN to restore the backup of '+new Date(at).toLocaleString()+':','');if(p==null)return;if(p!==getPin()){showToast('Wrong PIN','error');return;}
+async function healthRestore(at){if(!await pinAsk('Restore backup','Backup of '+new Date(at).toLocaleString()))return;
   if(!confirm('Replace the current Next POs marks, settings and substitutions with this backup, on every device?'))return;
   try{await reoRestore(at);showToast('Backup restored','success');document.querySelectorAll('.subs-ov').forEach(e=>e.remove());}catch(e){showToast('Could not restore: '+e.message,'error');}}
-function subsPinOk(){if(sessionStorage.getItem('wms_subs_pin')==='1')return true;const p=prompt('PIN to edit substitutions:','');if(p==null)return false;
-  if(p!==getPin()){showToast('Wrong PIN','error');return false;}sessionStorage.setItem('wms_subs_pin','1');return true;}
-function subsEdit(i){if(!subsPinOk())return;const rows=subsList(),r=i>=0?rows[i]:{code:'',box:'',sub:null,note:'',red:false};
+async function subsPinOk(){if(sessionStorage.getItem('wms_subs_pin')==='1')return true;if(!await pinAsk('Substitutions','Enter PIN to edit substitutions'))return false;
+  sessionStorage.setItem('wms_subs_pin','1');return true;}
+async function subsEdit(i){if(!await subsPinOk())return;const rows=subsList(),r=i>=0?rows[i]:{code:'',box:'',sub:null,note:'',red:false};
   const ov=document.createElement('div');ov.className='subs-ov';ov.onclick=e=>{if(e.target===ov)ov.remove();};
   ov.innerHTML=`<div class="subs-sh"><h3>${i>=0?'Edit '+poEsc(r.code):'New substitution'}</h3>
     <label>Code (no plant suffix)</label><input id="se-code" value="${poEsc(r.code)}" placeholder="BX1000">
@@ -2400,7 +2452,7 @@ function buildSubsHTML(q=''){
   let rows=subsList();
   if(nq)rows=rows.filter(r=>
     normalizeSearch(r.code).includes(nq)||
-    normalizeSearch(r.box).includes(nq)||
+    normalizeSearch(r.box+' '+boxNick(r.code)).includes(nq)||
     normalizeSearch(r.sub||'no substitution').includes(nq)||
     normalizeSearch(r.note||'').includes(nq)
   );
@@ -2426,7 +2478,7 @@ function buildSubsHTML(q=''){
     rows.forEach(r=>{
       if(r.sub){
         html+=`<tr style="cursor:pointer" onclick="subsEdit(${subsList().indexOf(r)})">
-          <td style="font-weight:700;color:var(--accent2);white-space:nowrap">${r.code}</td>
+          <td style="font-weight:700;color:var(--accent2);white-space:nowrap">${r.code}${nickHtml(r.code)}</td>
           <td>${r.box}</td>
           <td style="color:var(--accent2);font-weight:700;text-align:center">↔</td>
           <td>${r.sub}</td>
@@ -2434,7 +2486,7 @@ function buildSubsHTML(q=''){
         </tr>`;
       }else{
         html+=`<tr class="subs-none" style="cursor:pointer" onclick="subsEdit(${subsList().indexOf(r)})">
-          <td style="font-weight:700;white-space:nowrap">${r.code}</td>
+          <td style="font-weight:700;white-space:nowrap">${r.code}${nickHtml(r.code)}</td>
           <td>${r.box}</td>
           <td style="text-align:center">✕</td>
           <td colspan="2" style="font-weight:700;letter-spacing:.08em">NO SUBSTITUTION</td>
@@ -2539,6 +2591,7 @@ function openModal(id){
       var text=phys
         ?(item.code+' — '+item.name+' · '+phys.join(' / '))
         :(item.code+' — '+item.name);
+      if(boxNick(item.code))text+=' · '+boxNick(item.code);
       _allModalOptions.push({value:item.code,text:text,cat:item.cat});
     });
     var existing=inventory[id];
@@ -2697,7 +2750,7 @@ function filterModalItems(q){
         var exIdx=_modalExtras.findIndex(function(e){return e.item===o.value;});
         var badge=isSel&&(_modalExtras.length||_pickTarget!=='primary')?'<span class="mic-badge main">#1 ON PALLET</span>':(exIdx>=0?'<span class="mic-badge on">#'+(exIdx+2)+' ON PALLET'+(_modalExtras[exIdx].qty?' · '+_modalExtras[exIdx].qty:'')+'</span>':'');
         html+='<div class="modal-item-card'+(isSel?' selected':'')+(exIdx>=0?' on-pallet':'')+'" data-code="'+o.value+'" onclick="selectModalItem(&apos;'+o.value+'&apos;)">'
-          +'<span class="mic-code">'+o.value+'</span>'
+          +'<span class="mic-code">'+o.value+nickHtml(o.value)+'</span>'
           +'<span class="mic-name">'+(item?item.name:'')+'</span>'+badge
           +(phys?'<span class="mic-phys">'+phys+'</span>':'')
           +'</div>';
@@ -2956,6 +3009,8 @@ function restoreScroll(y,h){
   window.addEventListener('pagehide',saveViewState);
 })();
 function render(){
+  const bro=document.getElementById('boxroom-overlay');
+  if(bro&&!bro.classList.contains('hidden')&&document.activeElement&&document.activeElement.id!=='br-q')setTimeout(renderBoxRoomMap,0);
   const mc=document.getElementById('main-content');
   const same=mc&&_renderedView===currentView;
   const keep=same?mc.scrollTop:null;
@@ -4157,6 +4212,115 @@ const BOX_BRAND={BX1000:'Schweid & Sons',BX1003:"Rancher's Select",BX1050:'Schwe
   BX3150:"US Foods · Cattleman's",BX3200:'US Foods · Harvest Value',BX3300:'US Foods · Stock Yards',BX5LBS:'Schweid & Sons',BXFSSPLAIN:'Schweid & Sons',
   BX6550:'Prairie Creek',BX7500:'Five Guys (FGE)',BX7600:'Five Guys (FGE)',BX7800:'Schweid & Sons',BX7900:'Schweid & Sons',BX8200:"Rancher's Select"};
 const boxBrand=b=>BOX_BRAND[String(b||'').toUpperCase().replace(/-\d+$/,'').replace(/PCA$/,'')]||'';
+/* Box floor names and box catalog. Floor names come from catalog.json in SharePoint (Box Catalog); this built-in list is used until it loads. */
+const BOX_NICK_DEFAULT={BX1000:'B1',BX1003:'R/S 10 lbs',BX1025:'B1 Plain',BX1050:'B1 IQF',BX1075:'B1 IQF Plain',BX1100:'B25',BX1200:'CAB',BX1300:'Loaf',
+  BX1350:'20 lbs IQF',BX1400:'B1 Large',BX1850:'Retail',BX1875:'Bricks',BX1900:'4 Trays Retail',BX2003:'R/S 20 lbs',BX2050:'B8',BX2075:'Colony Lane',BX2300:'20 lbs',
+  BX3000:"Cattleman's",BX3050:'Cattleman IQF',BX3100:"Cattleman's 20 lbs",BX3125:'Loaf Plain',BX3150:'Bulk',BX3200:'Harvest',BX3300:'Stockyard',BX5LBS:'Sample 5 lbs',
+  BX6550:'Original',BX7500:'5 Guys',BX7600:'Pucks',BX7700PCA:'Line 5 / New 5 Guys',BX7800:'Fuddrucker',BX7900:'Burger Fi',BX8200:'R/S Large',BXFSSPLAIN:'Sample 20 lbs'};
+// catalog folder name for a WMS code: no plant suffix; PCA copies share the folder of the base box, except BX7700PCA
+function boxBase(code){let c=String(code||'').toUpperCase().trim().replace(/-\d+$/,'');if(c!=='BX7700PCA')c=c.replace(/PCA$/,'');return c;}
+const CATALOG_URL='';                       // flow WMS_Catalog_Get (service account). Empty = no photos; everything else works.
+const CAT_KEY='wms_catalog',CAT_DAYS=7;
+function catData(){try{const d=JSON.parse(localStorage.getItem(CAT_KEY)||'null');return d&&d.data?d:null;}catch(e){return null;}}
+function catBox(code){const d=catData(),b=boxBase(code);return d&&Array.isArray(d.data.boxes)?d.data.boxes.find(x=>x.code===b)||null:null;}
+function boxNick(code){const c=String(code||'').toUpperCase();if(!/^BX/.test(c))return '';const cb=catBox(c);return (cb&&cb.floor_name)||BOX_NICK_DEFAULT[boxBase(c)]||'';}
+// catalog shows one name per box, without the supplier (Sonic / PCA)
+const cleanName=n=>String(n||'').replace(/\s*\((Sonic|PCA)\)/gi,'').replace(/\s+(Sonic|PCA)\b/gi,'').trim();
+function nickHtml(code,cls){const n=boxNick(code);return n?`<span class="${cls||'nick'}">${poEsc(n)}</span>`:'';}
+async function catPost(file){
+  const r=await fetch(CATALOG_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file})});
+  if(!r.ok){const e=new Error('HTTP '+r.status);e.missing=r.status>=400&&r.status<500||r.status===502;throw e;}
+  const j=await r.json();if(!j||!j.content){const e=new Error('empty');e.missing=true;throw e;}
+  return j.content;
+}
+let _catBusy=false;
+async function catRefresh(force){
+  if(!CATALOG_URL||_catBusy)return;const d=catData();
+  if(!force&&d&&Date.now()-new Date(d.at).getTime()<CAT_DAYS*864e5)return;
+  _catBusy=true;
+  try{const b64=await catPost('catalog.json');
+    const txt=new TextDecoder().decode(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));
+    const data=JSON.parse(txt);if(!data||!Array.isArray(data.boxes))throw new Error('bad catalog');
+    localStorage.setItem(CAT_KEY,JSON.stringify({at:new Date().toISOString(),data}));
+    if(force)await catImgClear();
+  }catch(e){if(force)showToast('Box catalog: could not refresh ('+e.message+').','error');}
+  finally{_catBusy=false;}
+}
+// photos are cached on the device (IndexedDB) so each one is asked for once a week at most
+let _catDb=null;
+function catDb(){if(_catDb)return _catDb;_catDb=new Promise((res,rej)=>{try{const q=indexedDB.open('wms_catimg',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}catch(e){rej(e);}});return _catDb;}
+async function catIdb(mode,fn){const db=await catDb();return new Promise((res,rej)=>{const tx=db.transaction('img',mode),st=tx.objectStore('img'),q=fn(st);tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error);});}
+async function catImgClear(){try{await catIdb('readwrite',st=>st.clear());}catch(e){}_catMem={};}
+let _catMem={},_catQ=Promise.resolve(),_catRun=0;
+const catImgPath=(code,f)=>(currentPlant==='GA'?'GA':'NJ')+' Box Photos/'+boxBase(code)+'/'+f+'.jpg';
+async function catImg(code,f){
+  if(!CATALOG_URL)return {st:'off'};
+  const path=catImgPath(code,f);if(_catMem[path])return _catMem[path];
+  let c=null;try{c=await catIdb('readonly',st=>st.get(path));}catch(e){}
+  const fresh=c&&Date.now()-c.at<(c.url?CAT_DAYS:1)*864e5;
+  if(fresh)return _catMem[path]=c.url?{st:'ok',url:c.url}:{st:'none'};
+  while(_catRun>=3)await new Promise(r=>setTimeout(r,120));
+  _catRun++;
+  try{const b64=await catPost(path);const url='data:image/jpeg;base64,'+b64;
+    try{await catIdb('readwrite',st=>st.put({at:Date.now(),url},path));}catch(e){}
+    return _catMem[path]={st:'ok',url};
+  }catch(e){
+    if(c&&c.url)return _catMem[path]={st:'ok',url:c.url};
+    if(e.missing){try{await catIdb('readwrite',st=>st.put({at:Date.now(),url:null},path));}catch(x){}return _catMem[path]={st:'none'};}
+    return {st:'err'};
+  }finally{_catRun--;}
+}
+// fills every <img data-cat="CODE|A"> inside root once the photo is ready
+function catFill(root){
+  if(!CATALOG_URL||!root)return;
+  root.querySelectorAll('img[data-cat]').forEach(im=>{const [code,f]=im.dataset.cat.split('|');
+    catImg(code,f).then(r=>{const ph=im.closest('[data-ph]');
+      if(r.st==='ok'){im.src=r.url;im.classList.add('on');if(ph)ph.dataset.ph='ok';return;}
+      if(ph&&f==='B'&&r.st==='none'&&ph.classList.contains('bc-ph')){ph.remove();return;}   // side B only exists for glued boxes
+      if(ph)ph.dataset.ph=r.st;im.remove();});});
+}
+/* Box card: photo A (and B for glued boxes), dieline C, specs, where it is */
+function brLocsOf(code){
+  const out=[];const b=boxBase(code);
+  Object.entries(inventory).forEach(([id,data])=>{const p=parseLocId(id);
+    if(p.area!=='BOX ROOM'&&p.area!=='BOX ROOM FLOOR')return;
+    occItems(data).forEach(x=>{if(x.item&&boxBase(x.item)===b&&/^BX/i.test(x.item))out.push(Object.assign({id,item:x.item,qty:x.qty||0},p));});});
+  return out;
+}
+function brSideOf(p){if(p.area==='BOX ROOM FLOOR')return 'F';return [1,2,3,4].includes(p.sec)?'A':'B';}
+function brPosTxt(p){if(p.area==='BOX ROOM FLOOR')return 'Floor · F'+p.pos;
+  const col=Math.ceil(p.pos/2),cols=Math.ceil(((AREAS['BOX ROOM'].sections[p.sec]||{})[p.tier]||[]).length/2);
+  const lr=cols===1?'':cols===2?(col===1?'left':'right'):['left','middle','right'][col-1]||('col '+col);
+  return 'Side '+brSideOf(p)+' · Sec '+p.sec+' · Level '+p.tier+' · Pos '+p.pos+' ('+[lr,p.pos%2?'front':'back'].filter(Boolean).join(', ')+')';}
+function openBoxCard(code,opt){
+  opt=opt||{};
+  document.querySelectorAll('.bc-ov').forEach(e=>e.remove());
+  const b=boxBase(code),cb=catBox(code),it=ITEMS.find(i=>i.code===code)||ITEMS.find(i=>boxBase(i.code)===b&&/-\d$/.test(i.code))||{};
+  const isBox=/^BX/i.test(code);
+  const locs=isBox?brLocsOf(code):Object.entries(inventory).flatMap(([id,d])=>occItems(d).filter(x=>x.item===code).map(x=>({id,qty:x.qty||0,lbl:locLabel(id)})));
+  const tot=locs.reduce((s,l)=>s+l.qty,0),brand=isBox?boxBrand(b):'';
+  const ph=(f,lbl)=>`<figure class="bc-ph" data-ph="${CATALOG_URL?'load':'off'}"><img data-cat="${poEsc(b)}|${f}" alt="${poEsc(b)} ${lbl}"><figcaption>${lbl}</figcaption></figure>`;
+  const sp=cb&&cb.spec;
+  const specHtml=sp?`<div class="bc-spec">${[['Style',sp.style],['Board',sp.board],['Inside L×W×D (in)',sp.dims],['Blank (in)',sp.blank],['Supplier ref.',sp.ref]].map(([k,v])=>`<div><i>${k}</i><b>${poEsc(v||'—')}</b></div>`).join('')}</div>`:'';
+  const ov=document.createElement('div');ov.className='subs-ov bc-ov';ov.onclick=e=>{if(e.target===ov)ov.remove();};
+  ov.innerHTML=`<div class="subs-sh bc-sh">
+    <div class="bc-top"><div><div class="bc-code">${poEsc(isBox?b:code)}</div><div class="bc-name">${poEsc(isBox?cleanName(it.name):it.name||'')}</div></div>${boxNick(code)?`<div class="bc-nick">${poEsc(boxNick(code))}</div>`:''}</div>
+    <div class="bc-meta">${brand?`<span class="bc-pill">${poEsc(brand)}</span>`:''}${cb&&cb.printed?`<span>Printed on box: <b>${poEsc(cb.printed)}</b></span>`:''}</div>
+    ${cb&&cb.note?`<div class="bc-note">${poEsc(cb.note)}</div>`:''}
+    <div class="bc-phs">${ph('A',isBox?'Photo A':'Photo')}${isBox?ph('B','Side B'):''}</div>
+    ${specHtml}
+    ${isBox?`<details class="bc-dl"><summary>Dieline with measurements</summary>${ph('C','Dieline C')}</details>`:''}
+    <div class="bc-locs"><div class="bc-lh">${isBox?'In the box room':'In inventory'} · <b>${tot.toLocaleString()}</b></div>
+      ${!isBox?(locs.length?locs.map(l=>`<div class="bc-lr"><span>${poEsc(l.lbl)}</span><b>${l.qty.toLocaleString()}</b></div>`).join(''):'<div class="bc-lr"><span style="color:var(--text3)">Not in stock right now</span></div>'):locs.length?locs.sort((x,y)=>brSideOf(x).localeCompare(brSideOf(y))||(x.sec||0)-(y.sec||0)||(y.tier||0)-(x.tier||0)||x.pos-y.pos).map(l=>`<div class="bc-lr"><span>${poEsc(brPosTxt(l))}</span><b>${l.qty.toLocaleString()}</b></div>`).join(''):'<div class="bc-lr"><span style="color:var(--text3)">Not in the box room right now</span></div>'}</div>
+    <div class="subs-bt">${isBox&&locs.length?`<button class="po-btn" onclick="this.closest('.bc-ov').remove();brGo('${jsArg(b)}')">See on the wall</button>`:''}<span style="flex:1"></span><button class="po-btn" onclick="this.closest('.bc-ov').remove()">Close</button></div>
+  </div>`;
+  // from Receiving: photo and specs only (the dock does not need box room spots)
+  if(opt.rcv){ov.querySelectorAll('.bc-locs').forEach(e=>e.remove());ov.querySelectorAll('.subs-bt .po-btn').forEach(bn=>{if(/wall/i.test(bn.textContent))bn.remove();});}
+  document.body.appendChild(ov);
+  catFill(ov);
+  if(!CATALOG_URL)ov.querySelectorAll('.bc-ph').forEach((f,i)=>{if(i===1)f.remove();});
+  if(!isBox&&!cb)ov.querySelectorAll('.bc-ph').forEach(f=>{f.dataset.ph=CATALOG_URL?'none':'off';const im=f.querySelector('img');if(im)im.remove();});
+}
 function reorderRows(summary){
   const lt=(loadLeadTime()||{}).rows||[],yz=loadYooz(),lines=(yz&&yz.lines||[]).filter(l=>l.plant===currentPlant);
   const today=new Date();today.setHours(0,0,0,0);const since=new Date(today.getTime()-REO_USE_DAYS*864e5);
@@ -4446,7 +4610,7 @@ function reorderRows(summary){
       try{Object.values(allReceipts()).forEach(x=>{if(x.notArrived||rcvInCnt(x)||!after||String(x.ts||'')<=after)return;
         (x.lines||[]).forEach(l=>{if(reoBase(l.code)!==f.base)return;const q=l.counted!=null?+l.counted:l.bol!=null?+l.bol:0;if(q>0)got+=toUnits(l.code,q);});});}catch(e){}
       am={copy:Math.round(+ch.days[ymd(today)][f.base]||0),got:Math.round(got),screen:Math.round(f.stock)};f.stock=am.copy+am.got;}
-    const _bb=boxBrand(f.base),r={ltOdd,brand:/^(Schweid|Burger Maker)/.test(_bb)?'':_bb,brandAll:_bb,am,est,kind,iu,capped,ltSrc,pbi:pbT?Object.assign({},pbT,{from:PBI.from,to:PBI.to,days:PBI.days,age:PBI.age,old:PBI.old,up:PBI.up,at:PBI.at,by:PBI.by,planTo:Hd>0?ymd(new Date(today.getTime()+(Hd-1)*864e5)):''}):null,vKey:vK,holBuf,packBy:{SONIC:(packFor(f.base,'SONIC')||{}).p||0,PCA:(packFor(f.base,'PCA')||{}).p||0},rcvNew:f.rcv||[],pdone,sched,late:coming.filter(x=>x.late).concat(staleLate).map(x=>({po:x.po,eta:x.late,qty:x.qty,sup:x.sup,wl:x.wl,stale:!!x.stale,partial:!!x.partial,early:x.early||'',ord:x.ord||0,rec:x.rec||0})),
+    const _bb=boxBrand(f.base),r={ltOdd,brand:/^(Schweid|Burger Maker)/.test(_bb)?'':_bb,brandAll:_bb,nick:boxNick(f.base),am,est,kind,iu,capped,ltSrc,pbi:pbT?Object.assign({},pbT,{from:PBI.from,to:PBI.to,days:PBI.days,age:PBI.age,old:PBI.old,up:PBI.up,at:PBI.at,by:PBI.by,planTo:Hd>0?ymd(new Date(today.getTime()+(Hd-1)*864e5)):''}):null,vKey:vK,holBuf,packBy:{SONIC:(packFor(f.base,'SONIC')||{}).p||0,PCA:(packFor(f.base,'PCA')||{}).p||0},rcvNew:f.rcv||[],pdone,sched,late:coming.filter(x=>x.late).concat(staleLate).map(x=>({po:x.po,eta:x.late,qty:x.qty,sup:x.sup,wl:x.wl,stale:!!x.stale,partial:!!x.partial,early:x.early||'',ord:x.ord||0,rec:x.rec||0})),
       cards:Object.fromEntries([...new Set(recent.concat([main]).map(v=>potVendor(v.vendor)))].filter(k=>card[k]).map(k=>[k,card[k]])),
       base:f.base,y12,codes:[...f.codes],cat:f.cat||'',stock:f.stock,open,coming,main,vendors:f.lt.length,
       sup:recent.map(v=>({vendor:v.vendor,lt:v.lt,ltAvg:v.ltAvg,onTime:v.onTime,pos:v.pos,last:v.last,qtyAvg:v.qtyAvg})),
@@ -5376,6 +5540,8 @@ setInterval(()=>{
   const ov=document.getElementById('po-overlay');if(ov&&!ov.classList.contains('hidden'))return;
   syncReceiptsFromSP(false);yoozAutoRefresh();plannerAutoRefresh();potAutoRefresh();
 },60000);
+/* box catalog (floor names, specs): checked at start, then once a week */
+setTimeout(()=>catRefresh(),4000);
 /* back to the app (home screen, another app, iPad wake-up): refresh what is on screen right away */
 function refreshOnReturn(){
   if(document.visibilityState!=='visible'||!currentPlant)return;
@@ -5941,137 +6107,195 @@ function renderSleevesNeeded(summary){
     </table></div>${skipped}`;
 }
 
-const BOXROOM_HIGH=new Set(['BX1850','BX1100','BX7500','BX1000','BX3000','BX7600','BX1400','BX1050']);
-const BOXROOM_MEDIUM=new Set(['BX3050','BX1300','BX3200','BX1200','BX1350','BX3150','BX2050','BX8200','BX2075','BX2003','BX1900','BX3100']);
-function boxRoomConsumptionClass(code){
-  if(!code)return 'empty';
-  if(code.toUpperCase()==='SAMPLE')return 'sample';
-  const base=code.replace('PCA','').replace(/-\d+$/,'').trim();
-  if(BOXROOM_HIGH.has(base))return 'high';
-  if(BOXROOM_MEDIUM.has(base))return 'medium';
-  return 'low';
-}
+/* BOX ROOM MAP — search a box, see which side it is on, then the wall seen from the front.
+   Racks are two deep: positions go left to right in pairs, odd = front, even = back (1 left front, 2 left back, 3 right front, 4 right back). */
+const BR_SIDES={A:{label:'Side A',secs:[1,2,3,4]},B:{label:'Side B',secs:[7,6,5]}};
+let brState={side:'A',sel:null,q:''};
 const BOXROOM_CSS=`
-.boxroom-page{width:8.5in;min-height:11in;padding:0.35in;margin:0 auto 20px auto;background:#fff;box-sizing:border-box;page-break-after:always;font-family:Arial,sans-serif;color:#1f1f1f;}
-.boxroom-header{background:#1f4e78;color:#fff;padding:12px 16px;font-size:22px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;}
-.boxroom-header small{font-size:12px;font-weight:normal;}
-.boxroom-subtitle{text-align:center;color:#1f4e78;font-weight:bold;font-size:17px;margin:12px 0 8px 0;}
-.boxroom-legend{display:flex;gap:18px;align-items:center;margin:8px 0 12px 0;font-size:12px;flex-wrap:wrap;}
-.boxroom-legend-box{width:26px;height:18px;border:1px solid #777;border-radius:4px;display:inline-block;vertical-align:middle;margin-right:5px;}
-.boxroom-entry{color:#c00000;font-weight:bold;margin:6px 0 8px 0;}
-.boxroom-section{border:3px solid #1f4e78;margin-bottom:10px;}
-.boxroom-section-title{background:#1f4e78;color:#fff;text-align:center;font-weight:bold;padding:8px;font-size:18px;}
-.boxroom-tier-row{display:grid;grid-template-columns:38px 1fr;align-items:stretch;}
-.boxroom-tier-label{color:#1f4e78;font-weight:bold;display:flex;align-items:center;justify-content:center;border-right:1px solid #777;border-top:1px solid #777;}
-.boxroom-positions{display:grid;border-top:1px solid #777;min-width:0;}
-.boxroom-slot{min-height:64px;border-left:1px solid #777;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 3px;text-align:center;box-sizing:border-box;}
-.boxroom-slot-code{font-weight:bold;font-size:13px;}
-.boxroom-slot-desc{font-size:9px;color:#333;line-height:1.1;max-width:100%;}
-.boxroom-slot-qty{font-size:11px;color:#c00000;font-weight:bold;}
-.boxroom-empty{color:#999;font-style:italic;background:#f2f2f2;background-color:#f2f2f2;}
-.boxroom-high{background:#c6e7b8;background-color:#c6e7b8;}
-.boxroom-medium{background:#ffe699;background-color:#ffe699;}
-.boxroom-low{background:#f8cfc6;background-color:#f8cfc6;}
-.boxroom-sample{background:#bdd7ee;background-color:#bdd7ee;}
-/* pages keep their letter layout on every screen; small screens zoom the whole page to fit */
-.boxroom-positions{grid-auto-columns:minmax(0,1fr);}
-.boxroom-positions>.boxroom-slot{min-width:0;}
-.boxroom-slot-desc{overflow-wrap:anywhere;}
-@media print{
-  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important;}
-  html,body{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important;}
-  .boxroom-header,.boxroom-section-title,.boxroom-high,.boxroom-medium,.boxroom-low,.boxroom-sample,.boxroom-empty{
-    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important;
-  }
-  .boxroom-page{width:8.5in!important;min-height:11in!important;padding:0.25in!important;}
-  .boxroom-header{font-size:18px!important;padding:8px 12px!important;}
-  .boxroom-subtitle{font-size:14px!important;margin:8px 0 6px 0!important;}
-  .boxroom-legend{font-size:10px!important;margin:6px 0 8px 0!important;}
-  .boxroom-legend-box{width:20px!important;height:14px!important;}
-  .boxroom-entry{margin:4px 0 6px 0!important;font-size:13px!important;}
-  .boxroom-section{margin-bottom:6px!important;}
-  .boxroom-section-title{font-size:15px!important;padding:6px!important;}
-  .boxroom-slot{min-height:48px!important;padding:2px 3px!important;}
-  .boxroom-slot-code{font-size:11px!important;}
-  .boxroom-slot-desc{font-size:8px!important;}
-  .boxroom-slot-qty{font-size:10px!important;}
-  .boxroom-section{page-break-inside:avoid!important;}
-}
+.br-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.br-q{flex:1;min-width:180px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:16px}
+.br-res{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.br-hit{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:8px 10px}
+.br-hit .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.br-hit .h b{font-size:15px}
+.br-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.br-chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.br-chip.on{background:#111;color:#fff;border-color:#111}
+.br-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface2);border-radius:12px;padding:3px;margin:0 0 10px}
+.br-tab{border:0;background:none;color:var(--text2);font:inherit;font-weight:600;font-size:14px;padding:8px;border-radius:9px;cursor:pointer}
+.br-tab.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.br-sel{display:flex;gap:8px;align-items:center;justify-content:space-between;background:rgba(22,163,74,.1);border:1px solid rgba(22,163,74,.35);border-radius:12px;padding:8px 10px;margin:0 0 10px;font-size:13px}
+.br-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.br-wall{display:flex;gap:14px;align-items:stretch;min-width:max-content;color:#111}
+.br-lv{display:flex;flex-direction:column;width:44px;flex:none}
+.br-lv .sp{height:30px}
+.br-lv .l{flex:1;display:flex;align-items:center;justify-content:center;margin:3px 0}
+.br-lv .l span{background:#111;color:#fff;border-radius:8px;text-align:center;padding:4px 0;width:38px;font-size:9px;font-weight:600;line-height:1.1}
+.br-lv .l span b{display:block;font-size:20px}
+.br-sec{display:flex;flex-direction:column;flex:none}
+.br-sh{height:26px;margin-bottom:4px;background:#111;color:#fff;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;letter-spacing:.04em}
+.br-row{display:flex;flex:1;border-left:3px solid #111;border-right:3px solid #111;border-bottom:6px solid #3a3a3a;background:#f4f4f4;padding:3px;gap:3px}
+.br-col{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.br-col.blank{background:repeating-linear-gradient(45deg,#e9e9e9 0 6px,#f4f4f4 6px 12px);border-radius:6px}
+.br-h{flex:1;position:relative;border:1px solid #9a9a9a;border-radius:6px;background:#fff;padding:3px 4px 3px;display:flex;flex-direction:column;justify-content:flex-end;min-height:88px;overflow:hidden;cursor:pointer}
+.br-h.back{background:#ececec}
+.br-h.empty{border:1px dashed #b4b2a9;background:transparent;cursor:default;align-items:center;justify-content:center;color:#999;font-size:11px}
+.br-h .t{position:absolute;top:2px;right:4px;font-size:9px;color:#666;font-weight:600}
+.br-h img{position:absolute;left:4px;top:14px;width:calc(100% - 8px);height:calc(100% - 50px);object-fit:contain;opacity:0}
+.br-h img.on{opacity:1}
+.br-h .c{font-weight:800;font-size:13px;line-height:1.1;position:relative}
+.br-h .n{font-size:10.5px;color:#444;line-height:1.15;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:30px}
+.br-h .q{position:absolute;right:3px;bottom:3px;background:#111;color:#fff;border-radius:5px;font-weight:800;font-size:13px;padding:1px 5px;min-width:16px;text-align:center}
+.br-h .x{font-size:9.5px;color:#333;font-weight:600;position:relative}
+.has-sel .br-h:not(.hit):not(.empty){opacity:.28}
+.br-h.hit{outline:3px solid #16a34a;outline-offset:-1px;background:#e8f7ee}
+.br-h.hit.back{outline-style:dashed}
+.br-floor{display:grid;grid-template-columns:repeat(5,minmax(96px,1fr));gap:6px;min-width:520px;color:#111}
+.br-floor .br-h{height:118px}
+.br-floor .f{position:absolute;top:2px;left:5px;font-size:10px;font-weight:700;color:#666}
+.br-note{font-size:12px;color:var(--text2);margin:8px 2px}
+.nick{display:inline-block;font-size:11px;font-weight:700;color:#0f6e56;background:rgba(29,158,117,.12);border-radius:999px;padding:0 7px;margin-left:4px;white-space:nowrap}
+.bc-sh{max-width:560px}
+.bc-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.bc-code{font-size:26px;font-weight:800;line-height:1}.bc-name{font-size:13px;color:var(--text2);margin-top:3px}
+.bc-nick{font-size:17px;font-weight:800;color:#0f6e56;background:rgba(29,158,117,.12);border-radius:10px;padding:4px 10px;text-align:right}
+.bc-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--text2);margin:8px 0}
+.bc-pill{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:1px 9px;font-weight:600;color:var(--text)}
+.bc-note{background:rgba(255,170,0,.12);border:1px solid rgba(255,170,0,.4);border-radius:10px;padding:7px 10px;font-size:12.5px;margin:0 0 8px}
+.bc-phs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.bc-ph{margin:0;background:var(--surface2);border-radius:12px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;position:relative}
+.bc-ph img{max-width:100%;max-height:300px;object-fit:contain;display:none}.bc-ph img.on{display:block}
+.bc-ph figcaption{font-size:11px;color:var(--text3);margin-top:4px}
+.bc-ph[data-ph="load"]::before{content:'Loading photo…';font-size:12px;color:var(--text3)}
+.bc-ph[data-ph="off"]::before{content:'Photos not connected yet';font-size:12px;color:var(--text3)}
+.bc-ph[data-ph="none"]::before{content:'No photo yet';font-size:12px;color:var(--text3)}
+.bc-ph[data-ph="err"]::before{content:'Could not load the photo';font-size:12px;color:var(--text3)}
+.bc-spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;background:var(--surface2);border-radius:12px;padding:8px 10px;margin:8px 0}
+.bc-spec i{display:block;font-style:normal;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}.bc-spec b{font-size:12.5px}
+.bc-dl{margin:6px 0}.bc-dl summary{cursor:pointer;font-size:13px;font-weight:600;padding:6px 0}
+.bc-locs{margin-top:8px;border-top:1px solid var(--border);padding-top:8px}
+.bc-lh{font-size:12px;color:var(--text2);margin-bottom:4px}
+.bc-lr{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid rgba(128,128,128,.15)}
 `;
-(function injectBoxRoomCSS(){
-  const el=document.createElement('style');
-  el.textContent=BOXROOM_CSS;
-  document.head.appendChild(el);
-})();
+(function injectBoxRoomCSS(){const el=document.createElement('style');el.textContent=BOXROOM_CSS;document.head.appendChild(el);})();
 
-/* BOX ROOM MAP (view + Share PDF) */
-function openBoxRoomMap(){
-  document.getElementById('boxroom-printable').innerHTML=renderBoxRoomMap();
-  document.getElementById('boxroom-overlay').classList.remove('hidden');
-  fitBoxRoomMap();
+function brCell(id){const o=inventory[id];return o&&o.item?o:null;}
+// which sides (A / B / F) hold each box
+function brWhere(){const w={};Object.keys(inventory).forEach(id=>{const p=parseLocId(id);if(p.area!=='BOX ROOM'&&p.area!=='BOX ROOM FLOOR')return;
+  occItems(inventory[id]).forEach(x=>{if(!x.item)return;const b=boxBase(x.item),s=brSideOf(p);(w[b]=w[b]||{})[s]=((w[b]||{})[s]||0)+(x.qty||0);});});return w;}
+function brHalf(id,isBack,opts,where,fl){
+  const F=fl?`<span class="f">${fl}</span>`:'';
+  const o=brCell(id);if(!o)return `<div class="br-h empty${isBack?' back':''}">${F}empty</div>`;
+  const b=boxBase(o.item),side=brSideOf(parseLocId(id)),wb=where[b]||{};
+  const also=['A','B','F'].filter(s=>s!==side&&wb[s]).map(s=>'+'+s).join(' ');
+  const tag=(fl?'':(isBack?'BACK':'FRONT'))+(also?' '+also:'');
+  const ex=occExtraCount(o)?`<div class="x">+ ${o.extras.map(e=>poEsc(e.item)+' ('+(e.qty||0)+')').join(', ')}</div>`:'';
+  const img=opts.thumbs?`<img data-cat="${poEsc(b)}|A" alt="">`:'';
+  return `<div class="br-h${isBack?' back':''}${opts.sel&&b===opts.sel?' hit':''}" ${opts.print?'':`onclick="openBoxCard('${jsArg(o.item)}')"`}>
+    ${F}<span class="t">${tag}</span>${img}
+    <div class="c">${poEsc(o.item.replace(/-\d+$/,''))}</div>${boxNick(o.item)?`<div class="n">${poEsc(boxNick(o.item))}</div>`:''}${ex}
+    <span class="q">${(o.qty||0).toLocaleString()}</span></div>`;
 }
-function fitBoxRoomMap(){
-  const el=document.getElementById('boxroom-printable');if(!el)return;
-  const box=el.parentElement;const pad=(parseFloat(getComputedStyle(box).paddingLeft)||0)*2;
-  const avail=Math.min(window.innerWidth-24,1000)-pad;
-  const z=Math.min(1,avail/816);
-  // scale with transform (CSS zoom broke scrolling on phones): shrink, then give back the space it no longer uses
-  el.style.zoom='';el.style.transform='';el.style.margin='';el.style.width='816px';el.style.transformOrigin='top left';
-  if(z<1){const h=el.offsetHeight;el.style.transform='scale('+z+')';el.style.marginBottom=(-h*(1-z))+'px';el.style.marginRight=(-816*(1-z))+'px';}
+function brWallHtml(side,opts){
+  const where=brWhere(),secs=BR_SIDES[side].secs,W=opts.colW||104;
+  const lv=`<div class="br-lv"><div class="sp"></div>${[3,2,1].map(t=>`<div class="l"><span>LEVEL<b>${t}</b></span></div>`).join('')}</div>`;
+  return `<div class="br-wall${opts.sel?' has-sel':''}">${lv}${secs.map(s=>{
+    const tiers=AREAS['BOX ROOM'].sections[s]||{},maxC=Math.max(...[1,2,3].map(t=>Math.ceil((tiers[t]||[]).length/2)));
+    return `<div class="br-sec" id="br-sec-${s}" style="--c:${maxC};width:${maxC*W}px"><div class="br-sh">SECTION ${s}</div>${[3,2,1].map(t=>{
+      const pos=tiers[t]||[],n=Math.ceil(pos.length/2);let cols='';
+      for(let c=0;c<maxC;c++){if(c>=n){cols+=`<div class="br-col blank"></div>`;continue;}
+        cols+=`<div class="br-col">${brHalf(locId('BOX ROOM',s,t,pos[2*c]),false,opts,where)}${pos[2*c+1]!=null?brHalf(locId('BOX ROOM',s,t,pos[2*c+1]),true,opts,where):''}</div>`;}
+      return `<div class="br-row">${cols}</div>`;}).join('')}</div>`;}).join('')}</div>`;
 }
-window.addEventListener('resize',()=>{const o=document.getElementById('boxroom-overlay');if(o&&!o.classList.contains('hidden'))fitBoxRoomMap();});
-function closeBoxRoomMap(e){
-  if(!e||e.target===document.getElementById('boxroom-overlay'))
-    document.getElementById('boxroom-overlay').classList.add('hidden');
+function brFloorHtml(opts){const where=brWhere(),n=(AREAS['BOX ROOM FLOOR']||{}).slots||20;let h='';
+  for(let p=1;p<=n;p++)h+=brHalf(locId('BOX ROOM FLOOR',null,null,p),false,opts,where,'F'+p);
+  return `<div class="br-floor${opts.sel?' has-sel':''}">${h}</div>`;}
+function openBoxRoomMap(){brState.sel=null;brState.q='';document.getElementById('boxroom-overlay').classList.remove('hidden');renderBoxRoomMap();catRefresh();}
+function brShow(code){brState.sel=boxBase(code);brState.q='';const w=brWhere()[brState.sel]||{};
+  brState.side=w.A?'A':w.B?'B':w.F?'F':brState.side;document.getElementById('boxroom-overlay').classList.remove('hidden');renderBoxRoomMap();}
+function brGo(code){const co=document.getElementById('cat-overlay');if(co)co.classList.add('hidden');brShow(code);}
+function brPick(code,side){brState.sel=code;brState.side=side;brState.q='';renderBoxRoomMap();}
+function brSide(s){brState.side=s;renderBoxRoomMap();}
+function brClear(){brState.sel=null;brState.q='';renderBoxRoomMap();}
+function brSearch(v){brState.q=v;const r=document.getElementById('br-res');if(r)r.innerHTML=brResults();}
+function brResults(){
+  const q=normalizeSearch(brState.q);if(!q)return '';
+  const where=brWhere(),seen=new Set(),hits=[];
+  ITEMS.filter(i=>/^BX/i.test(i.code)).forEach(i=>{const b=boxBase(i.code);if(seen.has(b))return;
+    if(!(normalizeSearch(b).includes(q)||normalizeSearch(i.name).includes(q)||normalizeSearch(boxNick(i.code)).includes(q)))return;seen.add(b);hits.push({b,i});});
+  if(!hits.length)return `<div class="br-note">No box matches "${poEsc(brState.q)}".</div>`;
+  const lbl={A:'Side A',B:'Side B',F:'Floor'};
+  return hits.slice(0,8).map(({b,i})=>{const w=where[b]||{},sides=['A','B','F'].filter(s=>w[s]);
+    return `<div class="br-hit"><div class="h"><b>${poEsc(b)}</b>${nickHtml(b)}<span style="font-size:12px;color:var(--text2)">${poEsc(i.name)}</span></div>
+      <div class="br-chips">${sides.length?(sides.length>1?`<span style="font-size:12px;color:var(--text2);align-self:center">On ${sides.length===3?'both sides and the floor':sides.map(s=>lbl[s]).join(' and ')}:</span>`:'')+sides.map(s=>`<button class="br-chip" onclick="brPick('${jsArg(b)}','${s}')">${lbl[s]} · ${w[s].toLocaleString()}</button>`).join(''):'<span style="font-size:12px;color:var(--text3)">Not in the box room</span>'}
+      <button class="br-chip" onclick="openBoxCard('${jsArg(i.code)}')">📷 Box</button></div></div>`;}).join('');
 }
 function renderBoxRoomMap(){
-  const today=new Date().toLocaleDateString('en-US');
-  return renderBoxRoomPage('LEFT SIDE','LEFT SIDE (from entrance) · Sections 1 → 4','← ENTRANCE',[1,2,3,4],today)
-       + renderBoxRoomPage('RIGHT SIDE','RIGHT SIDE (from entrance) · Sections 7 → 5','ENTRANCE →',[7,6,5],today);
+  const el=document.getElementById('boxroom-printable');if(!el)return;
+  const s=brState,lbl={A:'Side A',B:'Side B',F:'Floor'},w=s.sel?(brWhere()[s.sel]||{}):{};
+  const opts={sel:s.sel,thumbs:!!CATALOG_URL,colW:window.innerWidth<700?96:112};
+  el.style.cssText='';
+  el.innerHTML=`<div class="br-tools"><input class="br-q" id="br-q" placeholder="Search a box: code, name or floor name (B25, Pucks…)" value="${poEsc(s.q)}" oninput="brSearch(this.value)" autocomplete="off">${CATALOG_URL?`<button class="br-chip" title="Get the newest photos and floor names" onclick="catRefresh(true).then(renderBoxRoomMap)">⟳ Photos</button>`:''}</div>
+    <div class="br-res" id="br-res">${brResults()}</div>
+    ${s.sel?`<div class="br-sel"><span><b>${poEsc(s.sel)}</b>${nickHtml(s.sel)} · ${['A','B','F'].filter(x=>w[x]).map(x=>lbl[x]+' '+w[x].toLocaleString()).join(' · ')||'not here'}</span><button class="br-chip" onclick="brClear()">Show all</button></div>`:''}
+    <div class="br-tabs">${['A','B','F'].map(x=>`<button class="br-tab${s.side===x?' on':''}" onclick="brSide('${x}')">${lbl[x]}${s.sel&&w[x]?' ●':''}</button>`).join('')}</div>
+    <div class="br-scroll" id="br-scroll">${s.side==='F'?brFloorHtml(opts):brWallHtml(s.side,opts)}</div>
+    <div class="br-note">${s.side==='F'?'Floor, seen from above.':'Seen from the front. Each spot: FRONT on top, BACK below (grey).'} The number is the last count. Tap a box to see it.</div>`;
+  catFill(el);
+  if(s.sel){const hit=el.querySelector('.br-h.hit');if(hit)setTimeout(()=>hit.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'}),60);}
 }
-function renderBoxRoomPage(side,title,entryText,sections,today){
-  return `<section class="boxroom-page">
-    <div class="boxroom-header"><span>BOX ROOM — ${side}</span><small>Rev. ${today}</small></div>
-    <div class="boxroom-subtitle">${title}</div>
-    <div class="boxroom-legend">
-      <span><i class="boxroom-legend-box" style="background:#c6e7b8"></i>High consumption</span>
-      <span><i class="boxroom-legend-box" style="background:#ffe699"></i>Medium</span>
-      <span><i class="boxroom-legend-box" style="background:#f8cfc6"></i>Low</span>
-      <span><i class="boxroom-legend-box" style="background:#bdd7ee"></i>Sample</span>
-      <span><i class="boxroom-legend-box" style="background:#f2f2f2"></i>Empty</span>
-    </div>
-    <div class="boxroom-entry">${entryText}</div>
-    ${sections.map(s=>renderBoxRoomSection(s)).join('')}
-  </section>`;
+function closeBoxRoomMap(e){if(!e||e.target===document.getElementById('boxroom-overlay')){if(TOOL_ONLY){location.href='index.html?menu=1';return;}document.getElementById('boxroom-overlay').classList.add('hidden');}}
+
+
+/* CATALOG — every item with its floor name, photo and (boxes) sizes. NJ only for now: GA photos and possible variants come later. */
+let TOOL_ONLY=false,catState={q:'',cat:''};
+const CAT_ICON={BOXES:'📦',FILM:'🎞',PATTY_PAPER:'🧻',SLEEVES:'🧾',TRAYS:'🍱',LINER_BAGS:'🛍',LABELS:'🏷',SEASONINGS:'🧂',PACKAGING:'📦',PPE:'🧤',TOWER_ISLE:'🗼',MISC:'🔧'};
+function openCatalog(){document.getElementById('cat-overlay').classList.remove('hidden');renderCatalog();catRefresh();}
+function closeCatalog(){if(TOOL_ONLY){location.href='index.html?menu=1';return;}document.getElementById('cat-overlay').classList.add('hidden');}
+function catSet(k,v){catState[k]=v;if(k==='q'){const g=document.getElementById('cat-list');if(g){g.innerHTML=catListHtml();catFill(g);}return;}renderCatalog();}
+function catListHtml(){
+  const q=normalizeSearch(catState.q),summary=getItemSummary(),seen=new Set();let html='';
+  CAT_ORDER.forEach(cat=>{if(catState.cat&&catState.cat!==cat)return;
+    // one card per box: the plain code (BX1000-1) wins over its PCA copy
+    const pref=ITEMS.filter(i=>i.cat===cat).sort((a,b)=>(/PCA-\d+$/i.test(a.code)?1:0)-(/PCA-\d+$/i.test(b.code)?1:0));
+    const items=pref.filter(i=>{if(i.disc&&!summary[i.code])return false;
+      const k=/^BX/i.test(i.code)?boxBase(i.code):i.code;if(seen.has(k))return false;
+      if(q&&!normalizeSearch(i.code+' '+i.name+' '+boxNick(i.code)+' '+boxBrand(boxBase(i.code))).includes(q))return false;seen.add(k);return true;});
+    if(!items.length)return;
+    html+=`<div class="cat-h">${cat} · ${items.length}</div><div class="cat-grid">`+items.map(i=>{
+      const bx=/^BX/i.test(i.code),cb=bx?catBox(i.code):null,sp=cb&&cb.spec,code=bx?boxBase(i.code):i.code;
+      const dim=sp?(sp.dims&&sp.dims!=='—'?sp.dims:'Blank '+sp.blank):'';
+      return `<div class="cat-card" onclick="openBoxCard('${jsArg(i.code)}')">
+        <div class="cat-th" data-ph="${cb&&CATALOG_URL?'load':'off'}"><span class="cat-ic">${CAT_ICON[cat.replace(/ /g,'_')]||'📦'}</span>${cb?`<img data-cat="${poEsc(code)}|A" alt="">`:''}</div>
+        <div class="cat-code">${poEsc(code)}${nickHtml(i.code)}</div><div class="cat-nm">${poEsc(bx?cleanName(i.name):i.name)}</div>${dim?`<div class="cat-dim">${poEsc(dim)} in</div>`:''}</div>`;}).join('')+'</div>';});
+  return html||`<div class="br-note">Nothing matches "${poEsc(catState.q)}".</div>`;
 }
-function renderBoxRoomSection(sectionNum){
-  const tiers=AREAS['BOX ROOM'].sections[sectionNum];
-  return `<div class="boxroom-section">
-    <div class="boxroom-section-title">SECTION ${sectionNum}</div>
-    ${[3,2,1].map(t=>{
-      const positions=tiers[t]||[];
-      return `<div class="boxroom-tier-row">
-        <div class="boxroom-tier-label">T${t}</div>
-        <div class="boxroom-positions" style="grid-template-columns:repeat(${positions.length},minmax(0,1fr))">
-          ${positions.map(p=>renderBoxRoomSlot(sectionNum,t,p)).join('')}
-        </div>
-      </div>`;
-    }).join('')}
-  </div>`;
+function renderCatalog(){
+  const el=document.getElementById('cat-body');if(!el)return;
+  const cats=CAT_ORDER.filter(c=>ITEMS.some(i=>i.cat===c));
+  el.innerHTML=`<div class="br-tools"><input class="br-q" placeholder="Search code, name, floor name or customer (B25, Pucks, Five Guys…)" value="${poEsc(catState.q)}" oninput="catSet('q',this.value)" autocomplete="off">${CATALOG_URL?`<button class="br-chip" onclick="catRefresh(true).then(renderCatalog)">⟳ Photos</button>`:''}</div>
+    <div class="cat-chips"><button class="br-chip${!catState.cat?' on':''}" onclick="catSet('cat','')">All</button>${cats.map(c=>`<button class="br-chip${catState.cat===c?' on':''}" onclick="catSet('cat','${c}')">${c.charAt(0)+c.slice(1).toLowerCase()}</button>`).join('')}</div>
+    ${CATALOG_URL?'':'<div class="br-note">Photos are not connected yet. Codes, floor names and box sizes are already here.</div>'}
+    <div id="cat-list">${catListHtml()}</div>`;
+  catFill(el);
 }
-function renderBoxRoomSlot(sec,tier,pos){
-  const id=locId('BOX ROOM',sec,tier,pos);
-  const occ=inventory[id];
-  if(!occ||!occ.item)return `<div class="boxroom-slot boxroom-empty">empty</div>`;
-  const cls=boxRoomConsumptionClass(occ.item);
-  const itemDef=ITEMS.find(i=>i.code===occ.item);
-  const desc=itemDef?itemDef.name:'(unknown)';
-  return `<div class="boxroom-slot boxroom-${cls}">
-    <div class="boxroom-slot-code">${occ.item}</div>
-    <div class="boxroom-slot-desc">${desc}</div>
-    <div class="boxroom-slot-qty">Qty ${(occ.qty||0).toLocaleString()}</div>
-    ${occExtraCount(occ)?`<div class="boxroom-slot-desc" style="font-weight:bold">+ ${occ.extras.map(e=>e.item+' ('+e.qty+')').join(', ')}</div>`:''}
-  </div>`;
+
+/* Printed map: one landscape letter page per side, the floor, and an index by code. Photos print when they are on this device. */
+const BRP_CSS=`.brp{width:1056px;height:816px;box-sizing:border-box;padding:22px 26px;background:#fff;font-family:Arial,sans-serif;color:#111;display:flex;flex-direction:column}
+.brp-h{display:flex;justify-content:space-between;align-items:baseline}.brp-h h1{margin:0;font-size:24px}.brp-h span{font-size:12px;color:#555}
+.brp-s{font-size:12px;color:#555;margin:2px 0 10px}.brp .br-wall{flex:1;min-width:0;width:100%}.brp .br-sec{flex:var(--c) 1 0;width:auto!important}
+.brp .br-h{min-height:0}.brp .br-h .n{font-size:10px}.brp .br-h img{opacity:1}.brp .br-floor{flex:1;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);min-width:0}.brp .br-floor .br-h{height:auto}
+.brp-ix{columns:3;column-gap:22px;font-size:11.5px}.brp-ix div{break-inside:avoid;padding:3px 0;border-bottom:1px solid #ddd}.brp-ix b{font-size:12.5px}.brp-ix i{color:#0f6e56;font-style:normal;font-weight:700}`;
+function brPrintPages(){
+  const d=new Date().toLocaleDateString('en-US'),hdr=(t,s)=>`<div class="brp-h"><h1>${t}</h1><span>Printed ${d} · Procurement · Inventory Control</span></div><div class="brp-s">${s}</div>`;
+  const opts={thumbs:!!CATALOG_URL,print:true,colW:130};
+  const legend='Seen from the front. Each spot: FRONT on top, BACK below (grey). Number = boxes at last count. +A / +B / +F = also on Side A / Side B / Floor.';
+  const where=brWhere(),lines=Object.keys(where).sort().map(b=>{const L=brLocsOf(b);
+    return `<div><b>${poEsc(b)}</b> ${boxNick(b)?`<i>${poEsc(boxNick(b))}</i>`:''} · ${L.reduce((s,l)=>s+l.qty,0).toLocaleString()}<br>${L.map(l=>poEsc(l.area==='BOX ROOM FLOOR'?'Floor F'+l.pos:brSideOf(l)+'·S'+l.sec+'·L'+l.tier+'·P'+l.pos)).join(', ')}</div>`;}).join('');
+  return `<style>${BRP_CSS}</style>
+    <section class="brp">${hdr('Box room · Side A',legend)}${brWallHtml('A',opts)}</section>
+    <section class="brp">${hdr('Box room · Side B',legend)}${brWallHtml('B',opts)}</section>
+    <section class="brp">${hdr('Box room · Floor','Seen from above. Number = boxes at last count.')}${brFloorHtml(opts)}</section>
+    <section class="brp">${hdr('Box room · Index by code','Where each box is. A / B = side, S = section, L = level, P = position (odd = front, even = back), F = floor spot.')}<div class="brp-ix">${lines||'Box room is empty.'}</div></section>`;
 }
 const LIB_SRI={'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js':'sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js':'sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA=='};
 function loadScriptOnce(src,test){
@@ -6081,24 +6305,24 @@ function loadScriptOnce(src,test){
     document.head.appendChild(sc);
   });
 }
-/* Builds a real PDF (one letter page per side) — opens the same on iPhone, iPad, PC, email, Teams, WhatsApp. */
+/* Builds a real PDF (landscape letter: Side A, Side B, Floor, index) — opens the same on iPhone, iPad, PC, email, Teams, WhatsApp. */
 async function buildBoxRoomPDF(){
   await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>!!window.html2canvas);
   await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>!!(window.jspdf&&window.jspdf.jsPDF));
   const host=document.createElement('div');
-  host.style.cssText='position:fixed;left:-10000px;top:0;width:816px;background:#fff;';
-  host.innerHTML=renderBoxRoomMap();
+  host.style.cssText='position:fixed;left:-10000px;top:0;width:1056px;background:#fff;';
+  host.innerHTML=brPrintPages();
   document.body.appendChild(host);
   try{
-    const pdf=new window.jspdf.jsPDF({orientation:'p',unit:'pt',format:'letter'});
-    const pages=host.querySelectorAll('.boxroom-page');
+    // photos already on this device go on the sheet; missing ones are left out
+    const imgs=[...host.querySelectorAll('img[data-cat]')];
+    await Promise.all(imgs.map(im=>{const [c,f]=im.dataset.cat.split('|');return catImg(c,f).then(r=>{if(r.st==='ok'){im.src=r.url;return im.decode?im.decode().catch(()=>{}):null;}im.remove();});}));
+    const pdf=new window.jspdf.jsPDF({orientation:'l',unit:'pt',format:'letter'});
+    const pages=host.querySelectorAll('.brp');
     for(let i=0;i<pages.length;i++){
-      const pg=pages[i];pg.style.margin='0';pg.style.minHeight='0';
-      const c=await window.html2canvas(pg,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
-      const W=612,H=792;let w=W,h=c.height*W/c.width;
-      if(h>H){h=H;w=c.width*H/c.height;}
-      if(i)pdf.addPage('letter','p');
-      pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',(W-w)/2,0,w,h);
+      const c=await window.html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+      if(i)pdf.addPage('letter','l');
+      pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,792,612);
     }
     return pdf.output('blob');
   }finally{host.remove();}
@@ -6270,7 +6494,7 @@ function poVendorOfBase(base){const ls=((loadYooz()||{}).lines||[]).filter(l=>re
 /* a PO that was due and nobody knows if it came → "🙈 Dismiss": it leaves "still waiting" and the Next POs alerts until someone marks it arrived or cancelled. Shared like the marks (key DIS|PO, kept 21 days). */
 function reoDeleted(){const o=new Set();Object.values(loadReoMarks()).forEach(m=>{if(m&&m.deleted&&m.po)o.add(String(m.po).toUpperCase());});return o;}
 async function poDeleteWms(gkey){const g=poGroups(true).concat(poGroups()).find(x=>x.key===gkey);if(!g){poDeleteManual(gkey);return;}   // not in Yooz (typed by hand) → delete its report
-  const p=prompt('PIN to DELETE '+g.po+' ('+g.vendor+') from the WMS:','');if(p==null)return;if(p!==getPin()){showToast('Wrong PIN','error');return;}
+  if(!await pinAsk('Delete '+g.po,g.vendor+' · removes it from the WMS'))return;
   if(!confirm('Delete '+g.po+' from the WMS?\n\nIt disappears from Receiving and Next POs on every device (its "created" marks too). Yooz / the tracker are not changed. It can be restored for 21 days (Receiving → Earlier POs).'))return;
   const m=loadReoMarks(),P=String(g.po).toUpperCase(),list=[];
   Object.entries(m).forEach(([k,x])=>{if(x&&x.base&&((g.mkeys||[]).includes(k)||(x.po&&String(x.po).toUpperCase()===P&&!/^PO TO ASSIGN/.test(P))))list.push({key:k,mark:null});});
@@ -6939,7 +7163,7 @@ function poDeleteManual0(base){base=baseKeyOf(base);let ds=deliveriesFor(base);
     <div class="modal-loc">${poEsc(r0.vendor)} · ${currentPlant} · typed by hand (not in Yooz)</div>
     <div class="po-hint">Its receiving report${ds.length>1?'s ('+ds.length+' deliveries)':''} disappear on every device, and its BOL PDF is removed from SharePoint (if this device uploaded it).</div>
     <label>PIN</label>
-    <input type="text" id="po-del-pin" inputmode="numeric" style="-webkit-text-security:disc;font-size:20px;letter-spacing:6px" autocomplete="off" placeholder="PIN" onkeydown="if(event.key==='Enter')poDeleteManualGo()">
+    <input type="text" id="po-del-pin" readonly data-pinpad="Delete PO" style="-webkit-text-security:disc;font-size:20px;letter-spacing:6px" autocomplete="off" placeholder="Tap to enter PIN" onkeydown="if(event.key==='Enter')poDeleteManualGo()">
     <div class="po-hint" id="po-del-err" style="display:none;color:var(--danger)"></div>
     <div class="modal-actions"><button class="btn-primary" style="background:var(--danger)" onclick="poDeleteManualGo()">🗑 Delete</button><button class="btn-cancel" onclick="openPoReport('${poEsc(r0.key)}')">Cancel</button></div>`;
   document.getElementById('po-overlay').classList.remove('hidden');
@@ -6964,8 +7188,8 @@ function poDeleteManualGo(){const base=window._poDel;const pin=(document.getElem
   if(RECEIVING_FLOW_URL)Promise.all(up.map(t=>poUpload(t))).then(()=>{if(currentView==='po')renderPoView(true);}).catch(e=>poUpErr(e));}
 function poIsManualKey(key){try{const b=baseKeyOf(key);if(poGroups(true).concat(poGroups()).some(g=>g.key===b))return false;
   return !!poGetR(key);}catch(e){return false;}}   // not in Yooz = typed by hand (even if 'Ordered' was typed on its lines)
-function poClearReceipt(key){const r=allReceipts()[key];if(!r)return;
-  const p=prompt('PIN to put '+r.po+' back to "To check":','');if(p==null)return;if(p!==getPin()){showToast('Wrong PIN','error');return;}
+async function poClearReceipt(key){const r=allReceipts()[key];if(!r)return;
+  if(!await pinAsk('Back to "To check"',r.po+' · '+r.vendor))return;
   if(!confirm('Put '+r.po+' ('+r.vendor+') back to "To check"?\n\nThis receiving report is removed on every device. You can check the truck again.'))return;
   const t={key,po:r.po,vendor:r.vendor,due:r.due,plant:r.plant||currentPlant,ts:new Date().toISOString(),by:(localStorage.getItem('wms_receiver_name')||''),notes:'',notArrived:false,cleared:true,lines:[]};
   const all=loadReceipts();all[key]=t;saveReceipts(all);bolRemoveSP(r);
@@ -7230,7 +7454,7 @@ function poRowHtml(l,i,p0){
   const inp=(kind,v,ph)=>`<input type="text" class="po-cnt po-${kind}" id="po-${kind}-${i}" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off" placeholder="${ph}" value="${v!=null?v:''}" oninput="this.classList.remove('po-missing');poUpdDiff(${i})">`;
   const bef=_poForm.before[l.code];
   const item=l.extra?`<div style="position:relative"><input type="text" class="po-xcode" id="po-code-${i}" placeholder="Item code…" name="wms-item-${i}" value="${poEsc(l.code||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="_poForm.lines[${i}].code=this.value.trim().toUpperCase();poXSearch(${i},this.value)" onfocus="poXSearch(${i},this.value)" onblur="setTimeout(()=>poXHide(${i}),250)"><div class="po-xsug" id="po-xs-${i}" style="display:none"></div></div><span class="po-nm" id="po-xn-${i}">${l.code&&ITEMS.find(x=>x.code===l.code)?poEsc(ITEMS.find(x=>x.code===l.code).name)+' · ':''}Not on the PO <button type="button" class="po-xdel" title="Remove this extra line" onclick="poDelExtra(${i})">✕ Remove</button></span>`
-    :`<span class="po-code">${poEsc(l.code)}</span><span class="po-nm">${poEsc(it?it.name:l.desc)}</span>`;
+    :`<span class="po-code">${poEsc(l.code)}</span>${/^BX/i.test(l.code||'')?nickHtml(l.code):''}<span class="po-nm">${poEsc(it?(/^BX/i.test(l.code)?cleanName(it.name):it.name):l.desc)}</span>${/^BX/i.test(l.code||'')?`<button type="button" class="po-see" onclick="openBoxCard('${jsArg(l.code)}',{rcv:1})">See box</button>`:''}`;
   return `<tr${l.extra?' class="po-extra"':''}><td>${item}</td>
     <td data-l="Ordered">${l.extra?`<input type="text" class="po-cnt po-ord" id="po-ord-${i}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Ordered?" value="${l.ordX!=null?l.ordX:''}" oninput="poUpdDiff(${i})" title="If it IS on the PO, type what was ordered (optional)">`:`<b>${l.ordered!=null?l.ordered.toLocaleString():'—'}</b>`}${pu&&l.ordered!=null?`<span class="po-bef" style="color:var(--accent)">= ${poPalletsTxt(l.code,l.ordered)}</span>`:''}${bef?`<span class="po-bef">already rec. ${bef.toLocaleString()}</span>`:''}</td>
     <td data-l="BOL">${inp('bol',p0.bol,'BOL')}</td>
@@ -8172,7 +8396,7 @@ function spClearAsk(kind){
   const units=ids.reduce((a,id)=>a+occTotalQty(inventory[id]),0);
   const where=_spCtx.sec?`${_spCtx.area} · Section ${_spCtx.sec}`:_spCtx.area;
   box.innerHTML=`<div class="sp-clear-msg">⚠ This empties ${ids.length} position(s) · ${units.toLocaleString()} units in ${where}. Enter your PIN to confirm.</div>
-    <input type="password" class="sp-clear-pin" id="sp-clear-pin" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" maxlength="8" placeholder="PIN" onkeydown="if(event.key==='Enter')spClearConfirm('${kind}')">
+    <input type="password" class="sp-clear-pin" id="sp-clear-pin" readonly data-pinpad="Clear section" autocomplete="off" maxlength="8" placeholder="Tap for PIN" onkeydown="if(event.key==='Enter')spClearConfirm('${kind}')">
     <button class="sp-clear-ok" onclick="spClearConfirm('${kind}')">Clear</button>
     <button class="sp-clear-no" onclick="spClearCancel('${kind}')">Cancel</button>`;
   setTimeout(()=>{const i=document.getElementById('sp-clear-pin');if(i){i.focus();setTimeout(()=>i.scrollIntoView({block:'center',behavior:'smooth'}),120);}},60);
@@ -8257,7 +8481,7 @@ function jumpToMapLoc(locId_,areaName){
 function openIlocPanel(code){
   const item=ITEMS.find(i=>i.code===code);
   if(!item)return;
-  document.getElementById('iloc-title').textContent=code+' — '+(item.name||'');
+  document.getElementById('iloc-title').textContent=code+' — '+(item.name||'')+(boxNick(code)?' · '+boxNick(code):'');
   document.getElementById('iloc-sub').textContent=item.cat;
 
   const locs=[];
@@ -8279,6 +8503,7 @@ function openIlocPanel(code){
       </div>`;
     });
   }
+  if(/^BX/i.test(code))html=`<button class="iloc-map-btn" style="margin:0 0 10px;padding:8px 12px" onclick="closeIlocPanel();openBoxCard('${jsArg(code)}')">📷 See the box (photo, dieline, sizes)</button>`+html;
   document.getElementById('iloc-body').innerHTML=html;
   document.getElementById('iloc-overlay').classList.remove('hidden');
 }
@@ -8552,7 +8777,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.08b';
+const APP_VERSION='2026.12.10c';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
@@ -8590,6 +8815,13 @@ try{toggleActions(localStorage.getItem('wms_actions_open')==='1');}catch(e){}
     applyPlant(rp);setView('po');
     document.getElementById('ps-icon').textContent='🚚';document.getElementById('ps-tool').textContent='· Receiving';
     document.title='Schweid & Sons · Receiving '+rp;
+    return;
+  }
+  const bm=(qs.get('boxroom')||'').toUpperCase(),cm=(qs.get('catalog')||'').toUpperCase();
+  if(bm==='NJ'||cm==='NJ'){                           // Box Room Map / Catalog straight from the start screen, without entering the inventory
+    TOOL_ONLY=true;document.body.classList.add('rcv-only');   // live inventory stays on (the map must show the last count)
+    applyPlant('NJ');
+    if(bm){openBoxRoomMap();document.title='Schweid & Sons · Box Room NJ';}else{openCatalog();document.title='Schweid & Sons · Catalog NJ';}
     return;
   }
   const pi=(qs.get('planimport')||'').toUpperCase();
