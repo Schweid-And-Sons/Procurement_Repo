@@ -854,6 +854,8 @@
 
   /* sheets & dialogs — */
   .modal-overlay,.sec-panel-overlay,.iloc-overlay{background:rgba(0,0,0,.28)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+  /* Box Room / Catalog opened from the home screen: a page of their own, the inventory behind is not shown */
+  body.tool-page #boxroom-overlay,body.tool-page #cat-overlay{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
   .modal,.ro-modal,.pin-modal,.sec-panel,.iloc-box,.custom-item-modal{
     background:var(--glass-strong)!important;-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
     border:.5px solid var(--glass-edge)!important;border-radius:24px!important;box-shadow:var(--shadow-lg)!important;}
@@ -8799,7 +8801,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.11b';
+const APP_VERSION='2026.12.11d';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
@@ -8841,7 +8843,7 @@ try{toggleActions(localStorage.getItem('wms_actions_open')==='1');}catch(e){}
   }
   const bm=(qs.get('boxroom')||'').toUpperCase(),cm=(qs.get('catalog')||'').toUpperCase();
   if(bm==='NJ'||cm==='NJ'){                           // Box Room Map / Catalog straight from the start screen, without entering the inventory
-    TOOL_ONLY=true;document.body.classList.add('rcv-only');   // live inventory stays on (the map must show the last count)
+    TOOL_ONLY=true;document.body.classList.add('rcv-only','tool-page');   // live inventory stays on (the map must show the last count)
     applyPlant('NJ');
     if(bm){openBoxRoomMap();document.title='Schweid & Sons · Box Room NJ';}else{openCatalog();document.title='Schweid & Sons · Catalog NJ';}
     return;
