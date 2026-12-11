@@ -539,7 +539,7 @@
   .pin-dot.error{background:var(--danger);border-color:var(--danger);}
   .pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
   .pin-key{padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:all .15s;}
-  .pin-key:hover{border-color:var(--accent);color:var(--accent);}
+  @media (hover:hover){.pin-key:hover{border-color:var(--accent);color:var(--accent);}}
   .pin-key:active{transform:scale(.95);}
   .pin-key.del{font-size:13px;color:var(--text3);}
   .pin-key.wide{grid-column:span 3;font-size:11px;padding:10px;color:var(--text3);font-weight:400;}
@@ -1655,14 +1655,14 @@ try{
 
 <div class="modal-overlay hidden" id="cat-overlay">
   <div class="boxroom-modal-box cat-box">
-    <div class="boxroom-toolbar"><span class="cat-ttl">📚 Catalog · NJ</span><span style="flex:1"></span><button class="btn-cancel" onclick="closeCatalog()">Close</button></div>
+    <div class="boxroom-toolbar"><span class="cat-ttl">📚 Catalog · NJ</span><span style="flex:1"></span><button class="btn-cancel" id="cat-close" onclick="closeCatalog()">Close</button></div>
     <div id="cat-body"></div>
   </div>
 </div>
 <div class="modal-overlay hidden" id="boxroom-overlay" onclick="closeBoxRoomMap(event)">
   <div class="boxroom-modal-box" onclick="event.stopPropagation()">
     <div class="boxroom-toolbar">
-      <button class="btn-cancel" onclick="closeBoxRoomMap()">Close</button>
+      <button class="btn-cancel" id="br-close" onclick="closeBoxRoomMap()">Close</button>
       <button class="sync-btn" onclick="shareBoxRoomMap()" title="iPad / phone: share the PDF (WhatsApp, Teams, mail, print…). PC: the PDF is downloaded">↗ Share PDF</button>
     </div>
     <div id="boxroom-printable"></div>
@@ -1980,7 +1980,8 @@ function pinAsk(title,sub){return new Promise(res=>{
   const check=()=>{if(buf===String(getPin()))return done(true);
     ov.querySelector('.pin-error-msg').textContent='Wrong PIN';ov.querySelectorAll('.pin-dot').forEach(d=>d.classList.add('error'));setTimeout(()=>{buf='';dots();},650);};
   const kd=e=>{if(e.key>='0'&&e.key<='9')press(e.key);else if(e.key==='Backspace')press('del');else if(e.key==='Enter')press('ok');else if(e.key==='Escape')press('x');else return;e.preventDefault();e.stopPropagation();};
-  ov.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k);else if(e.target===ov)done(null);});
+  ov.querySelector('.pin-modal').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k);});   // keys (the card stops propagation)
+  ov.addEventListener('click',e=>{if(e.target===ov)done(null);});
   document.addEventListener('keydown',kd,true);document.body.appendChild(ov);
 });}
 // PIN fields (inputs marked data-pinpad) open the keypad; a right PIN fills the field and runs its Enter action
@@ -3435,20 +3436,22 @@ async function reoReadSharedFor(P){if(!PLAN_READ_URL)return;
     if(k==='reocfg'&&Array.isArray(o.days))localStorage.setItem('wms_reocfg_'+P,JSON.stringify(o));
     if(k==='reomarks'&&o.marks)localStorage.setItem('wms_reomarks_'+P,JSON.stringify(q.length?reoApplyOps(o.marks,q):o.marks));
     if(k==='subs'&&Array.isArray(o.rows))localStorage.setItem('wms_subs_'+P,JSON.stringify(o));});}
-async function startPrefetch(force){   // at most every 30 min PER DEVICE (kept across page loads: Menu / Receiving reload the page)
+// once-a-day source (lead times) counts as current after 5:00 AM of today
+function dailySlot(){const s=new Date();s.setHours(5,0,0,0);if(new Date()<s)s.setDate(s.getDate()-1);return s;}
+const notToday=o=>!o||!o.loaded||new Date(o.loaded)<dailySlot();
+/* home screen: Yooz (7:45 AM / 9 PM), PO Tracker and planner (changed all day), lead times once a day. Data that changes during the day
+   (Next POs, batch, receiving, counts) is read when its module is opened. Nothing is shown unless something fails. */
+async function startPrefetch(force){
   let last=0;try{last=+localStorage.getItem('wms_pf_at')||0;}catch(e){}
-  if(!force&&Date.now()-Math.max(_pfAt,last)<30*60000)return;_pfAt=Date.now();try{localStorage.setItem('wms_pf_at',String(_pfAt));}catch(e){}const tok=++_pfTok,t0=Date.now();
-  const steps=[['Yooz',()=>yoozAutoRefresh()],['PO Tracker',()=>POTRACK_FLOW_URL?loadPoTrackFromFlow(false):null],['planner',()=>PLANNER_FLOW_URL?loadPlannerFromFlow(false):null],
-    ['lead times',()=>{const l=loadLeadTime();return !l||Date.now()-new Date(l.loaded).getTime()>7*864e5?loadLeadTimeFromFlow(false):null;}]];
-  ['NJ','GA'].forEach(P=>{steps.push([P+' Next POs',()=>reoReadSharedFor(P)]);steps.push([P+' batch',()=>pfBatchToday(P)]);});
-  if(currentPlant){const P=currentPlant;   // the plant already open underneath: its receiving and morning copies too (no switching)
-    steps.push([P+' receiving',()=>currentPlant===P?syncReceiptsFromSP(false):null]);
-    steps.push([P+' morning copies',()=>currentPlant===P&&(cntHistOld()||!((loadCntHist()||{}).days||{})[ymd(new Date())])&&!cntFetch.busy?loadCntHistFromFlow():null]);}
-  let n=0;const bad=[],run=new Set();
-  const show=()=>{if(tok===_pfTok)refreshChip(`⟳ Updating all areas ${n}/${steps.length} · <i>${[...run].slice(0,2).join(', ')}</i>`);};
-  await Promise.all(steps.map(async([name,f])=>{if(tok!==_pfTok)return;run.add(name);show();try{await Promise.resolve(f());}catch(e){bad.push(name);}run.delete(name);n++;show();}));
-  if(tok!==_pfTok){const c=document.getElementById('rf-chip');if(c)c.remove();return;}
-  refreshChip(bad.length?`⚠ All areas updated · ${Math.round((Date.now()-t0)/1000)} s · <i>not reached: ${bad.join(', ')}</i>`:`✓ All areas up to date · ${Math.round((Date.now()-t0)/1000)} s`,true);
+  if(!force&&Date.now()-Math.max(_pfAt,last)<30*60000)return;_pfAt=Date.now();try{localStorage.setItem('wms_pf_at',String(_pfAt));}catch(e){}const tok=++_pfTok;
+  const steps=[['Yooz',()=>yoozAutoRefresh()],
+    ['PO Tracker',()=>POTRACK_FLOW_URL?loadPoTrackFromFlow(false):null],   // edited all day by Procurement: every time (30 min gate)
+    ['planner',()=>PLANNER_FLOW_URL?loadPlannerFromFlow(false):null],
+    ['lead times',()=>force||notToday(loadLeadTime())?loadLeadTimeFromFlow(false):null]];
+  const bad=[];
+  await Promise.all(steps.map(async([name,f])=>{if(tok!==_pfTok)return;try{await Promise.resolve(f());}catch(e){bad.push(name);}}));
+  if(tok!==_pfTok)return;
+  if(bad.length)refreshChip(`⚠ Not reached: ${bad.join(', ')} · tap ⟳ in that module to retry`,true);
   if(!document.getElementById('plant-overlay').classList.contains('hidden'))plantSums();}
 /* today's batch sheets of a plant, only for the BATCH card's "Today: NJ n · GA n" (batch.html keeps its own data) */
 async function pfBatchToday(P){if(!PLAN_READ_URL)return;const d=ymd(new Date()),z=ymd(new Date(Date.now()+864e5));
@@ -3962,7 +3965,7 @@ async function loadLeadTimeFromFlow(manual){
     const res=await fetch(LEADTIME_FLOW_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
     if(!res.ok)throw new Error('HTTP '+res.status);
     const b=await res.json();const st=b&&b.status&&b.status.state;
-    if(st!=='SUCCEEDED')throw new Error(st==='PENDING'||st==='RUNNING'?'Databricks is starting up — tap ⟳ in a minute':(b&&b.status&&b.status.error&&b.status.error.message)||'no data');
+    if(st?st!=='SUCCEEDED':!(b&&b.manifest&&b.result))throw new Error(st==='PENDING'||st==='RUNNING'?'Databricks is starting up — tap ⟳ in a minute':(b&&b.status&&b.status.error&&b.status.error.message)||'no data');
     const cols=b.manifest.schema.columns.map(c=>c.name);
     const rows=((b.result&&b.result.data_array)||[]).map(a=>{const o={};cols.forEach((c,i)=>o[c]=a[i]);return o;})
       .filter(r=>r.code&&r.plant).map(r=>({code:String(r.code).toUpperCase(),plant:r.plant,vendor:String(r.vendor||''),descr:String(r.descr||''),
@@ -4212,7 +4215,7 @@ const BOX_BRAND={BX1000:'Schweid & Sons',BX1003:"Rancher's Select",BX1050:'Schwe
   BX3150:"US Foods · Cattleman's",BX3200:'US Foods · Harvest Value',BX3300:'US Foods · Stock Yards',BX5LBS:'Schweid & Sons',BXFSSPLAIN:'Schweid & Sons',
   BX6550:'Prairie Creek',BX7500:'Five Guys (FGE)',BX7600:'Five Guys (FGE)',BX7800:'Schweid & Sons',BX7900:'Schweid & Sons',BX8200:"Rancher's Select"};
 const boxBrand=b=>BOX_BRAND[String(b||'').toUpperCase().replace(/-\d+$/,'').replace(/PCA$/,'')]||'';
-/* Box floor names and box catalog. Floor names come from catalog.json in SharePoint (Box Catalog); this built-in list is used until it loads. */
+/* Box floor names and box catalog. Floor names come from catalog.json in SharePoint (Catalog); this built-in list is used until it loads. */
 const BOX_NICK_DEFAULT={BX1000:'B1',BX1003:'R/S 10 lbs',BX1025:'B1 Plain',BX1050:'B1 IQF',BX1075:'B1 IQF Plain',BX1100:'B25',BX1200:'CAB',BX1300:'Loaf',
   BX1350:'20 lbs IQF',BX1400:'B1 Large',BX1850:'Retail',BX1875:'Bricks',BX1900:'4 Trays Retail',BX2003:'R/S 20 lbs',BX2050:'B8',BX2075:'Colony Lane',BX2300:'20 lbs',
   BX3000:"Cattleman's",BX3050:'Cattleman IQF',BX3100:"Cattleman's 20 lbs",BX3125:'Loaf Plain',BX3150:'Bulk',BX3200:'Harvest',BX3300:'Stockyard',BX5LBS:'Sample 5 lbs',
@@ -4222,7 +4225,7 @@ function boxBase(code){let c=String(code||'').toUpperCase().trim().replace(/-\d+
 const CATALOG_URL='';                       // flow WMS_Catalog_Get (service account). Empty = no photos; everything else works.
 const CAT_KEY='wms_catalog',CAT_DAYS=7;
 function catData(){try{const d=JSON.parse(localStorage.getItem(CAT_KEY)||'null');return d&&d.data?d:null;}catch(e){return null;}}
-function catBox(code){const d=catData(),b=boxBase(code);return d&&Array.isArray(d.data.boxes)?d.data.boxes.find(x=>x.code===b)||null:null;}
+function catBox(code){const d=catData(),b=boxBase(code);if(!d)return null;return (d.data.boxes||[]).find(x=>x.code===b)||(d.data.items||[]).find(x=>x.code===b)||null;}
 function boxNick(code){const c=String(code||'').toUpperCase();if(!/^BX/.test(c))return '';const cb=catBox(c);return (cb&&cb.floor_name)||BOX_NICK_DEFAULT[boxBase(c)]||'';}
 // catalog shows one name per box, without the supplier (Sonic / PCA)
 const cleanName=n=>String(n||'').replace(/\s*\((Sonic|PCA)\)/gi,'').replace(/\s+(Sonic|PCA)\b/gi,'').trim();
@@ -4243,7 +4246,7 @@ async function catRefresh(force){
     const data=JSON.parse(txt);if(!data||!Array.isArray(data.boxes))throw new Error('bad catalog');
     localStorage.setItem(CAT_KEY,JSON.stringify({at:new Date().toISOString(),data}));
     if(force)await catImgClear();
-  }catch(e){if(force)showToast('Box catalog: could not refresh ('+e.message+').','error');}
+  }catch(e){if(force)showToast('Catalog: could not refresh ('+e.message+').','error');}
   finally{_catBusy=false;}
 }
 // photos are cached on the device (IndexedDB) so each one is asked for once a week at most
@@ -4252,10 +4255,16 @@ function catDb(){if(_catDb)return _catDb;_catDb=new Promise((res,rej)=>{try{cons
 async function catIdb(mode,fn){const db=await catDb();return new Promise((res,rej)=>{const tx=db.transaction('img',mode),st=tx.objectStore('img'),q=fn(st);tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error);});}
 async function catImgClear(){try{await catIdb('readwrite',st=>st.clear());}catch(e){}_catMem={};}
 let _catMem={},_catQ=Promise.resolve(),_catRun=0;
-const catImgPath=(code,f)=>(currentPlant==='GA'?'GA':'NJ')+' Box Photos/'+boxBase(code)+'/'+f+'.jpg';
+// SharePoint: Catalog/NJ|GA/<category>/<code>/A.jpg (B = side B, C = dieline)
+const CAT_FOLDER={BOXES:'Boxes',FILM:'Film','PATTY PAPER':'Patty Paper',SLEEVES:'Sleeves',TRAYS:'Trays','LINER BAGS':'Liner Bags',LABELS:'Labels',SEASONINGS:'Seasonings',PACKAGING:'Packaging',PPE:'PPE','TOWER ISLE':'Tower Isle',MISC:'Misc'};
+function catFolder(code){const b=boxBase(code);if(/^BX/.test(b))return 'Boxes';
+  const it=ITEMS.find(i=>i.code===code)||ITEMS.find(i=>boxBase(i.code)===b);return CAT_FOLDER[(it&&it.cat)||'MISC']||'Misc';}
+const catImgPath=(code,f)=>(currentPlant==='GA'?'GA':'NJ')+'/'+catFolder(code)+'/'+boxBase(code)+'/'+f+'.jpg';
 async function catImg(code,f){
   if(!CATALOG_URL)return {st:'off'};
   const path=catImgPath(code,f);if(_catMem[path])return _catMem[path];
+  {const e=catBox(code),pl=currentPlant==='GA'?'GA':'NJ';   // catalog.json says which photos exist: no call for the missing ones
+    if(e&&e.photos&&Array.isArray(e.photos[pl])&&!e.photos[pl].includes(f))return _catMem[path]={st:'none'};}
   let c=null;try{c=await catIdb('readonly',st=>st.get(path));}catch(e){}
   const fresh=c&&Date.now()-c.at<(c.url?CAT_DAYS:1)*864e5;
   if(fresh)return _catMem[path]=c.url?{st:'ok',url:c.url}:{st:'none'};
@@ -5183,7 +5192,7 @@ async function bgRefreshAll(first){
     await Promise.all([step(()=>syncReceiptsFromSP(false)),
       step(()=>(cntHistOld()||!((loadCntHist()||{}).days||{})[ymd(new Date())])&&!cntFetch.busy&&Date.now()-(cntFetch.tried||0)>10*60000?loadCntHistFromFlow():null),
       step(()=>reoQueue().length?reoFlushMarks():null),
-      step(()=>Date.now()-last>30*60000?Promise.all([yoozAutoRefresh(),plannerAutoRefresh(),potAutoRefresh(),reoReadShared()]):null)]);
+      step(()=>Promise.all([yoozAutoRefresh(),plannerAutoRefresh(),potAutoRefresh(),Date.now()-(window._subsAt||0)>3600e3?(window._subsAt=Date.now(),reoReadShared()):null]))]);
     try{renderLiveBar();}catch(e){}try{chkCompute();}catch(e){}return;}
   const step=async f=>{try{await Promise.resolve(f());}catch(e){}};
   await step(()=>yoozAutoRefresh());await step(()=>plannerAutoRefresh());await step(()=>potAutoRefresh());
@@ -6109,7 +6118,7 @@ function renderSleevesNeeded(summary){
 
 /* BOX ROOM MAP — search a box, see which side it is on, then the wall seen from the front.
    Racks are two deep: positions go left to right in pairs, odd = front, even = back (1 left front, 2 left back, 3 right front, 4 right back). */
-const BR_SIDES={A:{label:'Side A',secs:[1,2,3,4]},B:{label:'Side B',secs:[7,6,5]}};
+const BR_SIDES={A:{label:'Side A',secs:[1,2,3,4]},B:{label:'Side B',secs:[5,6,7]}};
 let brState={side:'A',sel:null,q:''};
 const BOXROOM_CSS=`
 .br-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
@@ -6143,8 +6152,8 @@ const BOXROOM_CSS=`
 .br-h img{position:absolute;left:4px;top:14px;width:calc(100% - 8px);height:calc(100% - 50px);object-fit:contain;opacity:0}
 .br-h img.on{opacity:1}
 .br-h .c{font-weight:800;font-size:13px;line-height:1.1;position:relative}
-.br-h .n{font-size:10.5px;color:#444;line-height:1.15;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:30px}
-.br-h .q{position:absolute;right:3px;bottom:3px;background:#111;color:#fff;border-radius:5px;font-weight:800;font-size:13px;padding:1px 5px;min-width:16px;text-align:center}
+.br-h .n{font-size:10.5px;color:#444;line-height:1.15;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br-h .q{position:absolute;left:3px;top:3px;background:#111;color:#fff;border-radius:5px;font-weight:800;font-size:13px;padding:1px 5px;min-width:16px;text-align:center}
 .br-h .x{font-size:9.5px;color:#333;font-weight:600;position:relative}
 .has-sel .br-h:not(.hit):not(.empty){opacity:.28}
 .br-h.hit{outline:3px solid #16a34a;outline-offset:-1px;background:#e8f7ee}
@@ -6153,6 +6162,18 @@ const BOXROOM_CSS=`
 .br-floor .br-h{height:118px}
 .br-floor .f{position:absolute;top:2px;left:5px;font-size:10px;font-weight:700;color:#666}
 .br-note{font-size:12px;color:var(--text2);margin:8px 2px}
+#boxroom-overlay .br-wall,#boxroom-overlay .br-floor{color:#1e293b}
+#boxroom-overlay .br-sh{background:#334155}
+#boxroom-overlay .br-lv .l span{background:#334155}
+#boxroom-overlay .br-row{border-left-color:#94a3b8;border-right-color:#94a3b8;border-bottom-color:#b45309;background:#f8fafc}
+#boxroom-overlay .br-h{border-color:#cbd5e1}
+#boxroom-overlay .br-h.back{background:#eef2f7}
+#boxroom-overlay .br-h.empty{border-color:#cbd5e1;background:transparent;color:#94a3b8}
+#boxroom-overlay .br-h .t,#boxroom-overlay .br-floor .f{color:#64748b}
+#boxroom-overlay .br-h .n{color:#475569}
+#boxroom-overlay .br-h .q{background:#fef3c7;color:#78350f}
+#boxroom-overlay .br-col.blank{background:repeating-linear-gradient(45deg,#eef2f7 0 6px,#f8fafc 6px 12px)}
+#boxroom-overlay .br-chip.on{background:#334155;border-color:#334155}
 .nick{display:inline-block;font-size:11px;font-weight:700;color:#0f6e56;background:rgba(29,158,117,.12);border-radius:999px;padding:0 7px;margin-left:4px;white-space:nowrap}
 .bc-sh{max-width:560px}
 .bc-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
@@ -6209,7 +6230,7 @@ function brWallHtml(side,opts){
 function brFloorHtml(opts){const where=brWhere(),n=(AREAS['BOX ROOM FLOOR']||{}).slots||20;let h='';
   for(let p=1;p<=n;p++)h+=brHalf(locId('BOX ROOM FLOOR',null,null,p),false,opts,where,'F'+p);
   return `<div class="br-floor${opts.sel?' has-sel':''}">${h}</div>`;}
-function openBoxRoomMap(){brState.sel=null;brState.q='';document.getElementById('boxroom-overlay').classList.remove('hidden');renderBoxRoomMap();catRefresh();}
+function openBoxRoomMap(){brState.sel=null;brState.q='';{const c=document.getElementById('br-close');if(c)c.textContent=TOOL_ONLY?'⌂ Menu':'Close';}document.getElementById('boxroom-overlay').classList.remove('hidden');renderBoxRoomMap();catRefresh();}
 function brShow(code){brState.sel=boxBase(code);brState.q='';const w=brWhere()[brState.sel]||{};
   brState.side=w.A?'A':w.B?'B':w.F?'F':brState.side;document.getElementById('boxroom-overlay').classList.remove('hidden');renderBoxRoomMap();}
 function brGo(code){const co=document.getElementById('cat-overlay');if(co)co.classList.add('hidden');brShow(code);}
@@ -6249,7 +6270,7 @@ function closeBoxRoomMap(e){if(!e||e.target===document.getElementById('boxroom-o
 /* CATALOG — every item with its floor name, photo and (boxes) sizes. NJ only for now: GA photos and possible variants come later. */
 let TOOL_ONLY=false,catState={q:'',cat:''};
 const CAT_ICON={BOXES:'📦',FILM:'🎞',PATTY_PAPER:'🧻',SLEEVES:'🧾',TRAYS:'🍱',LINER_BAGS:'🛍',LABELS:'🏷',SEASONINGS:'🧂',PACKAGING:'📦',PPE:'🧤',TOWER_ISLE:'🗼',MISC:'🔧'};
-function openCatalog(){document.getElementById('cat-overlay').classList.remove('hidden');renderCatalog();catRefresh();}
+function openCatalog(){{const c=document.getElementById('cat-close');if(c)c.textContent=TOOL_ONLY?'⌂ Menu':'Close';}document.getElementById('cat-overlay').classList.remove('hidden');renderCatalog();catRefresh();}
 function closeCatalog(){if(TOOL_ONLY){location.href='index.html?menu=1';return;}document.getElementById('cat-overlay').classList.add('hidden');}
 function catSet(k,v){catState[k]=v;if(k==='q'){const g=document.getElementById('cat-list');if(g){g.innerHTML=catListHtml();catFill(g);}return;}renderCatalog();}
 function catListHtml(){
@@ -6262,7 +6283,7 @@ function catListHtml(){
       if(q&&!normalizeSearch(i.code+' '+i.name+' '+boxNick(i.code)+' '+boxBrand(boxBase(i.code))).includes(q))return false;seen.add(k);return true;});
     if(!items.length)return;
     html+=`<div class="cat-h">${cat} · ${items.length}</div><div class="cat-grid">`+items.map(i=>{
-      const bx=/^BX/i.test(i.code),cb=bx?catBox(i.code):null,sp=cb&&cb.spec,code=bx?boxBase(i.code):i.code;
+      const bx=/^BX/i.test(i.code),cb=catBox(i.code),sp=cb&&cb.spec,code=bx?boxBase(i.code):i.code;
       const dim=sp?(sp.dims&&sp.dims!=='—'?sp.dims:'Blank '+sp.blank):'';
       return `<div class="cat-card" onclick="openBoxCard('${jsArg(i.code)}')">
         <div class="cat-th" data-ph="${cb&&CATALOG_URL?'load':'off'}"><span class="cat-ic">${CAT_ICON[cat.replace(/ /g,'_')]||'📦'}</span>${cb?`<img data-cat="${poEsc(code)}|A" alt="">`:''}</div>
@@ -6394,7 +6415,7 @@ async function loadYoozFromFlow(manual){
     if(!res.ok)throw new Error('HTTP '+res.status);
     const b=await res.json();
     const st=b&&b.status&&b.status.state;
-    if(st!=='SUCCEEDED')throw new Error(st==='PENDING'||st==='RUNNING'?'Databricks is starting up — tap ⟳ Refresh in a minute':(b&&b.status&&b.status.error&&b.status.error.message)||'no data');
+    if(st?st!=='SUCCEEDED':!(b&&b.manifest&&b.result))throw new Error(st==='PENDING'||st==='RUNNING'?'Databricks is starting up — tap ⟳ Refresh in a minute':(b&&b.status&&b.status.error&&b.status.error.message)||'no data');
     const cols=b.manifest.schema.columns.map(c=>c.name);
     const rows=((b.result&&b.result.data_array)||[]).map(a=>{const o={};cols.forEach((c,i)=>o[c]=a[i]);return o;});
     const data={loaded:new Date().toISOString(),file:'Yooz · Databricks',source:'flow',lines:yoozRowsToLines(rows)};
@@ -6404,9 +6425,10 @@ async function loadYoozFromFlow(manual){
   }catch(e){yoozFetch.err=e.message;if(manual)showToast('Could not refresh POs: '+e.message,'error');}
   finally{yoozFetch.busy=false;if(currentView==='po')renderPoView(true);if(currentView==='stats'&&statsSubTab==='reorder')renderStatsView();}
 }
-/* Yooz (Databricks) only gets new data twice a day: ~7–8 AM and ~7–8 PM. */
-function yoozSlot(){const n=new Date(),s=new Date(n);s.setHours(20,0,0,0);   // 8:00 AM / PM
-  if(n<s){s.setHours(8,0,0,0);if(n<s){s.setDate(s.getDate()-1);s.setHours(20,0,0,0);}}return s;}
+/* Yooz copy (WMS_Data) gets new data twice a day: ~8:30 PM and a 7:30 AM safety copy. */
+// Yooz copy in WMS_Data (IT): nightly right after the ~8:30 PM Yooz load, safety copy at 7:30 AM -> read after 9:00 PM / 7:45 AM
+function yoozSlot(){const n=new Date(),s=new Date(n);s.setHours(21,0,0,0);
+  if(n<s){s.setHours(7,45,0,0);if(n<s){s.setDate(s.getDate()-1);s.setHours(21,0,0,0);}}return s;}
 function yoozFresh(d){return !!(d&&d.loaded&&new Date(d.loaded)>=yoozSlot());}
 function yoozAutoRefresh(){
   if(!YOOZ_FLOW_URL)return;
@@ -6907,7 +6929,7 @@ async function syncReceiptsFromSP(force){
   if(currentView==='po'&&document.getElementById('po-overlay').classList.contains('hidden'))renderPoView(true);else renderPoSyncLine();
 }
 /* one button: latest POs from Yooz (Databricks) + latest receiving reports from SharePoint */
-function poRefreshAll(){   // Yooz only if a new Yooz update came out since the last read (8:00 AM / 8:00 PM)
+function poRefreshAll(){   // Yooz only if a new Yooz update came out since the last read (7:45 AM / 9:00 PM)
   if(YOOZ_FLOW_URL&&!yoozFresh(loadYooz()))loadYoozFromFlow(true);
   if(PLANNER_FLOW_URL)loadPlannerFromFlow(true);
   if(POTRACK_FLOW_URL)loadPoTrackFromFlow(false).then(()=>{if(currentView==='po')renderPoView(true);});
@@ -8777,7 +8799,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.10c';
+const APP_VERSION='2026.12.11b';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
@@ -8871,8 +8893,8 @@ try{toggleActions(localStorage.getItem('wms_actions_open')==='1');}catch(e){}
       if(loadLeadTime())send(build(true));                       // 0) right away with what this device already has
       // 1) the FAST sources first, all at the same time: stock, today's plan, receiving days / marks.
       // Yooz POs, the planner and lead times only wait here if this device never had them.
-      const yzOld=!yoozFresh(loadYooz()),   // Yooz: only after its 8 AM / 8 PM update, even with ⟳ Refresh
-        plOld=!!PLANNER_FLOW_URL&&(force||old(loadPlanner(),3600e3)),ltOld=force||old(loadLeadTime(),7*864e5);
+      const yzOld=!yoozFresh(loadYooz()),   // Yooz: only after its 7:45 AM / 9 PM update, even with ⟳ Refresh
+        plOld=!!PLANNER_FLOW_URL&&(force||old(loadPlanner(),3600e3)),ltOld=force||notToday(loadLeadTime());
       const first=[timed('stock',readLive,25000),timed('plan',()=>pullSharedPlan(true),25000,()=>planSync.err),timed('settings',reoReadShared,15000),timed('receiving',()=>syncReceiptsFromSP(true),20000,()=>_spSync.err)];
       if(!loadYooz())first.push(timed('Yooz',()=>loadYoozFromFlow(false),45000,()=>yoozFetch.err));
       if(PLANNER_FLOW_URL&&!loadPlanner())first.push(timed('planner',()=>loadPlannerFromFlow(false),45000));
