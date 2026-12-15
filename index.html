@@ -5234,6 +5234,9 @@ function invCheck(){
 }
 function isoDay(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 
+// planners correct the file mostly early in the morning: look for a newer file every 15 min from 5 to 10 AM, then every hour
+const planMorning=()=>{const h=new Date().getHours();return h>=5&&h<10;};
+const planGap=()=>(planMorning()?15:60)*60000;
 async function planAutoFetch(manual){
   if(!PLAN_FILE_URL||planAuto.busy||RCV_ONLY)return;
   const d=isoToday(),p0=currentPlant,k=p0+'|'+d;
@@ -5242,10 +5245,10 @@ async function planAutoFetch(manual){
     if(planData&&planData.day===d&&(planData.items||[]).length){
       // today's plan is already here — but the planners keep editing the file during the day:
       // look again at most once an hour (only while the Plan screen is open) and reload it if the file changed.
-      if(document.visibilityState!=='visible'||Date.now()-(planAuto.checked[k]||0)<60*60000)return;   // any screen, not only Plan
+      if(document.visibilityState!=='visible'||Date.now()-(planAuto.checked[k]||0)<planGap())return;   // any screen, not only Plan
       recheck=true;
     }
-    if(Date.now()-(planAuto.tried[k]||0)<20*60000)return;
+    if(Date.now()-(planAuto.tried[k]||0)<(planMorning()?10:20)*60000)return;
     try{await pullSharedPlan(true);}catch(e){}                                      // maybe another device loaded it already
     if(planData&&planData.day===d&&(planData.items||[]).length)return;
   }
@@ -5268,7 +5271,7 @@ async function planAutoFetch(manual){
     await sharePlan(wb,f.name);
     addLog('PLAN AUTO',(had?'Updated':'Loaded')+' from SharePoint: '+f.name);
     if(currentView==='plan')render();
-    showToast('📅 '+(had?'The planning file changed — plan updated':'Today\'s plan loaded automatically')+' · '+r.msg.replace('Daily Plan imported: ',''),'success');
+    showToast('📅 '+(had?'Plan updated '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+(r.changes?' · '+r.changes+' change'+(r.changes>1?'s':''):''):'Today\'s plan loaded automatically')+' · '+r.msg.replace('Daily Plan imported: ',''),r.checks?'error':'success');
   }catch(e){if(manual)showToast('Could not get the planning file: '+e.message,'error');}
   finally{planAuto.busy=false;if(currentView==='plan')render();}
 }
@@ -5715,6 +5718,65 @@ function boxesFromSchedule(wb){
   return {sheet,byCode,total,days:[...days],noCode,byLine,lineSeq};
 }
 
+/* what changed between two versions of today's plan: boxes added, removed or with another quantity, and the run order appearing */
+function planDiff(a,b){
+  const m=x=>{const o={};(x.items||[]).forEach(i=>o[i.code]=Math.round(+i.needed||0));return o;};
+  const A=m(a),B=m(b),out=[];
+  Object.keys(B).forEach(c=>{if(!(c in A))out.push(c+' new · '+B[c].toLocaleString());else if(A[c]!==B[c])out.push(c+' '+A[c].toLocaleString()+' → '+B[c].toLocaleString());});
+  Object.keys(A).forEach(c=>{if(!(c in B))out.push(c+' removed (was '+A[c].toLocaleString()+')');});
+  const hadL=a.byLine&&Object.keys(a.byLine).length,hasL=b.byLine&&Object.keys(b.byLine).length;
+  if(!hadL&&hasL)out.push('Run order by line is now in the file');
+  else if(hadL&&hasL&&JSON.stringify(a.lineSeq||null)!==JSON.stringify(b.lineSeq||null))out.push('Run order by line changed');
+  return out;
+}
+/* box code checks on the planning file (Input sheet + "Line N Production" sheets). Nothing is changed in the file: it only warns.
+   1) a box name that goes with another code in most other orders (e.g. "SS B8" with BX1200-1)
+   2) a line sheet that shows another box than the Input sheet for the same order
+   3) the same product with two box codes today
+   4) a product that used another box in the last plans (kept on this device per plant) */
+function planChecks(wb){
+  const out=[];const seenO=new Set();
+  const add=(o)=>{const k=(o.ord||'')+'|'+o.kind;if(seenO.has(k))return;seenO.add(k);out.push(o);};
+  const sheet=wb.SheetNames.find(n=>/^[lI]nput$/.test(n.trim()));if(!sheet)return out;
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[sheet],{header:1,defval:''});
+  const hr=rows.findIndex(r=>r.some(v=>String(v).trim()==='Box Code')&&r.some(v=>String(v).trim()==='Line Priority'));if(hr<0)return out;
+  const H=rows[hr].map(v=>String(v).trim()),col=n=>H.indexOf(n);
+  const cCode=col('Box Code'),cName=col('Boxes'),cLP=col('Line Priority'),cOrd=col('Order #'),cProd=col('Code'),cLine=col('Line');
+  const U=v=>String(v==null?'':v).trim(),N=v=>U(v).toUpperCase().replace(/\s+/g,' ');
+  const inc=(m,a,b)=>{const o=m[a]||(m[a]={});o[b]=(o[b]||0)+1;};
+  const top=o=>Object.entries(o||{}).sort((x,y)=>y[1]-x[1])[0]||null;
+  const nameCode={},today=[],byOrd={};
+  for(let i=hr+1;i<rows.length;i++){const r=rows[i];
+    let code=U(r[cCode]).toUpperCase();if(PLAN_CODE_ALIAS[code])code=PLAN_CODE_ALIAS[code];
+    const name=cName>-1?N(r[cName]):'';if(code&&name)inc(nameCode,name,code);
+    if(U(r[cLP])){const o={ord:cOrd>-1?U(r[cOrd]).replace(/\.0+$/,''):'',prod:cProd>-1?U(r[cProd]).replace(/\.0+$/,''):'',line:cLine>-1?U(r[cLine]):'',code,name,raw:cName>-1?U(r[cName]):''};
+      today.push(o);if(o.ord)byOrd[o.ord+'|'+o.prod.toUpperCase()]=o;}}   // one order can carry several products
+  const who=o=>'Order '+(o.ord||'?')+(o.prod?' · '+o.prod:'')+(o.line?' · '+o.line:'');
+  // 1) name ↔ code
+  today.forEach(o=>{if(!o.code||!o.name)return;const t=top(nameCode[o.name]);if(!t||t[0]===o.code)return;
+    const mine=(nameCode[o.name]||{})[o.code]||0;if(t[1]<2||t[1]<mine*2)return;
+    add({kind:'name',ord:o.ord,code:o.code,line:o.line,t:who(o)+': box name "'+o.raw+'" goes with '+t[0]+' in '+t[1]+' other orders, but this one says '+o.code+'.'});});
+  // 2) line sheets vs Input
+  wb.SheetNames.filter(n=>/^line\s.+production$/i.test(n.trim())).forEach(sn=>{
+    const R=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});
+    const h=R.findIndex(r=>r.some(v=>U(v)==='Order #')&&r.some(v=>U(v)==='Boxes'));if(h<0)return;
+    const HH=R[h].map(U),cO=HH.indexOf('Order #'),cB=HH.indexOf('Boxes'),cP=HH.indexOf('Code');
+    for(let i=h+1;i<R.length;i++){const ord=U(R[i][cO]).replace(/\.0+$/,'');if(!ord||!/\d/.test(ord))continue;
+      const lp=cP>-1?U(R[i][cP]).replace(/\.0+$/,'').toUpperCase():'';const o=byOrd[ord+'|'+lp];if(!o)continue;   // same order + same product
+      const lb=N(R[i][cB]);
+      if(lb&&o.name&&lb!==o.name)add({kind:'sheet',ord:ord+'|'+lp,code:o.code,line:o.line,t:who(o)+': "'+sn.trim()+'" shows box "'+U(R[i][cB])+'", Input shows "'+o.raw+'" ('+(o.code||'no code')+').'});}});
+  // 3) one product, two box codes today
+  const pc={};today.forEach(o=>{if(o.prod&&/^BX/.test(o.code))(pc[o.prod]||(pc[o.prod]=new Set())).add(o.code);});   // sample boxes ride along: not a second box
+  Object.entries(pc).forEach(([p,set])=>{if(set.size>1){const o=today.find(x=>x.prod===p);add({kind:'two',ord:'p'+p,code:o.code,line:o.line,t:'Product '+p+' has '+set.size+' box codes today: '+[...set].join(', ')+'.'});}});
+  // 4) history of product → box on this device
+  const key='wms_prodbox_'+currentPlant,d=isoToday();let hist={};try{hist=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){}
+  today.forEach(o=>{if(!o.prod||!o.code)return;const h=hist[o.prod]||{};
+    const days=c=>(h[c]||[]).filter(x=>x!==d).length;const t=Object.keys(h).map(c=>[c,days(c)]).sort((a,b)=>b[1]-a[1])[0];
+    if(t&&t[0]!==o.code&&t[1]>=3&&days(o.code)===0)add({kind:'hist',ord:o.ord,code:o.code,line:o.line,t:who(o)+': product '+o.prod+' used '+t[0]+' in the last '+t[1]+' plans, today '+o.code+'.'});});
+  today.forEach(o=>{if(!o.prod||!o.code)return;const h=hist[o.prod]||(hist[o.prod]={});const a=h[o.code]||(h[o.code]=[]);if(!a.includes(d)){a.push(d);if(a.length>30)a.splice(0,a.length-30);}});
+  try{localStorage.setItem(key,JSON.stringify(hist));}catch(e){}
+  return out;
+}
 /* the planning file → inventory Daily Plan (boxes + sleeves). Used by ⬆ Load plan file here AND by Batch (batch.html loads this page hidden with ?planimport=XX and sends it the file), so both give the same result. */
 function planErr(m){const e=new Error(m);e.planMsg=true;return e;}
 function processPlanWorkbook(wb,fileName){
@@ -5831,11 +5893,16 @@ function processPlanWorkbook(wb,fileName){
   meta.sleeveLines=currentPlant==='GA'?sleeveLines:['Line 22','Line 23'];   // NJ keeps its two fixed columns
   if(currentPlant==='GA'&&skippedPhys.size)meta.sleeveSkipped=[...skippedPhys];
   let dm=null;try{dm=dmFromSchedule(wb,isoToday());}catch(e){console.error(e);}
-  planData={importedAt:new Date().toISOString(),source:fileName,meta,items,sleeves,byLine:sched?sched.byLine:null,lineSeq:sched?sched.lineSeq:null,dm};
+  const prev=planData&&planData.day===isoToday()&&(planData.items||[]).length?planData:null;
+  let checks=[];try{checks=planChecks(wb);}catch(e){console.error(e);}
+  planData={importedAt:new Date().toISOString(),source:fileName,meta,items,sleeves,byLine:sched?sched.byLine:null,lineSeq:sched?sched.lineSeq:null,dm,
+    checks:checks.map(c=>c.t),checkCodes:[...new Set(checks.map(c=>c.code).filter(Boolean))],checkLines:[...new Set(checks.filter(c=>c.code&&c.line).map(c=>c.line+'|'+c.code))]};
+  if(prev){const ch=planDiff(prev,planData);planData.lastChange=ch.length?{at:new Date().toISOString(),list:ch}:(prev.lastChange||null);}
   planData.day=isoToday();planData.by=planDevice();planData.updatedAt=new Date().toISOString();
   savePlanDia();
   addLog('PLAN IMPORT','Planning imported from "'+fileName+'" ('+sheetName+') — '+items.length+' box codes'+(sleeves.length?', '+sleeves.length+' sleeve codes':''));
-  return {items,sleeves,msg:'Daily Plan imported: '+items.length+' boxes'+(sleeves.length?', '+sleeves.length+' sleeves':'')+'.'};
+  const chN=planData.lastChange&&prev&&planData.lastChange.at>=planData.importedAt.slice(0,16)?planData.lastChange.list.length:0;
+  return {items,sleeves,checks:checks.length,changes:chN,msg:'Daily Plan imported: '+items.length+' boxes'+(sleeves.length?', '+sleeves.length+' sleeves':'')+'.'+(checks.length?' ⚠ '+checks.length+' box code'+(checks.length>1?'s':'')+' to review.':'')};
 }
 function importPlanFile(input){
   const file=input.files[0];
@@ -5996,7 +6063,7 @@ function renderPlanView(){
     return `<tr class="${it.done?'plan-row-done':''}"${short?' style="box-shadow:inset 4px 0 0 var(--danger)"':''}>
       <td><button class="plan-check${it.done?' on':''}" onclick="togglePlanDone('b','${jsArg(it.code)}')" title="Mark ready">${it.done?'✓':''}</button></td>
       <td style="font-weight:700;color:var(--accent2)">${poEsc(it.code)}</td>
-      <td style="color:var(--text2);font-size:11px">${poEsc(it.desc)}${subTxt}</td>
+      <td style="color:var(--text2);font-size:11px">${poEsc(it.desc)}${(planData.checkCodes||[]).includes(it.code)?'<div style="font-size:10px;color:var(--danger);font-weight:700">⚠ check box code in the plan</div>':''}${subTxt}</td>
       <td>${it.needed.toLocaleString()}</td>
       <td>${stockQty.toLocaleString()}${equivNote}</td>
       <td class="${short?'plan-rem-pending':'plan-rem-ok'}" style="font-weight:700">${after.toLocaleString()}${short?'<div style="font-size:9px">short</div>':''}</td>
@@ -6020,6 +6087,9 @@ function renderPlanView(){
     <div class="plan-meta">Source: ${planData.source} · Loaded: ${importedDate}${planData.meta&&planData.meta.day?' · Day: '+planData.meta.day:''}${planData.meta&&planData.meta.linePriority?' · Line Priority: '+planData.meta.linePriority:''}</div>
     ${planData.meta&&planData.meta.source==='schedule'?`<div class="plan-meta" style="color:var(--accent)">ℹ︎ Box totals calculated from the schedule data ("${planData.meta.scheduleSheet}": orders with a Line Priority) because the Box Total pivot was empty — same rule as the pivot.</div>`:''}
     ${planData.meta&&planData.meta.crossCheck?`<div class="plan-alert">⚠ ${planData.meta.crossCheck}</div>`:''}
+    ${(planData.checks||[]).length?`<div class="plan-alert">⚠ <b>Review box codes in the plan (${planData.checks.length})</b> — the app does not change the file, check with the planner:<ul style="margin:4px 0 0 18px;padding:0">${planData.checks.slice(0,12).map(t=>`<li>${poEsc(t)}</li>`).join('')}</ul></div>`:''}
+    ${planData.lastChange&&planData.lastChange.list&&planData.lastChange.list.length?`<div class="plan-meta" style="color:var(--accent)">🔄 <b>Plan updated ${new Date(planData.lastChange.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</b> · ${planData.lastChange.list.length} change${planData.lastChange.list.length>1?'s':''}: ${planData.lastChange.list.slice(0,8).map(poEsc).join(' · ')}${planData.lastChange.list.length>8?' …':''}</div>`:''}
+    ${!(planData.byLine&&Object.keys(planData.byLine).length)?`<div class="plan-meta" style="color:var(--warn)">ℹ︎ This file has no run order by line yet (no Line Priority in "Input"). The app looks for a newer file every 15 min until 10 AM, then every hour.</div>`:''}
     ${planData.meta&&planData.meta.nameMatched?`<div class="plan-meta" style="color:var(--warn)">Matched by name (no Box Code in the file): ${planData.meta.nameMatched.join(', ')}</div>`:''}
     ${planData.meta&&planData.meta.noCode?`<div class="plan-meta" style="color:var(--danger)">⚠ Not included — no Box Code in the file: ${planData.meta.noCode.join(', ')}</div>`:''}
     ${alertBanner}
@@ -6045,7 +6115,7 @@ function setPlanViewMode(m){planViewMode=m;try{localStorage.setItem('wms_plan_vi
 /* Boxes needed per production line, from the schedule data ("Input" sheet: orders with a Line Priority). */
 function renderPlanByLine(summary){
   const bl=planData.byLine;
-  if(!bl||!Object.keys(bl).length)return `<div class="log-empty">The line breakdown comes from the schedule data in the planning file.<br>Load the planning file again (⬆ Load plan file) to see boxes by line.</div>`;
+  if(!bl||!Object.keys(bl).length)return `<div class="log-empty">This planning file has no run order by line yet (no Line Priority in "Input").<br>The app looks for a newer file every 15 min until 10 AM, then every hour — or tap ⬆ Load plan file when the planner sends the corrected one.</div>`;
   const num=l=>{const m=String(l).match(/\d+/);return m?+m[0]:9999;};
   const lines=Object.keys(bl).sort((a,b)=>num(a)-num(b)||a.localeCompare(b));
   const grand=lines.reduce((t,l)=>t+Object.values(bl[l]).reduce((a,b)=>a+b,0),0);
@@ -6059,7 +6129,7 @@ function renderPlanByLine(summary){
       const seen=new Set();let lastP=null;
       rows=sq[l].map(([p,c,q])=>{const it=ITEMS.find(x=>x.code===c);const again=seen.has(c);seen.add(c);const showP=p!==lastP;lastP=p;
         return `<tr${showP?' class="seq-first"':''}><td class="seq-n">${showP?'#'+poEsc(p):''}</td><td style="font-weight:700;color:var(--accent2);white-space:nowrap">${poEsc(c)}</td>
-          <td style="color:var(--text2);font-size:11px">${it?poEsc(it.name):''}${again?' <span class="seq-again">again</span>':''}</td>
+          <td style="color:var(--text2);font-size:11px">${it?poEsc(/^BX/.test(c)?cleanName(it.name):it.name):''}${again?' <span class="seq-again">again</span>':''}${(planData.checkLines||[]).includes(l+'|'+c)?'<div style="font-size:10px;color:var(--danger);font-weight:700">⚠ check box code in the plan</div>':''}</td>
           <td style="text-align:right;font-weight:700">${Math.round(q).toLocaleString()}</td>${stockTd(c)}</tr>`;}).join('');
       head='<th>Run</th><th>Code</th><th>Description</th><th style="text-align:right">Boxes</th><th style="text-align:right">Stock (all lines)</th><th>Location</th>';
     }else{
@@ -8801,7 +8871,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.11d';
+const APP_VERSION='2026.12.15a';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
