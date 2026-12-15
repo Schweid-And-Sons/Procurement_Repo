@@ -104,7 +104,7 @@
 <body>
 <div class="strip"><div>🗑 <b id="plant-sub">GEORGIA</b><span class="sub">· Daily Waste</span></div><span class="tb-right"><button class="tb-btn theme-mini" onclick="toggleThemeMini(event)" title="Night mode">🌙</button><a class="tb-btn" id="plant-switch" href="#" title="Switch plant">⇄</a><a class="tb-btn" href="index.html?menu=1" title="Main menu">⌂ Menu</a></span></div>
 <div class="wrap">
-  <div class="head"><h1>Daily Waste <span class="ver">v 2026.12.15a</span><div class="ver" id="sync-line" style="font-weight:500;margin-top:2px"></div></h1>
+  <div class="head"><h1>Daily Waste <span class="ver">v 2026.12.15b</span><div class="ver" id="sync-line" style="font-weight:500;margin-top:2px"></div></h1>
     <div class="seg"><button id="tab-rec" class="on" onclick="setTab('rec')">Record</button><button id="tab-hist" onclick="setTab('hist')">History</button></div>
   </div>
 
@@ -607,6 +607,7 @@ document.addEventListener('DOMContentLoaded',paintThemeMini);setTimeout(paintThe
   .dp-day.sel b{color:#fff!important;}
   .dp-day.sel em span{background:#fff!important;}
   .dp-day:disabled{opacity:.28;cursor:default;transform:none;}
+  .dp-note{font-size:11px;color:var(--dp-t2);line-height:1.9;margin:-2px 2px 8px;}
   .dp-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:11px;color:var(--dp-t2);}
   .dp-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;}
   .dp-foot{display:flex;gap:8px;margin-top:12px;}
@@ -625,7 +626,8 @@ document.addEventListener('DOMContentLoaded',paintThemeMini);setTimeout(paintThe
   const parse=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?{y:+m[1],m:+m[2]-1,d:+m[3]}:null;};
   const todayIso=()=>{const t=new Date();return iso(t.getFullYear(),t.getMonth(),t.getDate());};
   let st=null;
-  /* o: {value:'YYYY-MM-DD', min, max, title, dots:iso=>[colors], legend:[{c,l}], clear:bool, onPick:iso|''=>{}} */
+  /* o: {value:'YYYY-MM-DD', min, max, title, dots:iso=>[colors], legend:[{c,l}], clear:bool, onPick:iso|''=>{},
+        note:(y,m)=>html under the month chips, onMonth:(y,m)=>{} when the month changes, noCounts:true = no day count on the month chips} */
   window.dpOpen=function(o){
     dpClose();
     const b=parse(o.value)||parse(todayIso());
@@ -642,26 +644,27 @@ document.addEventListener('DOMContentLoaded',paintThemeMini);setTimeout(paintThe
     const box=document.querySelector('#dp-ov .dp-box');if(!box||!st)return;
     const {o,y,m}=st,sel=o.value||'',tIso=todayIso(),min=o.min||'',max=o.max||'';
     const per=new Array(12).fill(0);
-    if(o.dots)for(let mm=0;mm<12;mm++){const n=new Date(y,mm+1,0).getDate();for(let d=1;d<=n;d++)if(dotsOf(iso(y,mm,d)).length)per[mm]++;}
+    if(o.dots&&!o.noCounts)for(let mm=0;mm<12;mm++){const n=new Date(y,mm+1,0).getDate();for(let d=1;d<=n;d++)if(dotsOf(iso(y,mm,d)).length)per[mm]++;}
     let g=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w=>`<div class="dp-wd">${w}</div>`).join('');
     const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
     for(let i=0;i<first;i++)g+='<div></div>';
     for(let d=1;d<=days;d++){
       const k=iso(y,m,d),dots=dotsOf(k),off=(min&&k<min)||(max&&k>max);
       const cls='dp-day'+(dots.length?' data':'')+(k===sel?' sel':'')+(k===tIso?' today':'');
-      g+=`<button type="button" class="${cls}" data-k="${k}"${off?' disabled':''}><b>${d}</b><em>${dots.slice(0,3).map(c=>`<span style="background:${c}"></span>`).join('')}</em></button>`;
+      g+=`<button type="button" class="${cls}" data-k="${k}"${off?' disabled':''}><b>${d}</b><em>${dots.slice(0,5).map(c=>`<span style="background:${c}"></span>`).join('')}</em></button>`;
     }
     const tOff=(min&&tIso<min)||(max&&tIso>max);
     box.innerHTML=`${o.title?`<div class="dp-ttl">${o.title}</div>`:''}
       <div class="dp-head"><button type="button" class="dp-nav" data-step="-1" aria-label="Previous month">‹</button><div class="dp-title">${MO[m]} <span>${y}</span></div><button type="button" class="dp-nav" data-step="1" aria-label="Next month">›</button></div>
       <div class="dp-chips"><button type="button" class="dp-ychip" data-y="-1">‹ ${y-1}</button>${MO.map((n,i)=>`<button type="button" class="dp-chip${i===m?' on':''}${per[i]?' has':''}" data-m="${i}">${n.slice(0,3)}${per[i]?`<i>${per[i]}</i>`:''}</button>`).join('')}<button type="button" class="dp-ychip" data-y="1">${y+1} ›</button></div>
+      ${o.note?`<div class="dp-note">${o.note(y,m)}</div>`:''}
       <div class="dp-grid">${g}</div>
       ${o.legend&&o.legend.length?`<div class="dp-legend">${o.legend.map(x=>`<span><i style="background:${x.c}"></i>${x.l}</span>`).join('')}</div>`:''}
       <div class="dp-foot"><button type="button" data-act="today"${tOff?' disabled':''}>Today</button>${o.clear?'<button type="button" data-act="clear">Clear</button>':''}<button type="button" class="dp-close" data-act="close">Cancel</button></div>`;
     box.onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;
       if(t.dataset.step){step(+t.dataset.step);return;}
-      if(t.dataset.y){st.y+=+t.dataset.y;render();return;}
-      if(t.dataset.m){st.m=+t.dataset.m;render();return;}
+      if(t.dataset.y){st.y+=+t.dataset.y;moved();return;}
+      if(t.dataset.m){st.m=+t.dataset.m;moved();return;}
       if(t.dataset.k){pick(t.dataset.k);return;}
       const a=t.dataset.act;if(a==='today')pick(tIso);else if(a==='clear')pick('');else if(a==='close')dpClose();};
     const gr=box.querySelector('.dp-grid');let sx=null,sy=null;
@@ -669,7 +672,9 @@ document.addEventListener('DOMContentLoaded',paintThemeMini);setTimeout(paintThe
     gr.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1);},{passive:true});
     const c=box.querySelector('.dp-chip.on');if(c)c.scrollIntoView({block:'nearest',inline:'center'});
   }
-  function step(n){st.m+=n;if(st.m<0){st.m=11;st.y--;}if(st.m>11){st.m=0;st.y++;}render();}
+  function step(n){st.m+=n;if(st.m<0){st.m=11;st.y--;}if(st.m>11){st.m=0;st.y++;}moved();}
+  function moved(){if(st.o.onMonth)st.o.onMonth(st.y,st.m);render();}
+  window.dpRender=()=>{if(st)render();};
   function pick(k){const f=st.o.onPick;dpClose();if(f)f(k);}
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st)dpClose();});
 
