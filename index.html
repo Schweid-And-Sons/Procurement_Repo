@@ -4224,7 +4224,7 @@ const BOX_NICK_DEFAULT={BX1000:'B1',BX1003:'R/S 10 lbs',BX1025:'B1 Plain',BX1050
   BX6550:'Original',BX7500:'5 Guys',BX7600:'Pucks',BX7700PCA:'Line 5 / New 5 Guys',BX7800:'Fuddrucker',BX7900:'Burger Fi',BX8200:'R/S Large',BXFSSPLAIN:'Sample 20 lbs'};
 // catalog folder name for a WMS code: no plant suffix; PCA copies share the folder of the base box, except BX7700PCA
 function boxBase(code){let c=String(code||'').toUpperCase().trim().replace(/-\d+$/,'');if(c!=='BX7700PCA')c=c.replace(/PCA$/,'');return c;}
-const CATALOG_URL='';                       // flow WMS_Catalog_Get (service account). Empty = no photos; everything else works.
+const CATALOG_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/08/workflows/f9f0ca740ee44c2690153463bf48c278/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=lwM3NByFota5ukcIe18zg0jWiILoeHVh-Dzt7bNXpHY';                       // flow WMS_Catalog_Get (service account). Empty = no photos; everything else works.
 const CAT_KEY='wms_catalog',CAT_DAYS=7;
 function catData(){try{const d=JSON.parse(localStorage.getItem(CAT_KEY)||'null');return d&&d.data?d:null;}catch(e){return null;}}
 function catBox(code){const d=catData(),b=boxBase(code);if(!d)return null;return (d.data.boxes||[]).find(x=>x.code===b)||(d.data.items||[]).find(x=>x.code===b)||null;}
@@ -8876,7 +8876,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.15b';
+const APP_VERSION='2026.12.15c';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
