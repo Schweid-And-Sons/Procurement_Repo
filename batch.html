@@ -200,18 +200,6 @@
   .pk-it.on{background:rgba(0,122,255,.1);}
   .pk-it.add{color:var(--accent);font-weight:600;}
   .pk-none{padding:18px 6px;color:var(--text3);font-size:13px;text-align:center;}
-  .cal-box{width:min(360px,94vw);padding:14px;}
-  .cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
-  .cal-nav b{font-size:16px;}
-  .cal-nav button{border:0;background:var(--fill,#eee);color:var(--text);width:40px;height:36px;border-radius:10px;font-size:18px;cursor:pointer;}
-  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
-  .cal-grid .wd{font-size:10px;color:var(--text3);text-align:center;font-weight:700;padding:4px 0;}
-  .cal-grid button{height:40px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:15px;cursor:pointer;}
-  .cal-grid button.td{box-shadow:inset 0 0 0 1.5px var(--accent);}
-  .cal-grid button.on{background:var(--accent);color:#fff;font-weight:700;}
-  .cal-grid button.fut{color:var(--text3);}
-  .cal-foot{display:flex;gap:8px;margin-top:10px;}
-  .cal-foot .btn{flex:1;}
   .pg-tabs{display:flex;gap:4px;background:var(--fill,#eee);border-radius:10px;padding:3px;margin-bottom:10px;}
   .pg-tabs button{flex:1;border:0;border-radius:8px;padding:9px 6px;background:transparent;color:var(--text2);font:inherit;font-size:14px;font-weight:600;cursor:pointer;}
   .pg-tabs button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12);}
@@ -245,7 +233,7 @@
   <!-- LIST VIEW -->
   <div id="view-list">
     <div class="bar">
-      <h1>Batch Sheets <span style="font-size:11px;font-weight:500;color:var(--text3,#8e8e93);opacity:.8">v 2026.12.08a</span></h1>
+      <h1>Batch Sheets <span style="font-size:11px;font-weight:500;color:var(--text3,#8e8e93);opacity:.8">v 2026.12.15a</span></h1>
       <input type="date" id="list-date" style="width:auto" onchange="onDateChange()">
       <button class="btn" id="btn-progress" onclick="showProgress()">📊 Line progress</button>
       <button class="btn" onclick="exportDay()">⬇ Excel (whole day)</button>
@@ -1049,28 +1037,13 @@ function pickSupplierFor(target){
   openPicker({title:'Supplier',sel,items:supplierList().slice().sort((a,b)=>a.localeCompare(b)).map(v=>({v})),addNew:'Add new supplier',addKey:SUPPLIER_KEY,addList:supplierList,
     onPick:v=>setPicked(target,'supplier',v)});
 }
-/* calendar (same look as the Receiving calendar): value stored as MM/DD/YYYY */
-let calSt=null;
+/* pack date: same calendar as every date box; value stored as MM/DD/YYYY */
 function pickDateFor(target){
   const v=target==='cf'?document.getElementById('cf-pack').value:(cur.items[target]||{}).packDate;
-  const m=String(v||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);const sel=m?new Date(+m[3],+m[1]-1,+m[2]):null;
-  const base=sel||new Date();calSt={target,sel,y:base.getFullYear(),m:base.getMonth()};
-  const ov=document.createElement('div');ov.className='ov pk-ov';ov.id='cal-ov';ov.onclick=e=>{if(e.target===ov)closeCal();};
-  ov.innerHTML='<div class="modal cal-box" id="cal-box"></div>';document.body.appendChild(ov);calRender();
+  const m=String(v||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  dpOpen({title:'Pack date',value:m?m[3]+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0'):'',clear:true,
+    onPick:k=>setPicked(target,'packDate',k?k.slice(5,7)+'/'+k.slice(8,10)+'/'+k.slice(0,4):'')});
 }
-function closeCal(){const o=document.getElementById('cal-ov');if(o)o.remove();calSt=null;}
-function calMove(d){calSt.m+=d;if(calSt.m<0){calSt.m=11;calSt.y--;}if(calSt.m>11){calSt.m=0;calSt.y++;}calRender();}
-function calRender(){
-  const {y,m,sel}=calSt,first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),t=new Date();t.setHours(0,0,0,0);
-  let g=['S','M','T','W','T','F','S'].map(d=>`<div class="wd">${d}</div>`).join('')+'<div></div>'.repeat(first);
-  for(let d=1;d<=days;d++){const dt=new Date(y,m,d);const c=[dt.getTime()===t.getTime()?'td':'',sel&&dt.getTime()===sel.getTime()?'on':'',dt>t?'fut':''].join(' ');
-    g+=`<button class="${c}" onclick="calPick(${d})">${d}</button>`;}
-  document.getElementById('cal-box').innerHTML=`<div class="cal-nav"><button onclick="calMove(-1)">‹</button><b>${new Date(y,m,1).toLocaleString('en-US',{month:'long',year:'numeric'})}</b><button onclick="calMove(1)">›</button></div>
-    <div class="cal-grid">${g}</div><div class="cal-foot"><button class="btn" onclick="calPick(0,true)">Today</button><button class="btn" onclick="calClear()">Clear</button><button class="btn" onclick="closeCal()">Cancel</button></div>`;
-}
-function calPick(d,today){const {y,m,target}=calSt;const dt=today?new Date():new Date(y,m,d);
-  const v=String(dt.getMonth()+1).padStart(2,'0')+'/'+String(dt.getDate()).padStart(2,'0')+'/'+dt.getFullYear();closeCal();setPicked(target,'packDate',v);}
-function calClear(){const t=calSt.target;closeCal();setPicked(t,'packDate','');}
 function setItem(i,k,v){
   const x=cur.items[i];x[k]=typeof v==='string'?v.trim():v;
   if(k==='cur'&&(+x.used||0)>(+x.cur||0))x.used=x.cur;
@@ -1527,6 +1500,142 @@ function toggleThemeMini(ev){if(ev)ev.stopPropagation();const d=!themeIsDark();
   const b2=document.getElementById('theme-btn-drawer');if(b2)b2.textContent=d?'☀ Day Mode':'🌙 Night Mode';
   paintThemeMini();}
 document.addEventListener('DOMContentLoaded',paintThemeMini);setTimeout(paintThemeMini,0);
+</script>
+<!-- Date picker (same look as View inventories). Every date box opens this month calendar; days with data get a dot. -->
+<style>
+  .dp-ov{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+  .dp-box{--dp-acc:var(--accent,#007aff);--dp-fill:var(--fill,rgba(120,120,128,.12));--dp-t1:var(--text,#1c1c1e);--dp-t2:var(--text2,#6e6e73);--dp-t3:var(--text3,#aeaeb2);
+    width:100%;max-width:420px;max-height:calc(100vh - 28px);overflow:auto;background:var(--sheet,var(--card,var(--surface,#fff)));color:var(--dp-t1);border-radius:22px;padding:16px 12px 12px;box-shadow:0 20px 60px rgba(0,0,0,.28);font-family:var(--font,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif);animation:dpIn .18s ease;}
+  @keyframes dpIn{from{transform:translateY(12px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+  .dp-ttl{font-size:13px;font-weight:600;color:var(--dp-t2);text-align:center;margin:-2px 0 8px;}
+  .dp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .dp-title{font-size:20px;font-weight:800;letter-spacing:-.01em;}
+  .dp-title span{color:var(--dp-acc);font-weight:700;}
+  .dp-nav{width:44px;height:44px;border-radius:50%;border:none;background:var(--dp-fill);color:var(--dp-acc);font-size:26px;line-height:1;cursor:pointer;}
+  .dp-nav:active,.dp-day:active{transform:scale(.94);}
+  .dp-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:6px;scrollbar-width:none;}
+  .dp-chips::-webkit-scrollbar{display:none;}
+  .dp-chip,.dp-ychip{flex:none;border:none;border-radius:16px;padding:7px 11px;font:600 13px inherit;font-family:inherit;background:var(--dp-fill);color:var(--dp-t2);cursor:pointer;}
+  .dp-ychip{background:transparent;color:var(--dp-acc);}
+  .dp-chip.has{color:var(--dp-t1);}
+  .dp-chip.on{background:var(--dp-acc);color:#fff;}
+  .dp-chip i{font-style:normal;font-size:10px;font-weight:800;margin-left:5px;background:color-mix(in srgb,var(--dp-acc) 18%,transparent);color:var(--dp-acc);border-radius:8px;padding:1px 5px;}
+  .dp-chip.on i{background:rgba(255,255,255,.28);color:#fff;}
+  .dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;touch-action:pan-y;}
+  .dp-wd{font-size:11px;font-weight:700;color:var(--dp-t3);text-align:center;padding:2px 0 4px;text-transform:uppercase;letter-spacing:.03em;}
+  .dp-day{min-height:46px;border-radius:12px;border:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;font:inherit;color:var(--dp-t1);cursor:pointer;}
+  .dp-day b{font-size:16px;font-weight:500;}
+  .dp-day.data{background:color-mix(in srgb,var(--dp-acc) 10%,transparent);}
+  .dp-day.data b{font-weight:800;}
+  .dp-day em{display:flex;gap:3px;height:6px;}
+  .dp-day em span{width:6px;height:6px;border-radius:50%;}
+  .dp-day.today b{color:#ff3b30;font-weight:800;}
+  .dp-day.sel{background:var(--dp-acc)!important;color:#fff!important;box-shadow:0 4px 12px color-mix(in srgb,var(--dp-acc) 40%,transparent);}
+  .dp-day.sel b{color:#fff!important;}
+  .dp-day.sel em span{background:#fff!important;}
+  .dp-day:disabled{opacity:.28;cursor:default;transform:none;}
+  .dp-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:11px;color:var(--dp-t2);}
+  .dp-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;}
+  .dp-foot{display:flex;gap:8px;margin-top:12px;}
+  .dp-foot button{flex:1;border:none;border-radius:12px;padding:12px;font:600 15px inherit;font-family:inherit;background:var(--dp-fill);color:var(--dp-acc);cursor:pointer;}
+  .dp-foot .dp-close{color:var(--dp-t1);}
+  .dp-field{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;font-family:inherit;white-space:nowrap;overflow:hidden;}
+  .dp-field .dp-ic{flex:none;font-size:.95em;}
+  .dp-field .dp-v{flex:1;overflow:hidden;text-overflow:ellipsis;}
+  .dp-field .dp-v.ph{opacity:.5;}
+  .dp-field:disabled{opacity:.5;cursor:default;}
+</style>
+<script>
+(function(){
+  const MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const pad=n=>String(n).padStart(2,'0'),iso=(y,m,d)=>y+'-'+pad(m+1)+'-'+pad(d);
+  const parse=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?{y:+m[1],m:+m[2]-1,d:+m[3]}:null;};
+  const todayIso=()=>{const t=new Date();return iso(t.getFullYear(),t.getMonth(),t.getDate());};
+  let st=null;
+  /* o: {value:'YYYY-MM-DD', min, max, title, dots:iso=>[colors], legend:[{c,l}], clear:bool, onPick:iso|''=>{}} */
+  window.dpOpen=function(o){
+    dpClose();
+    const b=parse(o.value)||parse(todayIso());
+    st={o,y:b.y,m:b.m};
+    const ov=document.createElement('div');ov.className='dp-ov';ov.id='dp-ov';
+    ov.addEventListener('click',e=>{if(e.target===ov)dpClose();});
+    ov.innerHTML='<div class="dp-box" role="dialog" aria-label="Pick a date"></div>';
+    document.body.appendChild(ov);render();
+  };
+  function dpClose(){const o=document.getElementById('dp-ov');if(o)o.remove();st=null;}
+  window.dpClose=dpClose;
+  function dotsOf(k){try{return (st.o.dots&&st.o.dots(k))||[];}catch(e){return [];}}
+  function render(){
+    const box=document.querySelector('#dp-ov .dp-box');if(!box||!st)return;
+    const {o,y,m}=st,sel=o.value||'',tIso=todayIso(),min=o.min||'',max=o.max||'';
+    const per=new Array(12).fill(0);
+    if(o.dots)for(let mm=0;mm<12;mm++){const n=new Date(y,mm+1,0).getDate();for(let d=1;d<=n;d++)if(dotsOf(iso(y,mm,d)).length)per[mm]++;}
+    let g=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w=>`<div class="dp-wd">${w}</div>`).join('');
+    const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+    for(let i=0;i<first;i++)g+='<div></div>';
+    for(let d=1;d<=days;d++){
+      const k=iso(y,m,d),dots=dotsOf(k),off=(min&&k<min)||(max&&k>max);
+      const cls='dp-day'+(dots.length?' data':'')+(k===sel?' sel':'')+(k===tIso?' today':'');
+      g+=`<button type="button" class="${cls}" data-k="${k}"${off?' disabled':''}><b>${d}</b><em>${dots.slice(0,3).map(c=>`<span style="background:${c}"></span>`).join('')}</em></button>`;
+    }
+    const tOff=(min&&tIso<min)||(max&&tIso>max);
+    box.innerHTML=`${o.title?`<div class="dp-ttl">${o.title}</div>`:''}
+      <div class="dp-head"><button type="button" class="dp-nav" data-step="-1" aria-label="Previous month">‹</button><div class="dp-title">${MO[m]} <span>${y}</span></div><button type="button" class="dp-nav" data-step="1" aria-label="Next month">›</button></div>
+      <div class="dp-chips"><button type="button" class="dp-ychip" data-y="-1">‹ ${y-1}</button>${MO.map((n,i)=>`<button type="button" class="dp-chip${i===m?' on':''}${per[i]?' has':''}" data-m="${i}">${n.slice(0,3)}${per[i]?`<i>${per[i]}</i>`:''}</button>`).join('')}<button type="button" class="dp-ychip" data-y="1">${y+1} ›</button></div>
+      <div class="dp-grid">${g}</div>
+      ${o.legend&&o.legend.length?`<div class="dp-legend">${o.legend.map(x=>`<span><i style="background:${x.c}"></i>${x.l}</span>`).join('')}</div>`:''}
+      <div class="dp-foot"><button type="button" data-act="today"${tOff?' disabled':''}>Today</button>${o.clear?'<button type="button" data-act="clear">Clear</button>':''}<button type="button" class="dp-close" data-act="close">Cancel</button></div>`;
+    box.onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;
+      if(t.dataset.step){step(+t.dataset.step);return;}
+      if(t.dataset.y){st.y+=+t.dataset.y;render();return;}
+      if(t.dataset.m){st.m=+t.dataset.m;render();return;}
+      if(t.dataset.k){pick(t.dataset.k);return;}
+      const a=t.dataset.act;if(a==='today')pick(tIso);else if(a==='clear')pick('');else if(a==='close')dpClose();};
+    const gr=box.querySelector('.dp-grid');let sx=null,sy=null;
+    gr.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+    gr.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1);},{passive:true});
+    const c=box.querySelector('.dp-chip.on');if(c)c.scrollIntoView({block:'nearest',inline:'center'});
+  }
+  function step(n){st.m+=n;if(st.m<0){st.m=11;st.y--;}if(st.m>11){st.m=0;st.y++;}render();}
+  function pick(k){const f=st.o.onPick;dpClose();if(f)f(k);}
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st)dpClose();});
+
+  /* Date boxes: the real <input type="date"> stays (hidden) so the page code keeps reading/writing .value and its onchange still runs. */
+  const vDesc=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  const fmt=v=>{const p=parse(v);return p?new Date(p.y,p.m,p.d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'';};
+  function enhance(inp){
+    if(inp._dp||inp.dataset.native!==undefined)return;inp._dp=1;
+    const cs=getComputedStyle(inp),btn=document.createElement('button');
+    btn.type='button';btn.className='dp-field';
+    ['borderTop','borderRight','borderBottom','borderLeft','borderRadius','backgroundColor','color','paddingTop','paddingRight','paddingBottom','paddingLeft','fontSize','fontWeight','minHeight'].forEach(p=>btn.style[p]=cs[p]);
+    btn.style.height=cs.boxSizing==='border-box'?cs.height:(inp.offsetHeight?inp.offsetHeight+'px':'');
+    if(inp.style.width)btn.style.width=inp.style.width==='auto'?'auto':inp.style.width;
+    if(inp.style.flex)btn.style.flex=inp.style.flex;
+    if(inp.style.margin)btn.style.margin=inp.style.margin;
+    btn.innerHTML='<span class="dp-ic">📅</span><span class="dp-v"></span>';
+    const sync=()=>{const v=vDesc.get.call(inp),s=btn.querySelector('.dp-v');s.textContent=v?fmt(v):(inp.placeholder||'Pick a date');s.classList.toggle('ph',!v);btn.disabled=inp.disabled;};
+    Object.defineProperty(inp,'value',{configurable:true,get(){return vDesc.get.call(this);},set(v){vDesc.set.call(this,v);sync();}});
+    btn.addEventListener('click',()=>{
+      const cfg=(window.dpConfig&&window.dpConfig(inp))||{};
+      dpOpen(Object.assign({value:inp.value,min:inp.min,max:inp.max,clear:!inp.required},cfg,{onPick:v=>{
+        if(!v&&inp.required)return;inp.value=v;
+        inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));}}));
+    });
+    inp.parentNode.insertBefore(btn,inp);inp.style.display='none';sync();
+    new MutationObserver(sync).observe(inp,{attributes:true,attributeFilter:['disabled','value']});
+  }
+  const scan=root=>{(root.querySelectorAll?root:document).querySelectorAll('input[type="date"]').forEach(enhance);};
+  const start=()=>{scan(document);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.matches&&n.matches('input[type="date"]'))enhance(n);else scan(n);}))).observe(document.body,{childList:true,subtree:true});};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+
+<script>
+/* dots on the calendar: days that already have batch sheets (green = all done, orange = some still open) */
+window.dpConfig=function(){
+  const by={};try{liveBatches().forEach(b=>{if(!b.date)return;const x=by[b.date]||(by[b.date]={d:0,o:0});b.status==='done'?x.d++:x.o++;});}catch(e){}
+  return {title:'Batch sheets',dots:k=>{const x=by[k];return x?[...(x.d?['#34c759']:[]),...(x.o?['#ff9500']:[])]:[];},legend:[{c:'#34c759',l:'Done'},{c:'#ff9500',l:'Open'}]};
+};
 </script>
 </body>
 </html>
