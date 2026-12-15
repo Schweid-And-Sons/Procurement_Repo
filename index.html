@@ -4236,16 +4236,26 @@ async function catPost(file){
   const r=await fetch(CATALOG_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file})});
   if(!r.ok){const e=new Error('HTTP '+r.status);e.missing=r.status>=400&&r.status<500||r.status===502;throw e;}
   const j=await r.json();if(!j||!j.content){const e=new Error('empty');e.missing=true;throw e;}
-  return j.content;
+  return catUnwrap(j.content);
 }
+/* SharePoint "Get file content" gives images as {"$content-type","$content"}; base64() in the flow then wraps that JSON again.
+   Take the real file out in every case: plain base64, an object with $content, or base64 of that object. */
+function catUnwrap(c){
+  if(c&&typeof c==='object')return c.$content||c;   // an object without $content is catalog.json already parsed
+  const s=String(c||'').trim();
+  try{const head=atob(s.slice(0,64).replace(/[^A-Za-z0-9+/]/g,'').slice(0,60));
+    if(/^\s*\{/.test(head)){const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),x=>x.charCodeAt(0))));
+      if(o&&o.$content)return o.$content;}}catch(e){}
+  return s;
+}
+const catMime=b=>b.startsWith('iVBOR')?'image/png':b.startsWith('/9j/')?'image/jpeg':b.startsWith('R0lG')?'image/gif':b.startsWith('UklG')?'image/webp':'';
 let _catBusy=false;
 async function catRefresh(force){
   if(!CATALOG_URL||_catBusy)return;const d=catData();
   if(!force&&d&&Date.now()-new Date(d.at).getTime()<CAT_DAYS*864e5)return;
   _catBusy=true;
   try{const b64=await catPost('catalog.json');
-    const txt=new TextDecoder().decode(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));
-    const data=JSON.parse(txt);if(!data||!Array.isArray(data.boxes))throw new Error('bad catalog');
+    const data=typeof b64==='object'?b64:JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64),c=>c.charCodeAt(0))));if(!data||!Array.isArray(data.boxes))throw new Error('bad catalog');
     localStorage.setItem(CAT_KEY,JSON.stringify({at:new Date().toISOString(),data}));
     if(force)await catImgClear();
   }catch(e){if(force)showToast('Catalog: could not refresh ('+e.message+').','error');}
@@ -4255,6 +4265,7 @@ async function catRefresh(force){
 let _catDb=null;
 function catDb(){if(_catDb)return _catDb;_catDb=new Promise((res,rej)=>{try{const q=indexedDB.open('wms_catimg',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}catch(e){rej(e);}});return _catDb;}
 async function catIdb(mode,fn){const db=await catDb();return new Promise((res,rej)=>{const tx=db.transaction('img',mode),st=tx.objectStore('img'),q=fn(st);tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error);});}
+(()=>{try{if(localStorage.getItem('wms_catimg_v')!=='2'){localStorage.setItem('wms_catimg_v','2');setTimeout(()=>catImgClear(),0);}}catch(e){}})();
 async function catImgClear(){try{await catIdb('readwrite',st=>st.clear());}catch(e){}_catMem={};}
 let _catMem={},_catQ=Promise.resolve(),_catRun=0;
 // SharePoint: Catalog/NJ|GA/<category>/<code>/A.jpg (B = side B, C = dieline)
@@ -4272,7 +4283,9 @@ async function catImg(code,f){
   if(fresh)return _catMem[path]=c.url?{st:'ok',url:c.url}:{st:'none'};
   while(_catRun>=3)await new Promise(r=>setTimeout(r,120));
   _catRun++;
-  try{const b64=await catPost(path);const url='data:image/jpeg;base64,'+b64;
+  try{const b64=await catPost(path);const mt=typeof b64==='string'?catMime(b64):'';
+    if(!mt){const e=new Error('not an image');e.missing=true;throw e;}
+    const url='data:'+mt+';base64,'+b64;
     try{await catIdb('readwrite',st=>st.put({at:Date.now(),url},path));}catch(e){}
     return _catMem[path]={st:'ok',url};
   }catch(e){
@@ -8876,7 +8889,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.15c';
+const APP_VERSION='2026.12.15e';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
