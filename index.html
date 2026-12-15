@@ -4265,7 +4265,7 @@ async function catRefresh(force){
 let _catDb=null;
 function catDb(){if(_catDb)return _catDb;_catDb=new Promise((res,rej)=>{try{const q=indexedDB.open('wms_catimg',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}catch(e){rej(e);}});return _catDb;}
 async function catIdb(mode,fn){const db=await catDb();return new Promise((res,rej)=>{const tx=db.transaction('img',mode),st=tx.objectStore('img'),q=fn(st);tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error);});}
-(()=>{try{if(localStorage.getItem('wms_catimg_v')!=='2'){localStorage.setItem('wms_catimg_v','2');setTimeout(()=>catImgClear(),0);}}catch(e){}})();
+(()=>{try{if(localStorage.getItem('wms_catimg_v')!=='3'){localStorage.setItem('wms_catimg_v','3');try{localStorage.removeItem(CAT_KEY);}catch(e){}setTimeout(()=>catImgClear(),0);}}catch(e){}})();
 async function catImgClear(){try{await catIdb('readwrite',st=>st.clear());}catch(e){}_catMem={};}
 let _catMem={},_catQ=Promise.resolve(),_catRun=0;
 // SharePoint: Catalog/NJ|GA/<category>/<code>/A.jpg (B = side B, C = dieline)
@@ -8889,7 +8889,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.15e';
+const APP_VERSION='2026.12.15f';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
