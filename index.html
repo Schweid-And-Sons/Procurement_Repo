@@ -405,10 +405,18 @@
     .boxroom-page:last-child{page-break-after:auto!important;}
     @page{size:letter portrait;margin:0;}
     body.printing-po #po-print,body.printing-po #po-print *{visibility:visible!important;}
+    body.printing-br *{visibility:hidden!important;}
+    body.printing-br #boxroom-overlay{display:none!important;}
+    body.printing-br #br-print,body.printing-br #br-print *{visibility:visible!important;}
+    body.printing-br #br-print{display:block!important;position:absolute;left:0;top:0;width:11in;margin:0;}
+    body.printing-br #br-print img{display:block;width:11in;height:8.5in;object-fit:contain;break-after:page;page-break-after:always;}
+    body.printing-br #br-print img:last-child{break-after:auto;page-break-after:auto;}
     body.printing-po #po-print{display:block!important;position:absolute;left:0;top:0;width:8.5in;padding:.4in;box-sizing:border-box;}
     body.printing-po #po-print *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
   }
   #po-print{display:none;}
+  #br-print{display:none;}
+  @media not all and (hover:hover) and (pointer:fine){.br-print-btn{display:none!important;}}
 
   
   
@@ -1666,6 +1674,7 @@ try{
     <div class="boxroom-toolbar">
       <button class="btn-cancel" id="br-close" onclick="closeBoxRoomMap()">Close</button>
       <button class="sync-btn" onclick="shareBoxRoomMap()" title="iPad / phone: share the PDF (WhatsApp, Teams, mail, print…). PC: the PDF is downloaded">↗ Share PDF</button>
+      <button class="sync-btn br-print-btn" onclick="printBoxRoomMap()" title="Print the map (landscape letter)">🖨 Print</button>
     </div>
     <div id="boxroom-printable"></div>
   </div>
@@ -6354,7 +6363,7 @@ function closeBoxRoomMap(e){if(!e||e.target===document.getElementById('boxroom-o
 
 /* CATALOG — every item with its floor name, photo and (boxes) sizes. NJ only for now: GA photos and possible variants come later. */
 let TOOL_ONLY=false,catState={q:'',cat:''};
-const CAT_ICON={BOXES:'📦',FILM:'🎞',PATTY_PAPER:'🧻',SLEEVES:'🧾',TRAYS:'🍱',LINER_BAGS:'🛍',LABELS:'🏷',SEASONINGS:'🧂',PACKAGING:'📦',PPE:'🧤',TOWER_ISLE:'🗼',MISC:'🔧'};
+const CAT_ICON={BOXES:'📦',FILM:'🎞',PATTY_PAPER:'📄',SLEEVES:'🧾',TRAYS:'🍱',LINER_BAGS:'🛍',LABELS:'🏷',SEASONINGS:'🧂',PACKAGING:'📦',PPE:'🧤',TOWER_ISLE:'🗼',MISC:'🔧'};
 function openCatalog(){{const c=document.getElementById('cat-close');if(c)c.textContent=TOOL_ONLY?'⌂ Menu':'Close';}document.getElementById('cat-overlay').classList.remove('hidden');renderCatalog();catRefresh();}
 function closeCatalog(){if(TOOL_ONLY){location.href='index.html?menu=1';return;}document.getElementById('cat-overlay').classList.add('hidden');}
 function catSet(k,v){catState[k]=v;if(k==='q'){const g=document.getElementById('cat-list');if(g){g.innerHTML=catListHtml();catFill(g);}return;}renderCatalog();}
@@ -6412,7 +6421,7 @@ function loadScriptOnce(src,test){
   });
 }
 /* Builds a real PDF (landscape letter: Side A, Side B, Floor, index) — opens the same on iPhone, iPad, PC, email, Teams, WhatsApp. */
-async function buildBoxRoomPDF(){
+async function buildBoxRoomImages(){
   await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>!!window.html2canvas);
   await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>!!(window.jspdf&&window.jspdf.jsPDF));
   const host=document.createElement('div');
@@ -6423,15 +6432,33 @@ async function buildBoxRoomPDF(){
     // photos already on this device go on the sheet; missing ones are left out
     const imgs=[...host.querySelectorAll('img[data-cat]')];
     await Promise.all(imgs.map(im=>{const [c,f]=im.dataset.cat.split('|');return catImg(c,f).then(r=>{if(r.st==='ok'){im.src=r.url;return im.decode?im.decode().catch(()=>{}):null;}im.remove();});}));
-    const pdf=new window.jspdf.jsPDF({orientation:'l',unit:'pt',format:'letter'});
-    const pages=host.querySelectorAll('.brp');
-    for(let i=0;i<pages.length;i++){
-      const c=await window.html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
-      if(i)pdf.addPage('letter','l');
-      pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,792,612);
+    const out=[];
+    for(const pg of host.querySelectorAll('.brp')){
+      const c=await window.html2canvas(pg,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+      out.push(c.toDataURL('image/jpeg',0.9));
     }
-    return pdf.output('blob');
+    return out;
   }finally{host.remove();}
+}
+async function buildBoxRoomPDF(){
+  const imgs=await buildBoxRoomImages();
+  const pdf=new window.jspdf.jsPDF({orientation:'l',unit:'pt',format:'letter'});
+  imgs.forEach((u,i)=>{if(i)pdf.addPage('letter','l');pdf.addImage(u,'JPEG',0,0,792,612);});
+  return pdf.output('blob');
+}
+/* PC: the share sheet has no Print, so the same pages go straight to the print dialog (landscape letter). */
+async function printBoxRoomMap(){
+  let imgs;
+  try{showToast('Preparing print…','success');imgs=await buildBoxRoomImages();}
+  catch(e){showToast('Could not prepare print ('+e.message+').','error');return;}
+  let el=document.getElementById('br-print');if(!el){el=document.createElement('div');el.id='br-print';document.body.appendChild(el);}
+  el.innerHTML=imgs.map(u=>`<img src="${u}" alt="">`).join('');
+  const pg=document.createElement('style');pg.textContent='@page{size:letter landscape;margin:0}';document.head.appendChild(pg);
+  await Promise.all([...el.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):null));
+  document.body.classList.add('printing-br');
+  const done=()=>{document.body.classList.remove('printing-br');el.innerHTML='';pg.remove();window.removeEventListener('afterprint',done);};
+  window.addEventListener('afterprint',done);
+  setTimeout(()=>{window.print();setTimeout(()=>{if(document.body.classList.contains('printing-br')&&!matchMedia('print').matches)done();},1500);},50);
 }
 function boxRoomFileName(){
   const n=new Date();
@@ -8889,7 +8916,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.15f';
+const APP_VERSION='2026.12.15g';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
