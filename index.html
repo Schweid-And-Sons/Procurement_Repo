@@ -1083,7 +1083,7 @@
   .po-date input{border:none;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--text);padding:4px;}
   .po-date button.po-date-lbl{width:auto;height:34px;padding:0 10px;font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;}
   .po-date button.po-date-lbl.on{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);}
-  .po-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+  .po-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:14px;}
   .po-kpi{background:var(--surface);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);}
   .po-kpi b{display:block;font-size:22px;}
   .po-kpi span{font-size:11px;color:var(--text3);}
@@ -7143,13 +7143,14 @@ function renderPoView(noSync){try{poAutoAssign();}catch(e){}
       <div class="po-kpi"><b style="color:var(--success)">${st.filter(s=>s==='ok').length}</b><span>Received OK</span></div>
       <div class="po-kpi"><b style="color:#c76a00">${st.filter(s=>s==='diff'||s==='bol').length}</b><span>With differences</span></div>
       <div class="po-kpi"><b style="color:var(--text2)">${st.filter(s=>s==='pend'||s==='late').length}</b><span>To check</span></div>
+      ${(()=>{const t=today.reduce((a,g)=>a+linesPallets(g.lines,g.vendor).t,0);return t?`<div class="po-kpi"><b style="color:var(--accent)">≈ ${Math.round(t)}</b><span>Pallets (ref.)</span></div>`:'';})()}
     </div>`;
     const card=g=>{const s=groupStatus(g.key);const ds=deliveriesFor(g.key).filter(r=>!r.notArrived);
       return `<div class="po-card" onclick="openPoGroup('${poEsc(g.key)}')"><div class="po-main">
         <div class="po-t">${poEsc(g.po)} <span style="font-weight:500;color:var(--text3);font-size:11px">· due ${fmtDay(g.due)}${g.ydue?` <span class="po-tag" title="The planner moved this delivery">Yooz date ${fmtDay(g.ydue)}</span>`:''}${g.planner?` <span class="po-tag warn" title="${g.pnote?poEsc(g.pnote):'In the DM Planning sheet, not in Yooz/Databricks yet'}">${g.pnote?'⚠ check PO #':'planner'}</span>`:''}${ds.length>1?' · '+ds.length+' deliveries':''}</span></div>
         ${g.tracker?`<div class="po-x">📋 In Eleni's PO Tracker${g.total?' · $'+Math.round(g.total).toLocaleString():''} — <b>lines not in Yooz yet</b>. When it comes, write what arrived; it stays on this PO.</div>`:''}
         ${g.mark?`<div class="po-x">🚚 <b>Truck coming</b> — created in Next POs${RCV_NOPO.test(g.po)?' · <b>PO to assign</b> <button class="po-btn" onclick="event.stopPropagation();poGiveNumber(\''+poEsc(g.key)+'\')">＃ Add PO #</button>':''}</div>`:''}
-        <div class="po-v">${poEsc(g.vendor)} · ${g.lines.length} line(s)${g.lines.length&&g.lines.every(l=>l.recv)?' · <span style="color:var(--success);font-weight:600">received in Yooz '+fmtDay(g.lines.map(l=>l.recv).sort().pop())+'</span>':g.pt&&g.pt.rcv?' · <span style="color:var(--success);font-weight:600">received '+fmtDay(g.pt.rcv)+" (Eleni's tracker)</span>":''}${g.pt&&!g.pt.rcv&&g.pt.eta&&g.pt.eta!==g.due?' · <span class="po-tag" title="Estimated delivery in Eleni\'s PO Tracker">Eleni: ETA '+fmtDay(g.pt.eta)+'</span>':''}${g.pt&&g.pt.short?' · <span class="po-tag" title="'+poEsc(g.pt.notes)+'">Eleni: short</span>':''}</div>${g.pnote?`<div class="po-v" style="color:#c76a00">⚠ ${poEsc(g.pnote)} — check the PO # with Procurement</div>`:''}
+        <div class="po-v">${poEsc(g.vendor)} · ${g.lines.length} line(s)${(()=>{const P=linesPallets(g.lines,g.vendor);return P.t?' · ≈ '+palFmt(P.t):'';})()}${g.lines.length&&g.lines.every(l=>l.recv)?' · <span style="color:var(--success);font-weight:600">received in Yooz '+fmtDay(g.lines.map(l=>l.recv).sort().pop())+'</span>':g.pt&&g.pt.rcv?' · <span style="color:var(--success);font-weight:600">received '+fmtDay(g.pt.rcv)+" (Eleni's tracker)</span>":''}${g.pt&&!g.pt.rcv&&g.pt.eta&&g.pt.eta!==g.due?' · <span class="po-tag" title="Estimated delivery in Eleni\'s PO Tracker">Eleni: ETA '+fmtDay(g.pt.eta)+'</span>':''}${g.pt&&g.pt.short?' · <span class="po-tag" title="'+poEsc(g.pt.notes)+'">Eleni: short</span>':''}</div>${g.pnote?`<div class="po-v" style="color:#c76a00">⚠ ${poEsc(g.pnote)} — check the PO # with Procurement</div>`:''}
         <div class="po-l">${g.lines.map(l=>l.code+' '+(l.ordered!=null?l.ordered.toLocaleString():'')).join(' · ')}</div>
         ${bolTagHtml(BM.by[g.key]).replace(/'__PO__'/g,"'"+poEsc(g.po)+"'")}
       </div><span class="po-st ${s}">${ST_LABEL[s]}</span></div>`;};
@@ -7356,7 +7357,7 @@ function openPoReceive(key,opt){
   const dl=`<datalist id="po-items-dl">${ITEMS.filter(i=>!i.disc).map(i=>`<option value="${poEsc(i.code)}">${poEsc(i.name)}</option>`).join('')}</datalist>`;
   document.getElementById('po-modal-body').innerHTML=`
     <h3>Receive · ${poEsc(src.po)}${dn>1?' · delivery '+dn:''}</h3>
-    <div class="modal-loc">${isManual?'':poEsc(src.vendor)+' · '}${currentPlant} · due ${fmtDay(src.due)}</div>
+    <div class="modal-loc">${isManual?'':poEsc(src.vendor)+' · '}${currentPlant} · due ${fmtDay(src.due)}${(()=>{if(isManual)return '';const P=linesPallets(lines,src.vendor);return P.t?` · <b style="color:var(--accent)">≈ ${palFmt(P.t)}</b> <span style="font-size:11px">(reference${P.miss?', '+P.miss+' item'+(P.miss>1?'s':'')+' without pallet size':''})</span>`:'';})()}</div>
     ${isManual?`<label>Vendor (who sent it)</label><input type="text" id="po-vendor" value="${poEsc(vend0||'')}" autocomplete="off" oninput="_poForm.vendor=this.value.trim()">`:''}
     ${isManual?`<div class="po-hint">This truck is <b>not in the Yooz list</b>. Add each item that came: tap the item box, pick the code, then type the <b>BOL</b> qty (what the paper says) and what you <b>counted</b>.</div>`:''}
     <div class="po-hint"${isManual?' style="display:none"':''}><b>Ordered</b> comes from Yooz. Type the <b>BOL</b> qty (what the supplier says it sent) and what you <b>counted</b>. <b>=</b> copies the BOL into the count.${dn>1?' <b>Already received</b> shows what earlier deliveries brought.':''}</div>${poYoozOther(src.po,lines)}
@@ -7538,6 +7539,10 @@ function poManualNext(){
 /* items ordered in units that arrive as full pallets: the dock counts pallets, the app turns them into units */
 const PALLET_UNITS={'T2000':2640,'T2100':2640};          // Cryovac trays: 2,640 trays per pallet (same NJ and GA)
 const palletUnits=code=>PALLET_UNITS[String(code||'').toUpperCase().replace(/-[14]$/,'')]||0;
+/* pallets as a reference for the dock: tray pallet sizes first, then how each item comes from its supplier (same table as Next POs) */
+function refPalletUnits(code,vendor){return palletUnits(code)||((packFor(code,vendor)||{}).p)||0;}
+const palFmt=n=>{const r=Math.round(n*10)/10;return (Number.isInteger(r)?r:r.toFixed(1))+' pallet'+(r===1?'':'s');};
+function linesPallets(lines,vendor){let t=0,miss=0;(lines||[]).forEach(l=>{const q=l.ordered;if(q==null||!l.code)return;const u=refPalletUnits(l.code,vendor);if(u)t+=q/u;else miss++;});return {t,miss};}
 function poPalletsTxt(code,q){const u=palletUnits(code);if(!u||q==null)return '';const n=q/u;return (Number.isInteger(n)?n:n.toFixed(1))+' pallet'+(n===1?'':'s');}
 function poFromPallets(i){
   const f=_poForm,l=f.lines[i],u=palletUnits(l.code),pe=document.getElementById('po-pal-'+i),c=document.getElementById('po-cnt-'+i);
@@ -7550,7 +7555,7 @@ function poRowHtml(l,i,p0){
   const item=l.extra?`<div style="position:relative"><input type="text" class="po-xcode" id="po-code-${i}" placeholder="Item code…" name="wms-item-${i}" value="${poEsc(l.code||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="_poForm.lines[${i}].code=this.value.trim().toUpperCase();poXSearch(${i},this.value)" onfocus="poXSearch(${i},this.value)" onblur="setTimeout(()=>poXHide(${i}),250)"><div class="po-xsug" id="po-xs-${i}" style="display:none"></div></div><span class="po-nm" id="po-xn-${i}">${l.code&&ITEMS.find(x=>x.code===l.code)?poEsc(ITEMS.find(x=>x.code===l.code).name)+' · ':''}Not on the PO <button type="button" class="po-xdel" title="Remove this extra line" onclick="poDelExtra(${i})">✕ Remove</button></span>`
     :`<span class="po-code">${poEsc(l.code)}</span>${/^BX/i.test(l.code||'')?nickHtml(l.code):''}<span class="po-nm">${poEsc(it?(/^BX/i.test(l.code)?cleanName(it.name):it.name):l.desc)}</span>${/^BX/i.test(l.code||'')?`<button type="button" class="po-see" onclick="openBoxCard('${jsArg(l.code)}',{rcv:1})">See box</button>`:''}`;
   return `<tr${l.extra?' class="po-extra"':''}><td>${item}</td>
-    <td data-l="Ordered">${l.extra?`<input type="text" class="po-cnt po-ord" id="po-ord-${i}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Ordered?" value="${l.ordX!=null?l.ordX:''}" oninput="poUpdDiff(${i})" title="If it IS on the PO, type what was ordered (optional)">`:`<b>${l.ordered!=null?l.ordered.toLocaleString():'—'}</b>`}${pu&&l.ordered!=null?`<span class="po-bef" style="color:var(--accent)">= ${poPalletsTxt(l.code,l.ordered)}</span>`:''}${bef?`<span class="po-bef">already rec. ${bef.toLocaleString()}</span>`:''}</td>
+    <td data-l="Ordered">${l.extra?`<input type="text" class="po-cnt po-ord" id="po-ord-${i}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Ordered?" value="${l.ordX!=null?l.ordX:''}" oninput="poUpdDiff(${i})" title="If it IS on the PO, type what was ordered (optional)">`:`<b>${l.ordered!=null?l.ordered.toLocaleString():'—'}</b>`}${(()=>{if(l.extra||l.ordered==null)return '';const u=refPalletUnits(l.code,_poForm.vendor);return u?`<span class="po-bef" style="color:var(--accent)">≈ ${palFmt(l.ordered/u)}</span>`:'';})()}${bef?`<span class="po-bef">already rec. ${bef.toLocaleString()}</span>`:''}</td>
     <td data-l="BOL">${inp('bol',p0.bol,'BOL')}</td>
     <td data-l="Counted" style="white-space:nowrap">${inp('cnt',p0.counted,'Count')}<button type="button" class="po-eq" title="Counted = BOL" onclick="poSetEq(${i})">=</button>${pu?`<div class="po-pal">or <input type="text" id="po-pal-${i}" inputmode="decimal" placeholder="pallets" value="${p0.counted!=null?(p0.counted/pu):''}" oninput="poFromPallets(${i})"> pallets × ${pu.toLocaleString()}</div>`:''}</td>
     <td><span class="po-d" id="po-d-${i}"></span></td></tr>`;
@@ -8871,7 +8876,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.15a';
+const APP_VERSION='2026.12.15b';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
