@@ -1111,6 +1111,7 @@
   .pc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
   .pc-w{font-size:10px;font-weight:700;color:var(--text3);text-align:center;padding:2px 0;}
   .pc-w{text-transform:uppercase;letter-spacing:.03em;}
+  .plan-pal{font-size:10px;font-weight:600;color:var(--text3);white-space:nowrap;margin-top:2px;}
   .pc-day{min-height:74px;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,transparent);padding:5px;cursor:pointer;display:flex;flex-direction:column;gap:2px;border:2px solid transparent;transition:transform .1s;}
   .pc-day:active{transform:scale(.96);}
   .pc-day.empty{background:none;cursor:default;}
@@ -6090,7 +6091,7 @@ function renderPlanView(){
       <td><button class="plan-check${it.done?' on':''}" onclick="togglePlanDone('b','${jsArg(it.code)}')" title="Mark ready">${it.done?'✓':''}</button></td>
       <td style="font-weight:700;color:var(--accent2)">${poEsc(it.code)}</td>
       <td style="color:var(--text2);font-size:11px">${poEsc(it.desc)}${(planData.checkCodes||[]).includes(it.code)?'<div style="font-size:10px;color:var(--danger);font-weight:700">⚠ check box code in the plan</div>':''}${subTxt}</td>
-      <td>${it.needed.toLocaleString()}</td>
+      <td>${it.needed.toLocaleString()}${(u=>u?`<div class="plan-pal">≈ ${palFmt(it.needed/u)}</div>`:'')(refPalletUnits(it.code))}</td>
       <td>${stockQty.toLocaleString()}${equivNote}</td>
       <td class="${short?'plan-rem-pending':'plan-rem-ok'}" style="font-weight:700">${after.toLocaleString()}${short?'<div style="font-size:9px">short</div>':''}</td>
       <td style="font-size:10px;color:var(--text3)">${locTxt}</td>
@@ -7599,7 +7600,7 @@ const PALLET_UNITS={'T2000':2640,'T2100':2640};          // Cryovac trays: 2,640
 const palletUnits=code=>PALLET_UNITS[String(code||'').toUpperCase().replace(/-[14]$/,'')]||0;
 /* pallets as a reference for the dock: tray pallet sizes first, then how each item comes from its supplier (same table as Next POs) */
 function refPalletUnits(code,vendor){return palletUnits(code)||((packFor(code,vendor)||{}).p)||0;}
-const palFmt=n=>{const r=Math.round(n*10)/10;return (Number.isInteger(r)?r:r.toFixed(1))+' pallet'+(r===1?'':'s');};
+const palFmt=n=>{const r=Math.round(n*10)/10;if(!r&&n>0)return '< 0.1 pallet';return (Number.isInteger(r)?r:r.toFixed(1))+' pallet'+(r===1?'':'s');};
 function linesPallets(lines,vendor){let t=0,miss=0;(lines||[]).forEach(l=>{const q=l.ordered;if(q==null||!l.code)return;const u=refPalletUnits(l.code,vendor);if(u)t+=q/u;else miss++;});return {t,miss};}
 function poPalletsTxt(code,q){const u=palletUnits(code);if(!u||q==null)return '';const n=q/u;return (Number.isInteger(n)?n:n.toFixed(1))+' pallet'+(n===1?'':'s');}
 function poFromPallets(i){
@@ -8934,7 +8935,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.15i';
+const APP_VERSION='2026.12.17a';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
