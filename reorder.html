@@ -324,7 +324,7 @@
 <script>(function(){try{if(localStorage.getItem('wms_theme')==='dark')document.documentElement.classList.add('theme-dark');}catch(e){}})();</script>
 <div class="strip"><div>🛒 <b id="plant-name">NEW JERSEY</b><span class="sub">· Next POs</span></div><span class="tb-right"><button class="tb-btn theme-mini" onclick="toggleThemeMini(event)" title="Night mode">🌙</button><a class="tb-btn" id="plant-switch" href="#" title="Switch plant">⇄</a><a class="tb-btn" href="index.html?menu=1" title="Main menu">⌂ Menu</a></span></div>
 <div class="wrap">
-  <div class="head"><h1>Next POs <span class="ver">v 2026.12.15b</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
+  <div class="head"><h1>Next POs <span class="ver">v 2026.12.18a</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
   <div class="views"><button id="v-pos" class="vw on" onclick="setView('pos')">🛒 Orders</button><button id="v-tdy" class="vw" onclick="setView('tdy')">📝 Today's orders</button><button id="v-chg" class="vw" onclick="setView('chg')">🔄 Changes</button></div>
   <div class="status" id="status">Checking stock, plan and Yooz…</div>
   <div id="body"><div class="loading"><div class="spin"></div>Checking stock, production plan and Yooz POs…<br><span style="font-size:12px;color:var(--text3)">This can take up to a minute the first time.</span></div></div>
@@ -360,6 +360,7 @@ document.documentElement.style.setProperty('--plant',PLANT==='NJ'?'#1d4ed8':'#15
 function sonicFirst(d){try{(d&&d.rows||[]).forEach(r=>{if(Array.isArray(r.codes)&&r.codes.length>1)r.codes.sort((a,b)=>(/PCA/i.test(a)?1:0)-(/PCA/i.test(b)?1:0));});}catch(e){}}
 let data=null,tab=null,cat='ALL',q='',open=new Set(),reqId=0,busy=false,ready=false,pendingAsk=null;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function jsArg(s){return esc(String(s==null?'':s).replace(/[\\'"<>&`]/g,''));}   // value inside onclick='…': quotes and tags removed
 const n0=n=>Math.round(+n||0).toLocaleString('en-US');
 const n1=n=>(+n||0)>=10?n0(n):(Math.round((+n||0)*10)/10).toLocaleString('en-US');
 const dayTxt=d=>new Date(d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
@@ -581,7 +582,7 @@ function joinDo(d){const po=poNorm((document.getElementById('po-j')||{}).value||
   {const ex=(window._joinEx||[]).find(x=>x.po===po);if(ex&&ex.day)d=ex.day;}   // more lines for a PO already created → they arrive with it (one PO in Receiving, no overwriting)
   const it=joinItems(),list=it.map(({r,o})=>({key:o.key,mark:Object.assign(markOf(r,o,Object.assign({done:true,pending:false,joined:true},po?{po}:{})),{dl:[{d,q:o.qty}]})}));
   sendSave({type:'wms-reorder-mark',list});closeSheet();JOIN.clear();toast('✅ '+list.length+' marked created as one PO'+(po?' — '+po:''));render();}
-function stateChips(r,o){const k=esc(o.key||'').replace(/'/g,''),b=esc(r.base);
+function stateChips(r,o){const k=jsArg(o.key||''),b=jsArg(r.base);
   if(!o.done){const id=r.base+'|'+o.key,on=JOIN.has(id),first=[...JOIN.values()][0],off=!on&&first&&first.vk!==joinVk(r,o);
     const ck=`<button class="o-ck${on?' on':''}${off?' off':''}" onclick="joinTap('${b}','${k}')" title="Join with other POs of this supplier">${on?'✓':''}</button>`;
     if(on&&JOIN.size>=2)return `<div class="o-acts">${ck}<span class="o-join">in the joined PO ↓</span></div>`;
@@ -604,8 +605,8 @@ function nextOrders(r){
     const tag=o.done?`<span class="o-tag">✅ Created${who}</span>`:o.pending?`<span class="o-tag pe">⏳ Pending${who}</span>`:o.edited?`<span class="o-tag ed">✏️ Quantity changed${who}</span>`:'';
     const dd=r.dbar?o.qty/r.dbar:0,tk=tick[o.key];
     const ddTxt=tk?` <span class="o-cov">${tk.n>1?'+≈ '+n1(dd)+' days → <b>≈ '+n1(tk.days)+' days together</b>':'(≈ '+n1(dd)+' days of use)'}${tk.c?' · <b>'+tk.c+'</b>':''}</span>`:dd>=0.5?' <span style="color:var(--text3)">(≈ '+n1(dd)+' days of use)</span>':'';
-    return `<div class="o-row${o.done?' done':''}${tk?' tk':''}"><b>${ordTxt[i]||(i+1)+'th'} PO</b> · ${when} · ${qtyTxt(r,o.qty,o.pallets)}${ddTxt}${!o.done?` <button class="o-how" onclick="howPO('${esc(r.base)}','${esc(o.key)}')">🧮 How?</button>`:''}${o.rush?' <span class="late">rush'+(o.via?' ('+esc(o.via)+')':'')+' — ask for the earliest delivery</span>':''} · ${dlTxt(o)} ${tag}${stateChips(r,o)}</div>`;}).join('');
-  const more=os.length>2?`<button class="c-more" onclick="moreOpen.has('${esc(r.base)}')?moreOpen.delete('${esc(r.base)}'):moreOpen.add('${esc(r.base)}');render()">${moreOpen.has(r.base)?'Show fewer POs ▴':'Show '+(Math.min(os.length,6)-2)+' more PO(s) ahead ▾'}</button>`:'';
+    return `<div class="o-row${o.done?' done':''}${tk?' tk':''}"><b>${ordTxt[i]||(i+1)+'th'} PO</b> · ${when} · ${qtyTxt(r,o.qty,o.pallets)}${ddTxt}${!o.done?` <button class="o-how" onclick="howPO('${jsArg(r.base)}','${jsArg(o.key)}')">🧮 How?</button>`:''}${o.rush?' <span class="late">rush'+(o.via?' ('+esc(o.via)+')':'')+' — ask for the earliest delivery</span>':''} · ${dlTxt(o)} ${tag}${stateChips(r,o)}</div>`;}).join('');
+  const more=os.length>2?`<button class="c-more" onclick="moreOpen.has('${jsArg(r.base)}')?moreOpen.delete('${jsArg(r.base)}'):moreOpen.add('${jsArg(r.base)}');render()">${moreOpen.has(r.base)?'Show fewer POs ▴':'Show '+(Math.min(os.length,6)-2)+' more PO(s) ahead ▾'}</button>`:'';
   // tell her POs can be joined (only while nothing is joined yet and this item has a PO not created)
   const tip=os.some(o=>!o.done)&&JOIN.size<2?`<div class="o-tip">☐ <b>Tip:</b> you can join POs into one — check the box of each PO (any day, any item of the same supplier) and use the green bar.</div>`:'';
   return '<div class="c-orders">'+rows+more+tip+'</div>';
@@ -664,12 +665,12 @@ function tooBig(base){const r=(data.rows||[]).find(x=>x.base===base);if(!r)retur
   window._tb={r,cfg,v:+(r.sdays||0)};
   withPin(drawTooBig);}
 function drawTooBig(){const t=window._tb,r=t.r;
-  sheet(`<h2>🔧 Order too big?</h2><div class="hint"><b>${esc(r.codes.join(' + '))}</b> · priority ${r.cls||'—'}<br>
+  sheet(`<h2>🔧 Order too big?</h2><div class="hint"><b>${esc(r.codes.join(' + '))}</b> · priority ${esc(r.cls||'—')}<br>
     The cushion (safety stock) is extra stock kept on top of what production uses. A smaller cushion = smaller orders, but less protection if a truck is late.</div>
-    <div class="hint">Now: <b>${n1(t.v)} days</b> ≈ ${n0(t.v*(r.dbar||0))} ${unitOf(r)||''}${r.ssOwn?' (own setting for this item)':' (setting for all priority '+(r.cls||'')+' items)'}</div>
+    <div class="hint">Now: <b>${n1(t.v)} days</b> ≈ ${n0(t.v*(r.dbar||0))} ${unitOf(r)||''}${r.ssOwn?' (own setting for this item)':' (setting for all priority '+esc(r.cls||'')+' items)'}</div>
     <div class="row2"><button class="big gray" onclick="window._tb.v=Math.max(0,window._tb.v-0.5);drawTooBig()">− ½ day</button><button class="big gray" onclick="window._tb.v=Math.min(30,window._tb.v+0.5);drawTooBig()">+ ½ day</button></div>
     <button class="big" onclick="saveTooBig('item')">Save for this item only</button>
-    <button class="big gray" onclick="saveTooBig('all')">Save for all priority ${r.cls||''} items</button>
+    <button class="big gray" onclick="saveTooBig('all')">Save for all priority ${esc(r.cls||'')} items</button>
     ${r.ssOwn?'<button class="big gray" onclick="saveTooBig(\'reset\')">Back to the priority setting</button>':''}
     <button class="big gray" onclick="closeSheet()">Cancel</button>`);}
 function saveTooBig(mode){const t=window._tb,c=t.cfg;
@@ -714,7 +715,7 @@ function calcBlock(r){
     <div class="blk-n"><b>Equation:</b> left = have + coming − use. Order when "left" would go under the cushion, the supplier's days before; quantity in full pallets${r.pack&&r.pack.p>1?' ('+n0(r.pack.p)+' per pallet)':''}.<br><b>When:</b> ${when}.</div></div>`;
 }
 function suggestions(r){
-  const S=[],u=esc(unitOf(r)||''),o=groupOrders(r.orders).find(x=>!x.done&&!x.pending),b=esc(r.base);
+  const S=[],u=esc(unitOf(r)||''),o=groupOrders(r.orders).find(x=>!x.done&&!x.pending),b=jsArg(r.base);
   if(o&&o.rush)S.push(`📞 Call ${esc(o.via||'the supplier')}: ${n0(o.qty)} ${u} must be IN by ${dayTxt(o.arrive)}.`);
   if(r.dmpCheck&&!r.dmpCheck.ok)S.push(`⚠ Even with the POs it's ${n0(-r.dmpCheck.left)} short of the sheet — ask for an earlier delivery.`);
   (r.late||[]).forEach(x=>S.push(`⏳ PO ${esc(x.po)} (${n0(x.qty)}) was due ${dayTxt(x.eta+'T12:00:00')}: assumed in the morning count. If it's not on the shelf, ask ${esc(x.sup||'the supplier')} — then order the difference.`));
@@ -726,7 +727,7 @@ function suggestions(r){
   return S.length?`<div class="blk"><div class="blk-h">Suggestions</div><ul class="sug">${S.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`:'';
 }
 function facts(r){const m=r.main||{};
-  return `<div class="blk-n" style="margin-top:6px">${esc(m.vendor||'')}${r.Lavg?' · ~'+Math.round(r.Lavg)+' days':''}${m.onTime!=null?' · '+m.onTime+'% on time':''}${r.pack?' · '+n0(r.pack.p)+' per pallet':''}${r.cls?' · priority '+r.cls:''}${r.y12?' · last 12 months '+n0(r.y12):''}</div>`;}
+  return `<div class="blk-n" style="margin-top:6px">${esc(m.vendor||'')}${r.Lavg?' · ~'+Math.round(r.Lavg)+' days':''}${m.onTime!=null?' · '+m.onTime+'% on time':''}${r.pack?' · '+n0(r.pack.p)+' per pallet':''}${r.cls?' · priority '+esc(r.cls):''}${r.y12?' · last 12 months '+n0(r.y12):''}</div>`;}
 /* items that do the same job: order either one */
 const SAME_USE=[['M1500','M1150']];
 /* machine tape, meters per case (6 rolls × 1,500 m / 6 × 914 m) — counted in cases */
@@ -810,7 +811,7 @@ function weekStrip(r){const w=weekData(r),u=esc(unitOf(r)||'');if(!w.planRow&&!(
     <tr><td>🚚 Arrives</td>${w.days.map(k=>`<td>${w.arr[k]?n0(w.arr[k]):''}${k===t&&nl?'<span class="wv">⚠ verify</span>':''}${!w.arr[k]&&!(k===t&&nl)?'—':''}</td>`).join('')}</tr>
   </table><div class="wn">${u} · ${w.planRow?'same dates as the planning sheet':'not in Juan\'s plan — use from the morning counts'}</div></div>`;}
 function card(r){
-  const key=r.base,k=esc(key).replace(/'/g,'');
+  const key=r.base,k=jsArg(key);
   const det=open.has(key)?`<div class="c-det c-det2">${dmpLine(r)}${useBlock(r)}${planDays(r)}${calcBlock(r)}${facts(r)}</div>`:'';
   const nSug=((r.orders||[]).some(o=>o.rush&&!o.done)?1:0)+((r.rcvNew||[]).length);
   const nLate=(r.late||[]).length;
@@ -818,7 +819,7 @@ function card(r){
   const al=[{a:'rec',c:'warn',t:'',h:''},{a:'late',c:'warn',t:'⏳ '+(nLate>1?nLate+' POs':'PO')+' late or due',h:lateTxt(r)},
     {a:'same',c:'info',t:'🔁 Same use',h:sameTxt(r)},{a:'sug',c:'info',t:'💡 '+nSug+' suggestion'+(nSug>1?'s':''),h:nSug?suggestions(r):''},{a:'info',c:'',t:'ℹ️ Covered until · lead time',h:`<div class="c-sub">${subLine(r)}</div>`}].filter(x=>x.h&&x.h.replace(/<[^>]*>/g,'').trim());
   return `<div class="card ${r.st}" data-k="${k}">
-    <div class="c-top">${r.cls?`<span class="cls ${r.cls}">${r.cls}</span>`:''}<span class="c-code">${esc((r.codes||[r.base]).join(' + '))}</span>${r.nick?`<span class="c-nick">${esc(r.nick)}</span>`:''}<span class="c-name">${esc(r.name||'')}</span>${r.brand?`<span class="c-brand">${esc(r.brand)}</span>`:''}</div>
+    <div class="c-top">${r.cls?`<span class="cls ${esc(r.cls)}">${esc(r.cls)}</span>`:''}<span class="c-code">${esc((r.codes||[r.base]).join(' + '))}</span>${r.nick?`<span class="c-nick">${esc(r.nick)}</span>`:''}<span class="c-name">${esc(r.name||'')}</span>${r.brand?`<span class="c-brand">${esc(r.brand)}</span>`:''}</div>
     <div class="c-body"><div class="c-l">
       ${metrics(r)}
       ${truckTxt(r)}
@@ -833,7 +834,7 @@ function card(r){
       <button class="chip${open.has(key)?' on':''}" onclick="toggle('${k}')">${open.has(key)?'▴ Hide details':'📋 Details'}</button>
       <button class="chip more" onclick="this.closest('.card').querySelector('.c-menu').classList.toggle('on')" aria-label="More options">⋯ More</button>
     </div>
-    <div class="c-menu"><button onclick="toggleNeed('${esc(r.base)}')">${r.notNeeded?'↩ Needed again in '+PLANT:'🚫 Not needed in '+PLANT}</button></div>
+    <div class="c-menu"><button onclick="toggleNeed('${jsArg(r.base)}')">${r.notNeeded?'↩ Needed again in '+PLANT:'🚫 Not needed in '+PLANT}</button></div>
     ${det}
   </div>`;
 }
@@ -856,7 +857,7 @@ function ordersBox(){const rows=(data&&data.rows)||[];if(!rows.length)return '';
     (LP[k]=LP[k]||{po:x.po,sup:x.sup,eta:x.eta,ls:[]}).ls.push(esc((r.codes||[r.base])[0])+' '+(x.early?n0(x.qty)+' (came early?)':x.partial?(x.rec>0?n0(x.qty)+' of '+n0(x.ord)+' missing':n0(x.ord)+' never arrived'):n0(x.qty)));}));
   const lp=Object.values(LP).sort((a,b)=>a.eta.localeCompare(b.eta));
   const lpw=lp.length?`<div class="ob-w">🚚 <b>${lp.length} PO${lp.length>1?'s were':' was'} due and ${lp.length>1?'are':'is'} not verified</b> — we don't know if ${lp.length>1?'they are':'it is'} in the inventory. Verify before ordering.
-    <details class="ob-l" style="margin:6px 0 0"><summary>See which ▾</summary>${lp.map(x=>`<div class="ob-it" style="font-size:13px"><b>${esc(x.po)}</b>${x.sup?' · '+esc(x.sup):''} · due ${dShort(x.eta)} <button class="st" style="float:right;padding:3px 9px;font-size:12px" onclick="poDismissR('${esc(x.po)}')">🙈 Dismiss</button><br><span class="mut">${x.ls.join(' · ')}</span></div>`).join('')}</details></div>`:'';
+    <details class="ob-l" style="margin:6px 0 0"><summary>See which ▾</summary>${lp.map(x=>`<div class="ob-it" style="font-size:13px"><b>${esc(x.po)}</b>${x.sup?' · '+esc(x.sup):''} · due ${dShort(x.eta)} <button class="st" style="float:right;padding:3px 9px;font-size:12px" onclick="poDismissR('${jsArg(x.po)}')">🙈 Dismiss</button><br><span class="mut">${x.ls.join(' · ')}</span></div>`).join('')}</details></div>`:'';
   const pbs=!today?pbbState():null;
   const warn=lpw+(!today&&pbs&&pbs.ok?`<div class="ob-w" style="border-color:var(--line,#ddd);background:transparent">📐 <b>On hand is estimated</b> · last count ${dShort(pbs.need.from)} − real use from Power BI (${dShort(pbs.PB.from)} – ${dShort(pbs.PB.to)}) + what was received.</div>`
     :!today&&pbs?`<div class="ob-w">⚠ <b>Today's inventory count isn't in yet</b> — on hand is <b>📐 estimated</b> with the plan. <a href="#" onclick="pbbPick();return false"><b>📊 Load the Power BI box use from ${dShort(pbs.need.from)} to ${dShort(pbs.need.to)}</b></a> for the real use.</div>`
@@ -873,7 +874,7 @@ function ordersBox(){const rows=(data&&data.rows)||[];if(!rows.length)return '';
 function toolsMenu(){const cfg=(data&&data.cfg)||{days:[]};const t0=addDays(0);
   const rec=(cfg.days||[]).map((on,i)=>on?DAYN[i]:null).filter(Boolean).join(', ')||'none';
   const hol=(cfg.holidays||[]).filter(h=>new Date(h.d+'T00:00:00')>=t0).sort((a,b)=>a.d.localeCompare(b.d))[0];
-  return `<div class="tm" id="tm"><div class="s">Safety stock <b>A ${(cfg.ss||{}).A??2} · B ${(cfg.ss||{}).B??1} · C ${(cfg.ss||{}).C??1} days</b> (Sonic ½ · PCA 1) · Box minimum <b>A ${(cfg.minDays||{}).A??1} · B ${(cfg.minDays||{}).B??2} · C ${(cfg.minDays||{}).C??2} days</b> · We receive <b>${rec}</b>${hol?' · next holiday '+dayTxt(hol.d+'T12:00:00')+' ('+esc(hol.n)+')':''}${data&&data.racks?' · '+data.racks+' rack positions':''}</div>
+  return `<div class="tm" id="tm"><div class="s">Safety stock <b>A ${(cfg.ss||{}).A??2} · B ${(cfg.ss||{}).B??1} · C ${(cfg.ss||{}).C??1} days</b> (Sonic ½ · PCA 1) · Box minimum <b>A ${(cfg.minDays||{}).A??1} · B ${(cfg.minDays||{}).B??2} · C ${(cfg.minDays||{}).C??2} days</b> · We receive <b>${rec}</b>${hol?' · next holiday '+dayTxt(hol.d+'T12:00:00')+' ('+esc(hol.n)+')':''}${data&&data.racks?' · '+esc(data.racks)+' rack positions':''}</div>
     <div class="tools"><button class="tool-btn" onclick="openDays()">⚙️ Receiving days & safety stock</button><button class="tool-btn" onclick="openSuppliers()">🏭 Suppliers</button></div>
     <div class="tools" style="margin-top:6px"><span class="s">View on this device:</span><button class="tool-btn${mode()==='ord'?' on':''}" onclick="setMode('ord')">🛒 Ordering</button><button class="tool-btn${mode()==='inv'?' on':''}" onclick="setMode('inv')">📦 Inventory</button></div>
     ${mode()==='ord'?'':`<div class="tools" style="margin-top:6px"><button class="tool-btn" onclick="insSup()">⭐ Supplier scorecard</button><button class="tool-btn" onclick="insWhat()">🔮 What if…</button><button class="tool-btn" onclick="insWeek()">📈 This week (pilot)</button></div>`}</div>`;}
@@ -1134,17 +1135,17 @@ function drawDays(){const c=cfgEdit,t0=ymdL(addDays(0));
     <div class="sec">Every week</div>
     <div class="days">${[1,2,3,4,5,6,0].map(i=>`<div class="day${c.days[i]?' on':''}" onclick="cfgEdit.days[${i}]=!cfgEdit.days[${i}];drawDays()">${DAYN[i]}</div>`).join('')}</div>
     <div class="sec">Holidays (no receiving, no ordering)</div>
-    <div class="lst">${hol.map(h=>`<div><span>${dayTxt(h.d+'T12:00:00')} · ${esc(h.n)}${h.d<t0?' <span style="color:var(--text3)">(past)</span>':''}</span><button onclick="cfgEdit.holidays=cfgEdit.holidays.filter(x=>x.d!=='${h.d}');drawDays()">✕</button></div>`).join('')||'<div>None</div>'}</div>
+    <div class="lst">${hol.map(h=>`<div><span>${dayTxt(h.d+'T12:00:00')} · ${esc(h.n)}${h.d<t0?' <span style="color:var(--text3)">(past)</span>':''}</span><button onclick="cfgEdit.holidays=cfgEdit.holidays.filter(x=>x.d!=='${jsArg(h.d)}');drawDays()">✕</button></div>`).join('')||'<div>None</div>'}</div>
     <div class="row2"><input type="date" id="hd"><input type="text" id="hn" placeholder="Name (e.g. Christmas)"></div>
     <button class="big gray" onclick="addHol()">+ Add holiday</button>
     <div class="sec" style="margin-top:16px">One-time changes</div>
     <div class="hint">For one date only, e.g. "this Monday we DO receive". The week above stays the same.</div>
-    <div class="lst">${ex.map(([d,on])=>`<div><span>${dayTxt(d+'T12:00:00')} · ${on?'✅ We receive':'⛔ No receiving'}</span><button onclick="delete cfgEdit.extra['${d}'];drawDays()">✕</button></div>`).join('')||'<div>None</div>'}</div>
+    <div class="lst">${ex.map(([d,on])=>`<div><span>${dayTxt(d+'T12:00:00')} · ${on?'✅ We receive':'⛔ No receiving'}</span><button onclick="delete cfgEdit.extra['${jsArg(d)}'];drawDays()">✕</button></div>`).join('')||'<div>None</div>'}</div>
     <input type="date" id="xd">
     <div class="row2"><button class="big gray" onclick="addEx(true)">✅ We receive that day</button><button class="big gray" onclick="addEx(false)">⛔ No receiving</button></div>
     <div class="sec" style="margin-top:16px">🚫 No production</div>
     <div class="hint">A day the plan has but production won't run (e.g. Saturday cancelled). Its use moves to the next work day.</div>
-    <div class="lst">${(c.noProd||[]).slice().sort().map(d=>`<div><span>${dayTxt(d+'T12:00:00')}${d<t0?' <span style="color:var(--text3)">(past)</span>':''}</span><button onclick="cfgEdit.noProd=cfgEdit.noProd.filter(x=>x!=='${d}');drawDays()">✕</button></div>`).join('')||'<div>None</div>'}</div>
+    <div class="lst">${(c.noProd||[]).slice().sort().map(d=>`<div><span>${dayTxt(d+'T12:00:00')}${d<t0?' <span style="color:var(--text3)">(past)</span>':''}</span><button onclick="cfgEdit.noProd=cfgEdit.noProd.filter(x=>x!=='${jsArg(d)}');drawDays()">✕</button></div>`).join('')||'<div>None</div>'}</div>
     <input type="date" id="npd"><button class="big gray" onclick="addNoProd()">🚫 No production that day</button>
     <div class="sec" style="margin-top:16px">Safety stock (cushion), in days of use</div>
     <div class="hint">Extra stock so a late truck or an extra run doesn't stop the line. A = most used items.</div>
@@ -1161,7 +1162,7 @@ function ltSection(c){const sup={};(data&&data.rows||[]).forEach(r=>{const k=r.v
     if(r.ltSrc==='yooz'){s2.yooz++;s2.days.push(r.L);}else s2.man++;});
   const rowsS=Object.entries(sup).sort((a,b)=>(a[1].man?0:1)-(b[1].man?0:1)||a[0].localeCompare(b[0])).map(([k,v])=>{
     const med=v.days.length?v.days.slice().sort((a,b)=>a-b)[Math.floor(v.days.length/2)]:0;
-    return `<div><span><b>${esc(k)}</b> <span style="color:var(--text3)">${v.yooz?'from Yooz ~'+n0(med)+' d':''}${v.yooz&&v.man?' · ':''}${v.man?v.man+' item(s) set by hand':''}</span></span>${v.man?`<input type="number" inputmode="numeric" min="1" max="90" style="width:70px" value="${(c.ltSup||{})[k]||''}" placeholder="7" onchange="cfgEdit.ltSup['${esc(k)}']=+this.value||undefined">`:''}</div>`;}).join('');
+    return `<div><span><b>${esc(k)}</b> <span style="color:var(--text3)">${v.yooz?'from Yooz ~'+n0(med)+' d':''}${v.yooz&&v.man?' · ':''}${v.man?v.man+' item(s) set by hand':''}</span></span>${v.man?`<input type="number" inputmode="numeric" min="1" max="90" style="width:70px" value="${(c.ltSup||{})[k]||''}" placeholder="7" onchange="cfgEdit.ltSup['${jsArg(k)}']=+this.value||undefined">`:''}</div>`;}).join('');
   const it=Object.entries(c.ltItem||{});
   // ⚡ suppliers that deliver when we ask — saved for every device
   const FD=PLANT==='NJ'?{SONIC:0,PCA:1}:{SONIC:1,PCA:1},fk=[...new Set(Object.keys(FD).concat(Object.keys(c.ltFast||{})))];
@@ -1169,7 +1170,7 @@ function ltSection(c){const sup={};(data&&data.rows||[]).forEach(r=>{const k=r.v
   const opt=(k,v,t)=>`<option value="${v}"${String(fv(k)??'')===String(v)?' selected':''}>${t}</option>`;
   const fastS=`<div class="sec" style="margin-top:16px">⚡ Deliver when we ask</div>
     <div class="hint">Suppliers that bring a PO when we need it (one PO per delivery day). How long from the order to our dock? Change it here if a supplier tells us it can't anymore.</div>
-    <div class="lst">${fk.map(k=>`<div><span><b>${esc(k)}</b></span><select style="padding:7px 10px;border-radius:10px;border:1px solid var(--border,#ccc);font-size:14px;background:var(--card,#fff);color:inherit" onchange="cfgEdit.ltFast['${esc(k)}']=this.value===''?'':+this.value">${opt(k,0,'Same day')}${opt(k,1,'Next day')}${opt(k,2,'2 days')}${opt(k,3,'3 days')}${opt(k,'','Not on request')}</select></div>`).join('')}</div>`;
+    <div class="lst">${fk.map(k=>`<div><span><b>${esc(k)}</b></span><select style="padding:7px 10px;border-radius:10px;border:1px solid var(--border,#ccc);font-size:14px;background:var(--card,#fff);color:inherit" onchange="cfgEdit.ltFast['${jsArg(k)}']=this.value===''?'':+this.value">${opt(k,0,'Same day')}${opt(k,1,'Next day')}${opt(k,2,'2 days')}${opt(k,3,'3 days')}${opt(k,'','Not on request')}</select></div>`).join('')}</div>`;
   return fastS+`<div class="sec" style="margin-top:16px">🚚 Lead time (days)</div>
     <div class="hint">From the PO to our dock. Suppliers with Yooz data use their real days. The others use what you type here (7 until set). An item set below wins over everything.</div>
     <div class="lst">${rowsS||'<div>—</div>'}</div>
@@ -1229,7 +1230,7 @@ function howExample(){
     <li><b>Have:</b> ${n0(r.stock)} ${u} in stock + ${n0(r.open)} on the way${(r.coming||[]).length?' ('+r.coming.length+' PO'+(r.coming.length>1?'s':'')+')':''}.</li>
     <li><b>Will use:</b> ${n0(r.ptot)} ${u} in the production plan, then ~${n0((r.dbar||0)*7/5)} per working day.</li>
     <li><b>Covered until:</b> ${cov} — the last day stock + POs on the way are enough.</li>
-    <li><b>Cushion:</b> priority ${r.cls||'—'} = ${n1(r.sdays)} days of use ≈ ${n0(r.ss)} ${u}.</li>
+    <li><b>Cushion:</b> priority ${esc(r.cls||'—')} = ${n1(r.sdays)} days of use ≈ ${n0(r.ss)} ${u}.</li>
     <li><b>When:</b> ${esc(sup)} takes ~${L} days, so to arrive before we dip into the cushion it must be ordered ${new Date(o.orderBy)<=addDays(0)?'<b>today</b>':'by <b>'+dayTxt(o.orderBy)+'</b>'}${o.rush?' (rush: we would run out before a normal PO arrives)':''}.</li>
     <li><b>How much:</b> enough to stay above the cushion until the next order arrives = ${n0(o.qty)} ${u}${o.pallets?' = <b>'+(Math.round(o.pallets*10)/10)+' full pallet'+(o.pallets>1?'s':'')+'</b>'+(r.pack&&r.pack.p>1?' of '+n0(r.pack.p):''):''}, delivered ${dlTxt(o).replace(/^arrives /,'')}.</li>
   </ol></div>`;
@@ -1330,7 +1331,7 @@ function covSection0(){const S=covState();if(!S)return '';
   const line=x=>{const off=COV.off.has(x.r.base),u=esc(unitOf(x.r)||'');
     const q=COV.mode==='daily'&&x.dl.length>1?x.dl.map(y=>`${DAYN[new Date(y.d+'T12:00:00').getDay()]} <b>${n0(y.q)}</b>`).join(' · '):`<b>${n0(x.qty)}</b> ${u}`;
     return `<div class="o-row${off?' done':''}" style="display:flex;gap:8px;align-items:flex-start">
-      <button class="o-ck${off?'':' on'}" style="width:26px;height:26px;flex:none" onclick="COV.off.has('${esc(x.r.base)}')?COV.off.delete('${esc(x.r.base)}'):COV.off.add('${esc(x.r.base)}');render()" title="Include">${off?'':'✓'}</button>
+      <button class="o-ck${off?'':' on'}" style="width:26px;height:26px;flex:none" onclick="COV.off.has('${jsArg(x.r.base)}')?COV.off.delete('${jsArg(x.r.base)}'):COV.off.add('${jsArg(x.r.base)}');render()" title="Include">${off?'':'✓'}</button>
       <div style="flex:1"><b>${esc((x.r.codes||[x.r.base]).join(' + '))}</b> <span class="mut">${esc(x.r.name||'')}</span>${x.r.brand?` <span class="c-brand">${esc(x.r.brand)}</span>`:''}<br>
       ${x.qty?q+(x.pal>=0.05?' <span class="mut">('+(Math.abs(x.pal-Math.round(x.pal))<0.05?Math.round(x.pal):n1(x.pal))+' pal)</span>':'')+(x.cov?' → <span class="o-cov"><b>'+x.cov+'</b></span>':''):''}
       ${x.before?`<div class="late">⚠ runs out ${day(x.before)} — before ${day(days[0])}: call for a rush</div>`:''}</div></div>`;};
@@ -1463,7 +1464,7 @@ function conf(r){if(r.pbi||(r.kind==='box'&&r.ptot))return ['g','sure'];const iu
   if(iu&&iu.pairs>=6)return ['g','sure'];if(iu&&iu.pairs>=3)return ['o','fair'];return ['r','rough'];}
 /* one row per item: days of stock vs supplier days (the gauge), what to do. Tap = the full card, one at a time */
 let openRow='';
-function row(r){const key=r.base,k=esc(key).replace(/'/g,''),u=esc(unitOf(r)||'');
+function row(r){const key=r.base,k=jsArg(key),u=esc(unitOf(r)||'');
   const d=r.dbar>0?r.stock/r.dbar:null,L=Math.max(1,Math.round(r.Lavg||r.L||1));
   const max=Math.max(14,L*2.2),w=d==null?100:Math.min(100,Math.round(d/max*100)),mk=Math.min(97,Math.round(L/max*100));
   const col=r.st==='red'?'var(--danger)':r.st==='amber'?'var(--warn)':'var(--success)';
@@ -1683,7 +1684,7 @@ function countCard(r){const dd=k=>{const d=new Date(k+'T12:00:00');return DAYN[d
     </div>
     <div class="hint" style="margin:4px 0 8px">${r.kind==='box'?"Use expected from Production Plan":r.pbi?'Use expected from Power BI':'Use expected from the usual use'}${l?' · 📍 '+esc(l.l)+(l.n>1?' (+'+(l.n-1)+' more)':''):''}</div>
     <div class="c-acts">
-      <button class="c-btn" style="border-color:var(--success);color:var(--success)" onclick="cntSetOk('${esc(r.base)}')">✓ The count is right</button>
+      <button class="c-btn" style="border-color:var(--success);color:var(--success)" onclick="cntSetOk('${jsArg(r.base)}')">✓ The count is right</button>
       ${c.why==='up'?`<button class="c-btn" onclick="window.open('index.html?receiving=${PLANT}','_blank')">🚚 A truck came → Receiving</button>`:''}
       <button class="c-btn" onclick="window.open('index.html','_blank')">📍 Fix it in the WMS</button>
     </div></div>`;}
@@ -1730,10 +1731,10 @@ function supHtml(){if(!data||!data.rows)return '';
       const st=o.done?'<span class="o-tag">✅ Created</span>':o.pending?'<span class="o-tag pe">⏳ Pending</span>':o.edited?'<span class="o-tag ed">✏️ changed</span>':'';
       const hint=alt==='SONIC'&&o.rush?`<div class="s" style="color:var(--warn)">💡 Rush: Sonic is faster than PCA — consider sending it to Sonic.</div>`:'';
       const jid=r.base+'|'+o.key,jon=JOIN.has(jid),jf=[...JOIN.values()][0],joff=!jon&&jf&&jf.vk!==joinVk(r,o);
-      const ck=o.done?'':`<button class="o-ck${jon?' on':''}${joff?' off':''}" style="width:28px;height:28px;font-size:15px;vertical-align:middle;margin-right:6px" onclick="joinTap('${esc(r.base)}','${esc(o.key).replace(/'/g,'')}')" title="Join into one PO">${jon?'✓':''}</button>`;
+      const ck=o.done?'':`<button class="o-ck${jon?' on':''}${joff?' off':''}" style="width:28px;height:28px;font-size:15px;vertical-align:middle;margin-right:6px" onclick="joinTap('${jsArg(r.base)}','${jsArg(o.key).replace(/'/g,'')}')" title="Join into one PO">${jon?'✓':''}</button>`;
       return `<div class="o-row${o.done?' done':''}">${ck}<b>${esc((r.codes||[r.base]).join(' + '))}</b> <span class="mut">${esc(r.name||'')}</span>${r.brand?` <span class="c-brand">${esc(r.brand)}</span>`:''}${jon&&JOIN.size>=2?' <span class="o-join">in the joined PO ↓</span>':''}<br>
         ${qtyTxt(r,o.qty,palOf(r,o,g.k))}${o.rush?' <span class="late">rush</span>':''} · ${dlTxt(o)} ${st}${hint}
-        ${now&&!o.done?`<div class="o-acts"><button class="st" onclick="editQty('${esc(r.base)}','${esc(o.key).replace(/'/g,'')}')">✏️ Qty</button>${alt?`<button class="st" onclick="switchSup('${esc(r.base)}','${esc(o.key).replace(/'/g,'')}','${alt}')">⇄ Send to ${alt==='PCA'?'PCA':'Sonic'}</button>`:''}</div>`:''}</div>`;}).join('');
+        ${now&&!o.done?`<div class="o-acts"><button class="st" onclick="editQty('${jsArg(r.base)}','${jsArg(o.key).replace(/'/g,'')}')">✏️ Qty</button>${alt?`<button class="st" onclick="switchSup('${jsArg(r.base)}','${jsArg(o.key).replace(/'/g,'')}','${alt}')">⇄ Send to ${alt==='PCA'?'PCA':'Sonic'}</button>`:''}</div>`:''}</div>`;}).join('');
     return `<div class="card ${now?(nN?'red':'ok'):''}" style="border-left-color:${now?'':'var(--border)'}"><div class="c-top"><span class="c-code">${esc(vName(g.k,g.raw))}</span></div>
       <div class="c-main">${now?'Order today':'Preview · order '+dShort(g.day)} · ${g.lines.length} item${g.lines.length>1?'s':''}${pal>=0.5?' · ~'+n0(pal)+' pallets':''}</div>
       <div class="c-sub">${nD?'<b style="color:var(--success)">'+nD+' created</b> · ':''}${nP?'<b style="color:var(--warn)">'+nP+' pending</b> · ':''}${nN?nN+' not ordered':''}${pos.length?' · PO '+pos.map(esc).join(', '):''}${now?'':' · recalculated every morning'}</div>
@@ -1800,7 +1801,7 @@ function renderToday(){
       <div class="c-sub">${arrs.length?'arrives '+arrs.map(a=>dShort(a)).join(' · ')+' · ':''}${g.lines.length} item${g.lines.length>1?'s':''}${pal>=0.5?' · ~'+n0(pal)+' pallet'+(pal>=1.5?'s':''):''}${who?' · '+esc(who):''} · ${timeTxt(g.at)}</div>
       <div class="td-l">${(()=>{const sum={},yz={},shown=new Set();g.lines.forEach(({r,o})=>{sum[r.base]=(sum[r.base]||0)+(+o.qty||0);if(o.yzQ)yz[r.base]=o.yzQ;});   // Yooz rules — show it when it differs
         return g.lines.map(({r,o})=>{const y=yz[r.base],dif=y&&Math.abs(y-sum[r.base])>=1&&!shown.has(r.base);if(dif)shown.add(r.base);
-        return `<div class="td-r"><span>${st(o)} <b>${esc((r.codes||[r.base])[0])}</b> <span class="mut">${esc(r.name||'')}</span>${r.brand?` <span class="c-brand">${esc(r.brand)}</span>`:''}</span><span class="td-q">${qtyTxt(r,o.qty,o.pallets)}${dif?` · <b style="color:var(--warn)" title="Yooz has a different quantity for this item in ${esc(g.po)} — the app uses Yooz">Yooz ${n0(y)}</b>`:''}${o.manual?' · <i>We ordered…</i>':''}</span><button class="td-u" title="Undo this line" onclick="undoMark('${esc(r.base)}','${esc(o.key).replace(/'/g,'')}')">↩</button></div>`;}).join('');})()}</div>
+        return `<div class="td-r"><span>${st(o)} <b>${esc((r.codes||[r.base])[0])}</b> <span class="mut">${esc(r.name||'')}</span>${r.brand?` <span class="c-brand">${esc(r.brand)}</span>`:''}</span><span class="td-q">${qtyTxt(r,o.qty,o.pallets)}${dif?` · <b style="color:var(--warn)" title="Yooz has a different quantity for this item in ${esc(g.po)} — the app uses Yooz">Yooz ${n0(y)}</b>`:''}${o.manual?' · <i>We ordered…</i>':''}</span><button class="td-u" title="Undo this line" onclick="undoMark('${jsArg(r.base)}','${jsArg(o.key).replace(/'/g,'')}')">↩</button></div>`;}).join('');})()}</div>
       <div class="o-acts"><button class="st" onclick="undoGroup(${gi})">↩ Undo this PO</button><button class="st" onclick="poImage(window._tdG[${gi}])">🖼 Image</button><button class="st" onclick="poExcelG(window._tdG[${gi}])">⬇ Excel</button></div></div>`;}).join('')
       :'<div class="empty"><b>—</b>Nothing marked today yet.</div>');
 }

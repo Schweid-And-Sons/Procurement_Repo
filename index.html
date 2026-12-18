@@ -2144,7 +2144,7 @@ function showBreakdownModal(title,rows){
     <tbody>${rows.map(r=>{
       const avail=r.total-r.occ;
       const color=avail===0?'var(--danger)':(avail===r.total?'var(--success)':'var(--warn)');
-      return `<tr><td style="font-size:11px">${r.name}</td><td style="text-align:right;font-weight:700;color:${color}">${avail} / ${r.total}</td></tr>`;
+      return `<tr><td style="font-size:11px">${poEsc(r.name)}</td><td style="text-align:right;font-weight:700;color:${color}">${avail} / ${r.total}</td></tr>`;
     }).join('')}</tbody>
   </table>`;
   document.getElementById('breakdown-overlay').classList.remove('hidden');
@@ -2218,9 +2218,9 @@ function renderSidebar(){
     const normPhys=(PHYS_CODES[item.code]||[]).map(p=>normalizeSearch(p)).join(' ');
     if(q&&!normCode.includes(q)&&!normName.includes(q)&&!normPhys.includes(q))return;
     if(!cats[item.cat])cats[item.cat]='';
-    cats[item.cat]+=`<div class="side-item${selectedItem===item.code?' selected':''}" onclick="selectItem('${item.code}')">
-      <div class="side-code">${item.code}${nickHtml(item.code)}</div>
-      <div class="side-name">${item.name}</div>
+    cats[item.cat]+=`<div class="side-item${selectedItem===item.code?' selected':''}" onclick="selectItem('${jsArg(item.code)}')">
+      <div class="side-code">${poEsc(item.code)}${nickHtml(item.code)}</div>
+      <div class="side-name">${poEsc(item.name)}</div>
       ${PHYS_CODES[item.code]?`<div class="side-phys">Physical: ${PHYS_CODES[item.code].join(' · ')}</div>`:''}
       <div class="side-qty">${s?`Qty: ${s.qty.toLocaleString()} · ${s.locs.length} loc(s)`:'Not in stock'}</div>
     </div>`;
@@ -2230,7 +2230,7 @@ function renderSidebar(){
     return;
   }
   CAT_ORDER.forEach(cat=>{
-    if(cats[cat])html+=`<div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin:8px 0 4px">${cat}</div>${cats[cat]}`;
+    if(cats[cat])html+=`<div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin:8px 0 4px">${poEsc(cat)}</div>${cats[cat]}`;
   });
   sideBody.innerHTML=html;
 }
@@ -2254,7 +2254,7 @@ function renderMap(){
   if(countSession&&countSession.active)
     html=html.replace(/<\/div>$/,'')+`<div class="leg"><div class="leg-dot" style="background:var(--surface2);border:2px dashed var(--warn);opacity:.7"></div>Pending review</div><div class="leg"><div class="leg-dot" style="background:var(--success);border-color:var(--success);border-radius:50%!important"></div>Reviewed ✓</div></div>`;
   if(currentMode==='count')
-    html+=`<div class="count-banner">COUNT MODE${selectedItem?` · Assigning: <strong>${selectedItem}</strong>`:'  · Tap any position to assign an item'}</div>`;
+    html+=`<div class="count-banner">COUNT MODE${selectedItem?` · Assigning: <strong>${poEsc(selectedItem)}</strong>`:'  · Tap any position to assign an item'}</div>`;
   if(countSession&&countSession.active)
     html+=`<div class="count-session-banner" id="count-session-banner">${countBannerHtml()}</div>`;
 
@@ -2282,7 +2282,7 @@ function renderMap(){
             const isUnrev=!!(countSession&&countSession.active&&countSession.unreviewed.has(id));
             const tip=isOcc?occTip(occ):`${aName} S${sec} T${t} P${pos} — Empty`;
             const nMix=occExtraCount(occ);
-            html+=`<div class="pos-cell ${isOcc?'occupied':'empty'}${isHL?' highlighted':(isHLx?' highlighted-mix':'')}${isUnrev?' unreviewed':(countSession&&countSession.active?' reviewed':'')}${nMix?' mixed':''}${id===lastTouchedLoc?' last-touched':''}" data-loc="${id}" onclick="openModal('${id}')" title="${tip}">${isOcc?occ.item.substring(0,3):pos}${nMix?`<span class="mix-badge">+${nMix}</span>`:''}</div>`;
+            html+=`<div class="pos-cell ${isOcc?'occupied':'empty'}${isHL?' highlighted':(isHLx?' highlighted-mix':'')}${isUnrev?' unreviewed':(countSession&&countSession.active?' reviewed':'')}${nMix?' mixed':''}${id===lastTouchedLoc?' last-touched':''}" data-loc="${id}" onclick="openModal('${id}')" title="${poEsc(tip)}">${isOcc?poEsc(occ.item.substring(0,3)):pos}${nMix?`<span class="mix-badge">+${nMix}</span>`:''}</div>`;
           });
           html+=`</div>`;
         }
@@ -2300,7 +2300,7 @@ function renderMap(){
         const isUnrev=!!(countSession&&countSession.active&&countSession.unreviewed.has(id));
         const tip=isOcc?occTip(occ):`${aName} Slot ${i} — Empty`;
         const nMix=occExtraCount(occ);
-        html+=`<div class="floor-cell ${isOcc?'occupied':'empty'}${isHL?' highlighted':(isHLx?' highlighted-mix':'')}${isUnrev?' unreviewed':(countSession&&countSession.active?' reviewed':'')}${nMix?' mixed':''}${id===lastTouchedLoc?' last-touched':''}" data-loc="${id}" onclick="openModal('${id}')" title="${tip}">${isOcc?'●':i}${nMix?`<span class="mix-badge">+${nMix}</span>`:''}</div>`;
+        html+=`<div class="floor-cell ${isOcc?'occupied':'empty'}${isHL?' highlighted':(isHLx?' highlighted-mix':'')}${isUnrev?' unreviewed':(countSession&&countSession.active?' reviewed':'')}${nMix?' mixed':''}${id===lastTouchedLoc?' last-touched':''}" data-loc="${id}" onclick="openModal('${id}')" title="${poEsc(tip)}">${isOcc?'●':i}${nMix?`<span class="mix-badge">+${nMix}</span>`:''}</div>`;
       }
       html+=`</div>`;
     }
@@ -2327,7 +2327,7 @@ function renderRackAreaBlock(aName,aDef,titleOverride,sectionKeys){
         const isUnrev=!!(countSession&&countSession.active&&countSession.unreviewed.has(id));
         const tip=isOcc?occTip(occ):`${aName} S${sec} T${t} P${pos} — Empty`;
         const nMix=occExtraCount(occ);
-            html+=`<div class="pos-cell ${isOcc?'occupied':'empty'}${isHL?' highlighted':(isHLx?' highlighted-mix':'')}${isUnrev?' unreviewed':(countSession&&countSession.active?' reviewed':'')}${nMix?' mixed':''}${id===lastTouchedLoc?' last-touched':''}" data-loc="${id}" onclick="openModal('${id}')" title="${tip}">${isOcc?occ.item.substring(0,3):pos}${nMix?`<span class="mix-badge">+${nMix}</span>`:''}</div>`;
+            html+=`<div class="pos-cell ${isOcc?'occupied':'empty'}${isHL?' highlighted':(isHLx?' highlighted-mix':'')}${isUnrev?' unreviewed':(countSession&&countSession.active?' reviewed':'')}${nMix?' mixed':''}${id===lastTouchedLoc?' last-touched':''}" data-loc="${id}" onclick="openModal('${id}')" title="${poEsc(tip)}">${isOcc?poEsc(occ.item.substring(0,3)):pos}${nMix?`<span class="mix-badge">+${nMix}</span>`:''}</div>`;
       });
       html+=`</div>`;
     }
@@ -2366,7 +2366,7 @@ function renderItemsView(q=''){
     const inStock=items.filter(i=>summary[i.code]);
     html+=`<div class="cat-section">
       <div class="cat-header">
-        <div class="cat-title">${cat}</div>
+        <div class="cat-title">${poEsc(cat)}</div>
         <div class="cat-count">${inStock.length} / ${items.length} in stock</div>
         <div class="cat-line"></div>
       </div>
@@ -2374,9 +2374,9 @@ function renderItemsView(q=''){
     items.forEach(item=>{
       const s=summary[item.code];
       const physDisp=PHYS_CODES[item.code]?`<div class="ic-phys">${PHYS_CODES[item.code].join(' · ')}</div>`:'';
-      html+=`<div class="item-card ${s?'in-stock':'not-stock'}" onclick="openIlocPanel('${item.code}')">
-        <div class="ic-code">${item.code}${nickHtml(item.code)}</div>
-        <div class="ic-name">${item.name}</div>${physDisp}
+      html+=`<div class="item-card ${s?'in-stock':'not-stock'}" onclick="openIlocPanel('${jsArg(item.code)}')">
+        <div class="ic-code">${poEsc(item.code)}${nickHtml(item.code)}</div>
+        <div class="ic-name">${poEsc(item.name)}</div>${physDisp}
         <div class="ic-footer">
           ${s
             ?`<span class="ic-qty">${s.qty.toLocaleString()}</span><span class="ic-locs">${s.locs.length} location(s)</span><span class="ic-badge badge-in">In Stock</span>`
@@ -2424,7 +2424,7 @@ function healthRows(P){const J=k=>{try{return JSON.parse(localStorage.getItem(k)
 function openHealth(){document.querySelectorAll('.subs-ov').forEach(e=>e.remove());
   const dot={ok:'🟢',warn:'🟠',bad:'🔴',info:'⚪'};
   const sec=P=>{const R=healthRows(P);return `<h4 style="margin:14px 0 6px">${P==='NJ'?'New Jersey':'Georgia'} ${R.some(x=>x.st==='bad')?'🔴':R.some(x=>x.st==='warn')?'🟠':'🟢'}</h4>
-    ${R.map(x=>`<div class="hl-r"><span>${dot[x.st]}</span><div style="flex:1"><b>${x.name}</b><i>${poEsc(x.info||'')}</i></div><span class="hl-a">${x.ago}</span></div>`).join('')}
+    ${R.map(x=>`<div class="hl-r"><span>${dot[x.st]}</span><div style="flex:1"><b>${poEsc(x.name)}</b><i>${poEsc(x.info||'')}</i></div><span class="hl-a">${x.ago}</span></div>`).join('')}
     ${currentPlant===P?`<div class="subs-bt"><button class="po-btn" onclick="healthFlush()">⟳ Send pending + refresh</button><button class="po-btn" onclick="healthBackups()">🗄 Backups…</button></div>`:''}`;};
   const ov=document.createElement('div');ov.className='subs-ov';ov.onclick=e=>{if(e.target===ov)ov.remove();};
   ov.innerHTML=`<div class="subs-sh"><h3>🩺 Data health</h3><div style="font-size:12px;color:var(--text2);margin-bottom:6px">This device: <b>v ${APP_VERSION}</b> · clock ${new Date().toLocaleString()} · ${poEsc((Intl.DateTimeFormat().resolvedOptions()||{}).timeZone||'')}</div><div style="font-size:12px;color:var(--text2)">What this device has from each source. 🟢 up to date · 🟠 old — open that screen / refresh · 🔴 something not sent.</div>
@@ -2435,7 +2435,7 @@ async function healthFlush(){try{if(reoQueue().length)await reoFlushMarks();awai
 async function healthBackups(){let L=[];try{L=await reoBackupsList();}catch(e){showToast('Could not read backups: '+e.message,'error');return;}
   document.querySelectorAll('.subs-ov').forEach(e=>e.remove());const ov=document.createElement('div');ov.className='subs-ov';ov.onclick=e=>{if(e.target===ov)ov.remove();};
   ov.innerHTML=`<div class="subs-sh"><h3>🗄 Backups · ${currentPlant}</h3><div style="font-size:12px;color:var(--text2)">Next POs marks, settings and substitutions — one copy per weekday (last 7 days). Restoring replaces what is there now, on every device.</div>
-    ${L.length?L.map(b=>`<div class="hl-r"><div style="flex:1"><b>${new Date(b.at).toLocaleString()}</b><i>${Object.keys(b.marks||{}).length} marks · by ${poEsc(b.by||'?')}</i></div><button class="po-btn" onclick="healthRestore('${b.at}')">Restore</button></div>`).join(''):'<div style="padding:12px 0;color:var(--text3)">No backups yet — the first one is made today with the next save.</div>'}
+    ${L.length?L.map(b=>`<div class="hl-r"><div style="flex:1"><b>${new Date(b.at).toLocaleString()}</b><i>${Object.keys(b.marks||{}).length} marks · by ${poEsc(b.by||'?')}</i></div><button class="po-btn" onclick="healthRestore('${jsArg(b.at)}')">Restore</button></div>`).join(''):'<div style="padding:12px 0;color:var(--text3)">No backups yet — the first one is made today with the next save.</div>'}
     <div class="subs-bt"><span style="flex:1"></span><button class="po-btn" onclick="this.closest('.subs-ov').remove();openHealth()">Back</button></div></div>`;
   document.body.appendChild(ov);}
 async function healthRestore(at){if(!await pinAsk('Restore backup','Backup of '+new Date(at).toLocaleString()))return;
@@ -2495,16 +2495,16 @@ function buildSubsHTML(q=''){
     rows.forEach(r=>{
       if(r.sub){
         html+=`<tr style="cursor:pointer" onclick="subsEdit(${subsList().indexOf(r)})">
-          <td style="font-weight:700;color:var(--accent2);white-space:nowrap">${r.code}${nickHtml(r.code)}</td>
-          <td>${r.box}</td>
+          <td style="font-weight:700;color:var(--accent2);white-space:nowrap">${poEsc(r.code)}${nickHtml(r.code)}</td>
+          <td>${poEsc(r.box)}</td>
           <td style="color:var(--accent2);font-weight:700;text-align:center">↔</td>
-          <td>${r.sub}</td>
-          <td style="${r.red?'color:#ff5555;font-weight:600;':'color:var(--text3);'}font-size:10px">${r.note||'—'}</td>
+          <td>${subHtml(r.sub)}</td>
+          <td style="${r.red?'color:#ff5555;font-weight:600;':'color:var(--text3);'}font-size:10px">${poEsc(r.note||'—')}</td>
         </tr>`;
       }else{
         html+=`<tr class="subs-none" style="cursor:pointer" onclick="subsEdit(${subsList().indexOf(r)})">
-          <td style="font-weight:700;white-space:nowrap">${r.code}${nickHtml(r.code)}</td>
-          <td>${r.box}</td>
+          <td style="font-weight:700;white-space:nowrap">${poEsc(r.code)}${nickHtml(r.code)}</td>
+          <td>${poEsc(r.box)}</td>
           <td style="text-align:center">✕</td>
           <td colspan="2" style="font-weight:700;letter-spacing:.08em">NO SUBSTITUTION</td>
         </tr>`;
@@ -2526,10 +2526,10 @@ function buildSubsHTML(q=''){
         <thead><tr><th>Sonic</th><th></th><th>PCA</th><th>Box</th></tr></thead><tbody>`;
     eq.forEach(r=>{
       html+=`<tr>
-        <td style="font-weight:700;color:var(--accent2);white-space:nowrap">${r.a}</td>
+        <td style="font-weight:700;color:var(--accent2);white-space:nowrap">${poEsc(r.a)}</td>
         <td style="color:var(--accent2);font-weight:700;text-align:center">↔</td>
         <td style="font-weight:700;color:var(--accent2);white-space:nowrap">${r.b}</td>
-        <td>${r.box}</td>
+        <td>${poEsc(r.box)}</td>
       </tr>`;
     });
     html+=`</tbody></table>
@@ -2554,9 +2554,9 @@ function renderLocationsView(){
         const item=ITEMS.find(i2=>i2.code===x.item);
         html+=`<tr>
           <td style="color:var(--text2)">${locLabel(id)}${x.extra?' <span style="color:var(--warn);font-size:9px">(mix)</span>':''}</td>
-          <td style="color:var(--accent2);font-weight:700">${x.item}</td>
-          <td style="color:var(--text2)">${item?item.name:''}</td>
-          <td style="color:var(--text3)">${item?item.cat:''}</td>
+          <td style="color:var(--accent2);font-weight:700">${poEsc(x.item)}</td>
+          <td style="color:var(--text2)">${poEsc(item?item.name:'')}</td>
+          <td style="color:var(--text3)">${poEsc(item?item.cat:'')}</td>
           <td style="text-align:right;color:var(--accent);font-weight:700">${x.qty.toLocaleString()}</td>
         </tr>`;
       });
@@ -2664,8 +2664,8 @@ function mpRow(i,code,qty,isMain){
   var onq=isMain?"document.getElementById('modal-qty').value=this.value;this.classList.remove('mx-missing')":"_modalExtras["+i+"].qty=this.value;this.classList.remove('mx-missing')";
   return '<div class="mx-row'+(isMain?' mp-main':'')+(editing?' mp-editing':'')+'">'
     +'<span class="mp-num">'+(isMain?1:i+2)+'</span>'
-    +'<button type="button" class="mp-item" title="Change this item" onclick="startChangeItem('+(isMain?"'main'":i)+')"><span class="mx-code">'+code+'</span><span class="mx-name">'+(it?it.name:'')+'</span><span class="mp-chg">⇄</span></button>'
-    +'<input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" class="mx-qty" id="'+qid+'" placeholder="Qty" value="'+(qty===''||qty==null?'':qty)+'" oninput="'+onq+'">'
+    +'<button type="button" class="mp-item" title="Change this item" onclick="startChangeItem('+(isMain?"'main'":i)+')"><span class="mx-code">'+poEsc(code)+'</span><span class="mx-name">'+poEsc(it?it.name:'')+'</span><span class="mp-chg">⇄</span></button>'
+    +'<input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" class="mx-qty" id="'+qid+'" placeholder="Qty" value="'+poEsc(qty===''||qty==null?'':qty)+'" oninput="'+onq+'">'
     +'<button type="button" class="mx-del" title="Remove from pallet" onclick="removeExtra('+(isMain?"'main'":i)+')">✕</button></div>';
 }
 function renderModalExtras(){
@@ -2702,7 +2702,7 @@ function startChangeItem(which){
   renderModalExtras();
   if(se){se.value='';filterModalItems('');se.focus();}
   var cur=which==='main'?document.getElementById('modal-item').value:_modalExtras[which].item;
-  var card=document.querySelector('#modal-item-list .modal-item-card[data-code="'+cur+'"]');
+  var card=document.querySelector('#modal-item-list .modal-item-card[data-code="'+CSS.escape(cur)+'"]');
   if(card)card.scrollIntoView({block:'nearest'});
 }
 function cancelPick(){
@@ -2759,16 +2759,16 @@ function filterModalItems(q){
         return normalizeSearch(o.text).includes(norm);
       });
       if(!catItems.length)return;
-      html+='<div style="font-size:8px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;padding:5px 10px 2px;background:var(--surface);border-bottom:1px solid var(--border)">'+cat+'</div>';
+      html+='<div style="font-size:8px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;padding:5px 10px 2px;background:var(--surface);border-bottom:1px solid var(--border)">'+poEsc(cat)+'</div>';
       catItems.forEach(function(o){
         var item=ITEMS.find(function(i){return i.code===o.value;});
         var phys=item&&PHYS_CODES[item.code]?PHYS_CODES[item.code].join(' · '):'';
         var isSel=o.value===currentVal;
         var exIdx=_modalExtras.findIndex(function(e){return e.item===o.value;});
-        var badge=isSel&&(_modalExtras.length||_pickTarget!=='primary')?'<span class="mic-badge main">#1 ON PALLET</span>':(exIdx>=0?'<span class="mic-badge on">#'+(exIdx+2)+' ON PALLET'+(_modalExtras[exIdx].qty?' · '+_modalExtras[exIdx].qty:'')+'</span>':'');
-        html+='<div class="modal-item-card'+(isSel?' selected':'')+(exIdx>=0?' on-pallet':'')+'" data-code="'+o.value+'" onclick="selectModalItem(&apos;'+o.value+'&apos;)">'
-          +'<span class="mic-code">'+o.value+nickHtml(o.value)+'</span>'
-          +'<span class="mic-name">'+(item?item.name:'')+'</span>'+badge
+        var badge=isSel&&(_modalExtras.length||_pickTarget!=='primary')?'<span class="mic-badge main">#1 ON PALLET</span>':(exIdx>=0?'<span class="mic-badge on">#'+(exIdx+2)+' ON PALLET'+(_modalExtras[exIdx].qty?' · '+poEsc(_modalExtras[exIdx].qty):'')+'</span>':'');
+        html+='<div class="modal-item-card'+(isSel?' selected':'')+(exIdx>=0?' on-pallet':'')+'" data-code="'+poEsc(o.value)+'" onclick="selectModalItem(&apos;'+jsArg(o.value)+'&apos;)">'
+          +'<span class="mic-code">'+poEsc(o.value)+nickHtml(o.value)+'</span>'
+          +'<span class="mic-name">'+poEsc(item?item.name:'')+'</span>'+badge
           +(phys?'<span class="mic-phys">'+phys+'</span>':'')
           +'</div>';
         count++;
@@ -2824,7 +2824,7 @@ function selectModalItem(code){
     else showToast(code+' is already on this pallet — update its qty.','error');
     renderModalExtras();
     filterModalItems(document.getElementById('modal-item-search').value);
-    var card=document.querySelector('#modal-item-list .modal-item-card[data-code="'+code+'"]');
+    var card=document.querySelector('#modal-item-list .modal-item-card[data-code="'+CSS.escape(code)+'"]');
     if(card){card.classList.add('just-picked');card.scrollIntoView({block:'nearest'});}
     var row=document.querySelectorAll('#modal-extras .mx-row')[ex+1];
     if(row){row.classList.add('mx-flash');setTimeout(function(){row.classList.remove('mx-flash');},1600);}
@@ -3848,12 +3848,12 @@ function renderStatsView(){
         const pct=maxQ?Math.round(s.qty/maxQ*100):0;
         html+=`<div class="area-bar-wrap">
           <div class="area-bar-header">
-            <span class="area-bar-name" style="color:var(--accent2)">${code}</span>
-            <span style="font-size:10px;color:var(--text3);flex:1;padding:0 8px">${item?item.name:''}</span>
+            <span class="area-bar-name" style="color:var(--accent2)">${poEsc(code)}</span>
+            <span style="font-size:10px;color:var(--text3);flex:1;padding:0 8px">${poEsc(item?item.name:'')}</span>
             <span class="area-bar-pct" style="color:var(--accent)">${s.qty.toLocaleString()}</span>
           </div>
           <div class="area-bar-track"><div class="area-bar-fill" style="width:${pct}%"></div></div>
-          <div class="area-bar-sub">${s.locs.length} location(s) · ${item?item.cat:''}</div>
+          <div class="area-bar-sub">${s.locs.length} location(s) · ${poEsc(item?item.cat:'')}</div>
         </div>`;
       });
       html+=`</div>`;
@@ -3867,23 +3867,23 @@ function renderStatsView(){
       const catItems=ITEMS.filter(i=>i.cat===cat);
       const inStock=catItems.filter(i=>summary[i.code]);
       const totalQty=inStock.reduce((a,i)=>a+(summary[i.code]?.qty||0),0);
-      html+=`<div class="cat-block" id="cb-${cat.replace(/ /g,'_')}">
-        <div class="cat-block-header" onclick="toggleCatBlock('${cat.replace(/ /g,'_')}')">
+      html+=`<div class="cat-block" id="cb-${cat.replace(/[^A-Za-z0-9]/g,'_')}">
+        <div class="cat-block-header" onclick="toggleCatBlock('${cat.replace(/[^A-Za-z0-9]/g,'_')}')">
           <div style="display:flex;align-items:center;gap:10px">
-            <span class="cat-block-title">${cat}</span>
+            <span class="cat-block-title">${poEsc(cat)}</span>
             <span class="cat-block-meta">${inStock.length}/${catItems.length} SKUs · </span>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
             <span class="cat-block-qty">${totalQty.toLocaleString()}</span>
-            <span class="cat-block-chevron" id="chev-${cat.replace(/ /g,'_')}">▶</span>
+            <span class="cat-block-chevron" id="chev-${cat.replace(/[^A-Za-z0-9]/g,'_')}">▶</span>
           </div>
         </div>
-        <div class="cat-block-body" id="cbb-${cat.replace(/ /g,'_')}">`;
+        <div class="cat-block-body" id="cbb-${cat.replace(/[^A-Za-z0-9]/g,'_')}">`;
       catItems.forEach(item=>{
         const s=summary[item.code];
         html+=`<div class="cat-item-row">
-          <span class="cat-item-code">${item.code}</span>
-          <span class="cat-item-name">${item.name}</span>
+          <span class="cat-item-code">${poEsc(item.code)}</span>
+          <span class="cat-item-name">${poEsc(item.name)}</span>
           <span class="cat-item-qty">${s?s.qty.toLocaleString():'—'}</span>
           <span class="cat-item-locs">${s?s.locs.length+' loc(s)':'no stock'}</span>
         </div>`;
@@ -3912,8 +3912,8 @@ function renderStatsView(){
       clItems.forEach(item=>{
         const s=summary[item.code];
         html+=`<div class="cat-item-row">
-          <span class="cat-item-code">${item.code}</span>
-          <span class="cat-item-name">${item.name}</span>
+          <span class="cat-item-code">${poEsc(item.code)}</span>
+          <span class="cat-item-name">${poEsc(item.name)}</span>
           <span class="cat-item-qty">${s?s.qty.toLocaleString():'—'}</span>
           <span class="cat-item-locs">${s?s.locs.length+' loc(s)':'no stock'}</span>
         </div>`;
@@ -3937,9 +3937,9 @@ function renderStatsView(){
         </tr></thead><tbody>`;
       allInStock.forEach(r=>{
         html+=`<tr>
-          <td style="color:var(--accent2);font-weight:700">${r.code}</td>
-          <td style="color:var(--text2)">${r.name}</td>
-          <td style="color:var(--text3)">${r.cat}</td>
+          <td style="color:var(--accent2);font-weight:700">${poEsc(r.code)}</td>
+          <td style="color:var(--text2)">${poEsc(r.name)}</td>
+          <td style="color:var(--text3)">${poEsc(r.cat)}</td>
           <td style="text-align:right;color:var(--accent);font-weight:700">${r.qty.toLocaleString()}</td>
           <td style="text-align:right;color:var(--text3)">${r.locs}</td>
         </tr>`;
@@ -3952,10 +3952,10 @@ function renderStatsView(){
     CAT_ORDER.forEach(cat=>{
       const noStock=ITEMS.filter(i=>i.cat===cat&&!summary[i.code]&&!i.disc);
       if(!noStock.length)return;
-      html+=`<div class="stats-section-title">${cat} <span style="color:var(--text3);font-size:9px;font-weight:400;text-transform:none;letter-spacing:0">${noStock.length} item(s)</span> <span></span></div>
+      html+=`<div class="stats-section-title">${poEsc(cat)} <span style="color:var(--text3);font-size:9px;font-weight:400;text-transform:none;letter-spacing:0">${noStock.length} item(s)</span> <span></span></div>
         <div class="no-stock-grid">`;
       noStock.forEach(item=>{
-        html+=`<div class="no-stock-item"><div class="no-stock-code">${item.code}</div><div class="no-stock-name">${item.name}</div></div>`;
+        html+=`<div class="no-stock-item"><div class="no-stock-code">${poEsc(item.code)}</div><div class="no-stock-name">${poEsc(item.name)}</div></div>`;
       });
       html+=`</div>`;
     });
@@ -4858,8 +4858,8 @@ function previewClearSection(){
   const itemList=Object.entries(items).map(([code,qty])=>{
     const item=ITEMS.find(i=>i.code===code);
     return `<div style="display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid var(--border)">
-      <span style="color:var(--accent2);font-weight:700">${code}</span>
-      <span style="color:var(--text2);font-size:10px;flex:1;padding:0 8px">${item?item.name:''}</span>
+      <span style="color:var(--accent2);font-weight:700">${poEsc(code)}</span>
+      <span style="color:var(--text2);font-size:10px;flex:1;padding:0 8px">${poEsc(item?item.name:'')}</span>
       <span style="color:var(--accent);font-weight:700">${qty.toLocaleString()}</span>
     </div>`;
   }).join('');
@@ -4952,8 +4952,8 @@ function renderCustomItemList(){
   wrap.style.display='block';
   list.innerHTML=customItems.map(i=>
     `<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:10px;">
-      <div><span style="color:var(--accent2);font-weight:700">${i.code}</span> <span style="color:var(--text2)">${i.name}</span> <span style="color:var(--text3)">[${i.cat}]</span></div>
-      <button onclick="removeCustomItem('${i.code}')" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:12px;padding:0 4px">✕</button>
+      <div><span style="color:var(--accent2);font-weight:700">${poEsc(i.code)}</span> <span style="color:var(--text2)">${poEsc(i.name)}</span> <span style="color:var(--text3)">[${poEsc(i.cat)}]</span></div>
+      <button onclick="removeCustomItem('${jsArg(i.code)}')" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:12px;padding:0 4px">✕</button>
     </div>`
   ).join('');
 }
@@ -6083,7 +6083,7 @@ function renderPlanView(){
     const locTxt=ps.locs.length?ps.locs.join(', '):'<span style="color:var(--danger)">No stock</span>';
     if(!ps.locs.length)noStockCount++;
     if(short){shortCount++;shortQty+=-after;}
-    const equivNote=ps.note?`<div style="font-size:9px;color:var(--warn)">${ps.note}</div>`:'';
+    const equivNote=ps.note?`<div style="font-size:9px;color:var(--warn)">${poEsc(ps.note)}</div>`:'';
     const subTxt=short?(subs.length?`<div style="font-size:10px;color:var(--warn);font-weight:600">🔄 sub ${subs.map(x=>poEsc(x.c)+': '+x.have.toLocaleString()+' on hand · '+x.free.toLocaleString()+' available').join(' / ')}</div>`
       :`<div style="font-size:10px;color:var(--danger);font-weight:700">no substitute</div>`):'';
     if(it.done)doneCount++;
@@ -6111,14 +6111,14 @@ function renderPlanView(){
       <input type="file" id="plan-workfile-input" accept=".xlsx" style="display:none" onchange="importPlanWorkFile(this)">
     </div>
     <div class="plan-meta" id="plan-sync-line" style="color:var(--accent)">${planSyncText()}</div>
-    <div class="plan-meta">Source: ${planData.source} · Loaded: ${importedDate}${planData.meta&&planData.meta.day?' · Day: '+planData.meta.day:''}${planData.meta&&planData.meta.linePriority?' · Line Priority: '+planData.meta.linePriority:''}</div>
-    ${planData.meta&&planData.meta.source==='schedule'?`<div class="plan-meta" style="color:var(--accent)">ℹ︎ Box totals calculated from the schedule data ("${planData.meta.scheduleSheet}": orders with a Line Priority) because the Box Total pivot was empty — same rule as the pivot.</div>`:''}
-    ${planData.meta&&planData.meta.crossCheck?`<div class="plan-alert">⚠ ${planData.meta.crossCheck}</div>`:''}
+    <div class="plan-meta">Source: ${poEsc(planData.source)} · Loaded: ${importedDate}${planData.meta&&planData.meta.day?' · Day: '+poEsc(planData.meta.day):''}${planData.meta&&planData.meta.linePriority?' · Line Priority: '+poEsc(planData.meta.linePriority):''}</div>
+    ${planData.meta&&planData.meta.source==='schedule'?`<div class="plan-meta" style="color:var(--accent)">ℹ︎ Box totals calculated from the schedule data ("${poEsc(planData.meta.scheduleSheet)}": orders with a Line Priority) because the Box Total pivot was empty — same rule as the pivot.</div>`:''}
+    ${planData.meta&&planData.meta.crossCheck?`<div class="plan-alert">⚠ ${poEsc(planData.meta.crossCheck)}</div>`:''}
     ${(planData.checks||[]).length?`<div class="plan-alert">⚠ <b>Review box codes in the plan (${planData.checks.length})</b> — the app does not change the file, check with the planner:<ul style="margin:4px 0 0 18px;padding:0">${planData.checks.slice(0,12).map(t=>`<li>${poEsc(t)}</li>`).join('')}</ul></div>`:''}
     ${planData.lastChange&&planData.lastChange.list&&planData.lastChange.list.length?`<div class="plan-meta" style="color:var(--accent)">🔄 <b>Plan updated ${new Date(planData.lastChange.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</b> · ${planData.lastChange.list.length} change${planData.lastChange.list.length>1?'s':''}: ${planData.lastChange.list.slice(0,8).map(poEsc).join(' · ')}${planData.lastChange.list.length>8?' …':''}</div>`:''}
     ${!(planData.byLine&&Object.keys(planData.byLine).length)?`<div class="plan-meta" style="color:var(--warn)">ℹ︎ This file has no run order by line yet (no Line Priority in "Input"). The app looks for a newer file every 15 min until 10 AM, then every hour.</div>`:''}
-    ${planData.meta&&planData.meta.nameMatched?`<div class="plan-meta" style="color:var(--warn)">Matched by name (no Box Code in the file): ${planData.meta.nameMatched.join(', ')}</div>`:''}
-    ${planData.meta&&planData.meta.noCode?`<div class="plan-meta" style="color:var(--danger)">⚠ Not included — no Box Code in the file: ${planData.meta.noCode.join(', ')}</div>`:''}
+    ${planData.meta&&planData.meta.nameMatched?`<div class="plan-meta" style="color:var(--warn)">Matched by name (no Box Code in the file): ${poEsc(planData.meta.nameMatched.join(', '))}</div>`:''}
+    ${planData.meta&&planData.meta.noCode?`<div class="plan-meta" style="color:var(--danger)">⚠ Not included — no Box Code in the file: ${poEsc(planData.meta.noCode.join(', '))}</div>`:''}
     ${alertBanner}
     <div class="stat-grid" style="margin-bottom:14px;grid-template-columns:repeat(auto-fit,minmax(100px,1fr))">
       <div class="stat"><div class="stat-num">${items.length}</div><div class="stat-lbl">Box Codes</div></div>
@@ -6179,7 +6179,7 @@ function renderTraysNeeded(summary){
     const byLine=s.lines||{'Line 22':s.line22,'Line 23':s.line23};lines.forEach(l=>{o.by[l]=(o.by[l]||0)+(+byLine[l]||0);});o.total+=s.total;o.sl.push(s.code.replace(/-\d$/,''));});
   const rows=Object.values(T).sort((a,b)=>a.code.localeCompare(b.code)).map(t=>{const st=summary[t.code],q=st?st.qty:0,it=ITEMS.find(i=>i.code===t.code);
     const left=q-t.total;
-    return `<tr><td style="font-weight:700;color:var(--accent2)">${poEsc(t.code)}</td><td style="color:var(--text2);font-size:11px">${poEsc(it?it.name:(t.code.startsWith('T2100')?'Tray 2.5 oz':'Tray 5.3 oz'))}<div class="ic-phys">from ${t.sl.join(', ')}</div></td>
+    return `<tr><td style="font-weight:700;color:var(--accent2)">${poEsc(t.code)}</td><td style="color:var(--text2);font-size:11px">${poEsc(it?it.name:(t.code.startsWith('T2100')?'Tray 2.5 oz':'Tray 5.3 oz'))}<div class="ic-phys">from ${poEsc(t.sl.join(', '))}</div></td>
       ${lines.map(l=>`<td>${t.by[l]?t.by[l].toLocaleString():'—'}</td>`).join('')}
       <td style="font-weight:700">${t.total.toLocaleString()}</td><td style="font-weight:700;color:var(--warn)">${(Math.round(t.total/2640*10)/10).toLocaleString()}</td>
       <td>${q.toLocaleString()}</td><td style="font-weight:700;color:${left<0?'var(--danger)':'var(--success)'}">${left.toLocaleString()}</td></tr>`;}).join('');
@@ -6207,7 +6207,7 @@ function renderSleevesNeeded(summary){
       <td style="font-size:10px;color:var(--text3)">${locTxt}</td>
     </tr>`;
   }).join('');
-  const skipped=planData.meta&&planData.meta.sleeveSkipped&&planData.meta.sleeveSkipped.length?`<div class="plan-meta" style="color:var(--warn)">Products on these lines without a sleeve match: ${planData.meta.sleeveSkipped.join(', ')}</div>`:'';
+  const skipped=planData.meta&&planData.meta.sleeveSkipped&&planData.meta.sleeveSkipped.length?`<div class="plan-meta" style="color:var(--warn)">Products on these lines without a sleeve match: ${poEsc(planData.meta.sleeveSkipped.join(', '))}</div>`:'';
   return `<div class="plan-meta" style="margin-top:20px;font-weight:700;color:var(--text2);font-size:12px">🧵 Sleeves Needed (${lines.join(' + ')} · 325 sleeves/box)</div>
     <div style="overflow-x:auto"><table class="log-table plan-table">
       <thead><tr><th>✓</th><th>SL Code</th><th>Description</th>${lines.map(l=>`<th>${l}</th>`).join('')}<th>Total Sleeves</th><th>Boxes Needed</th><th>Stock</th><th>Location</th></tr></thead>
@@ -6381,7 +6381,7 @@ function catListHtml(){
       const k=/^BX/i.test(i.code)?boxBase(i.code):i.code;if(seen.has(k))return false;
       if(q&&!normalizeSearch(i.code+' '+i.name+' '+boxNick(i.code)+' '+boxBrand(boxBase(i.code))).includes(q))return false;seen.add(k);return true;});
     if(!items.length)return;
-    html+=`<div class="cat-h">${cat} · ${items.length}</div><div class="cat-grid">`+items.map(i=>{
+    html+=`<div class="cat-h">${poEsc(cat)} · ${items.length}</div><div class="cat-grid">`+items.map(i=>{
       const bx=/^BX/i.test(i.code),cb=catBox(i.code),sp=cb&&cb.spec,code=bx?boxBase(i.code):i.code;
       const dim=sp?(sp.dims&&sp.dims!=='—'?sp.dims:'Blank '+sp.blank):'';
       return `<div class="cat-card" onclick="openBoxCard('${jsArg(i.code)}')">
@@ -6393,7 +6393,7 @@ function renderCatalog(){
   const el=document.getElementById('cat-body');if(!el)return;
   const cats=CAT_ORDER.filter(c=>ITEMS.some(i=>i.cat===c));
   el.innerHTML=`<div class="br-tools"><input class="br-q" placeholder="Search code, name, floor name or customer (B25, Pucks, Five Guys…)" value="${poEsc(catState.q)}" oninput="catSet('q',this.value)" autocomplete="off">${CATALOG_URL?`<button class="br-chip" onclick="catRefresh(true).then(renderCatalog)">⟳ Photos</button>`:''}</div>
-    <div class="cat-chips"><button class="br-chip${!catState.cat?' on':''}" onclick="catSet('cat','')">All</button>${cats.map(c=>`<button class="br-chip${catState.cat===c?' on':''}" onclick="catSet('cat','${c}')">${c.charAt(0)+c.slice(1).toLowerCase()}</button>`).join('')}</div>
+    <div class="cat-chips"><button class="br-chip${!catState.cat?' on':''}" onclick="catSet('cat','')">All</button>${cats.map(c=>`<button class="br-chip${catState.cat===c?' on':''}" onclick="catSet('cat','${jsArg(c)}')">${poEsc(c.charAt(0)+c.slice(1).toLowerCase())}</button>`).join('')}</div>
     ${CATALOG_URL?'':'<div class="br-note">Photos are not connected yet. Codes, floor names and box sizes are already here.</div>'}
     <div id="cat-list">${catListHtml()}</div>`;
   catFill(el);
@@ -6497,6 +6497,8 @@ function saveReceipts(r){try{localStorage.setItem('wms_reo_dirty',String(Date.no
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const fmtDay=s=>{if(!s)return '—';const [y,m,d]=s.split('-');return (+m)+'/'+(+d)+'/'+y.slice(2);};
 function poEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+/* substitution text is shown as plain text; only the "(BX…)" codes get the code style */
+function subHtml(s){return poEsc(String(s||'').replace(/<[^>]*>/g,'')).replace(/\((BX\w+)\)/gi,"<span class='sub-code'>($1)</span>");}
 function jsArg(s){return poEsc(String(s==null?'':s).replace(/[\\'"<>&`]/g,''));}
 function toYmd(v){
   if(v==null||v==='')return '';
@@ -7196,7 +7198,7 @@ function renderPoView(noSync){try{poAutoAssign();}catch(e){}
         ${g.tracker?`<div class="po-x">📋 In Eleni's PO Tracker${g.total?' · $'+Math.round(g.total).toLocaleString():''} — <b>lines not in Yooz yet</b>. When it comes, write what arrived; it stays on this PO.</div>`:''}
         ${g.mark?`<div class="po-x">🚚 <b>Truck coming</b> — created in Next POs${RCV_NOPO.test(g.po)?' · <b>PO to assign</b> <button class="po-btn" onclick="event.stopPropagation();poGiveNumber(\''+poEsc(g.key)+'\')">＃ Add PO #</button>':''}</div>`:''}
         <div class="po-v">${poEsc(g.vendor)} · ${g.lines.length} line(s)${(()=>{const P=linesPallets(g.lines,g.vendor);return P.t?' · ≈ '+palFmt(P.t):'';})()}${g.lines.length&&g.lines.every(l=>l.recv)?' · <span style="color:var(--success);font-weight:600">received in Yooz '+fmtDay(g.lines.map(l=>l.recv).sort().pop())+'</span>':g.pt&&g.pt.rcv?' · <span style="color:var(--success);font-weight:600">received '+fmtDay(g.pt.rcv)+" (Eleni's tracker)</span>":''}${g.pt&&!g.pt.rcv&&g.pt.eta&&g.pt.eta!==g.due?' · <span class="po-tag" title="Estimated delivery in Eleni\'s PO Tracker">Eleni: ETA '+fmtDay(g.pt.eta)+'</span>':''}${g.pt&&g.pt.short?' · <span class="po-tag" title="'+poEsc(g.pt.notes)+'">Eleni: short</span>':''}</div>${g.pnote?`<div class="po-v" style="color:#c76a00">⚠ ${poEsc(g.pnote)} — check the PO # with Procurement</div>`:''}
-        <div class="po-l">${g.lines.map(l=>l.code+' '+(l.ordered!=null?l.ordered.toLocaleString():'')).join(' · ')}</div>
+        <div class="po-l">${poEsc(g.lines.map(l=>l.code+' '+(l.ordered!=null?l.ordered.toLocaleString():'')).join(' · '))}</div>
         ${bolTagHtml(BM.by[g.key]).replace(/'__PO__'/g,"'"+poEsc(g.po)+"'")}
       </div><span class="po-st ${s}">${ST_LABEL[s]}</span></div>`;};
     h+=`<div class="po-sec">Expected ${fmtDay(poDate)}</div>`+(today.length?today.map(card).join(''):`<div class="po-empty">No DM purchase orders due on ${fmtDay(poDate)}.</div>`);
@@ -7625,7 +7627,7 @@ function poXSearch(i,v){const box=document.getElementById('po-xs-'+i);if(!box)re
   const m=ITEMS.filter(x=>!x.disc&&(String(x.code).toUpperCase().includes(q)||String(x.name||'').toUpperCase().includes(q)))
     .sort((a,b)=>(String(a.code).toUpperCase().startsWith(q)?0:1)-(String(b.code).toUpperCase().startsWith(q)?0:1)||String(a.code).localeCompare(String(b.code))).slice(0,8);
   if(!m.length){box.innerHTML='<div class="po-xs-n">No item matches</div>';box.style.display='block';return;}
-  box.innerHTML=m.map(x=>`<button type="button" onmousedown="event.preventDefault()" onclick="poXPick(${i},'${poEsc(x.code).replace(/'/g,"\\'")}')"><b>${poEsc(x.code)}</b><span>${poEsc(x.name||'')}</span></button>`).join('');box.style.display='block';}
+  box.innerHTML=m.map(x=>`<button type="button" onmousedown="event.preventDefault()" onclick="poXPick(${i},'${jsArg(x.code)}')"><b>${poEsc(x.code)}</b><span>${poEsc(x.name||'')}</span></button>`).join('');box.style.display='block';}
 function poXHide(i){const b=document.getElementById('po-xs-'+i);if(b)b.style.display='none';}
 function poXPick(i,code){const c=document.getElementById('po-code-'+i);if(c)c.value=code;if(_poForm&&_poForm.lines[i])_poForm.lines[i].code=code;poXHide(i);
   const it=ITEMS.find(x=>x.code===code),n=document.getElementById('po-xn-'+i);if(n&&it)n.firstChild&&n.firstChild.nodeType===3?n.firstChild.textContent=it.name+' · Not on the PO ':n.insertAdjacentText('afterbegin',it.name+' · ');
@@ -7978,7 +7980,7 @@ async function renderSyncHistory(){
       const raw=Array.isArray(j)?j:(j.value||j.items||[]);
       items=raw.map(normalizeSyncRecord).filter(r=>r.plant===currentPlant);
     }catch(err){
-      wrap.innerHTML='<div style="color:var(--danger);font-size:11px">Could not load SharePoint history ('+err.message+').</div>';
+      wrap.innerHTML='<div style="color:var(--danger);font-size:11px">Could not load SharePoint history ('+poEsc(err.message)+').</div>';
       return;
     }
   }else{
@@ -8034,7 +8036,7 @@ function syncEntryRow(i){
   const sh=CAL_SHIFT[syncShiftRank(it)];
   return `<div class="cal-entry">
     <span class="cal-entry-dot" style="background:${sh.c}"></span>
-    <span class="cal-entry-lbl">${label||'—'}</span>
+    <span class="cal-entry-lbl">${poEsc(label||'—')}</span>
     <button class="cal-entry-btn" onclick="syncViewEntry(${i})">👁 View</button>
     <button class="cal-entry-btn" onclick="syncExportEntry(${i})" title="Download this copy as Excel (same format as Export)">📊 Excel</button>
     <button class="cal-entry-btn load" onclick="syncImportEntry(${i})">⬇ Load</button>
@@ -8232,8 +8234,8 @@ function syncViewEntry(i){
       const item=ITEMS.find(i2=>i2.code===code);
       const name=item?item.name:'(unknown)';
       return `<tr>
-        <td style="font-weight:700;color:var(--accent2);white-space:nowrap">${code}</td>
-        <td style="color:var(--text2);font-size:11px">${name}</td>
+        <td style="font-weight:700;color:var(--accent2);white-space:nowrap">${poEsc(code)}</td>
+        <td style="color:var(--text2);font-size:11px">${poEsc(name)}</td>
         <td style="font-weight:700;white-space:nowrap;text-align:right">${summary[code].toLocaleString()}</td>
       </tr>`;
     }).join('');
@@ -8405,7 +8407,7 @@ function openRoModal(id){
   }
   const mixEl=document.getElementById('ro-mix');
   const nMix=occExtraCount(data);
-  if(mixEl)mixEl.innerHTML=nMix?`<div class="ro-mix"><div class="ro-mix-title">📦 Mixed pallet · ${1+nMix} items in this position</div>${occItems(data).map(x=>{const d=ITEMS.find(i2=>i2.code===x.item);return `<div class="ro-mix-row"><span><b style="color:var(--accent2)">${x.item}</b> <span style="color:var(--text3);font-size:10px">${d?d.name:''}</span>${x.extra?'':' <span style="font-size:9px;color:var(--text3)">(main)</span>'}</span><b>${x.qty.toLocaleString()}</b></div>`;}).join('')}</div>`:'';
+  if(mixEl)mixEl.innerHTML=nMix?`<div class="ro-mix"><div class="ro-mix-title">📦 Mixed pallet · ${1+nMix} items in this position</div>${occItems(data).map(x=>{const d=ITEMS.find(i2=>i2.code===x.item);return `<div class="ro-mix-row"><span><b style="color:var(--accent2)">${poEsc(x.item)}</b> <span style="color:var(--text3);font-size:10px">${poEsc(d?d.name:'')}</span>${x.extra?'':' <span style="font-size:9px;color:var(--text3)">(main)</span>'}</span><b>${x.qty.toLocaleString()}</b></div>`;}).join('')}</div>`:'';
   document.getElementById('ro-overlay').classList.remove('hidden');
 }
 function closeRoModal(e){
@@ -8498,9 +8500,9 @@ function openSecPanel(areaName, sec){
   }else{
     rows.forEach(r=>{
       html+=`<div class="sec-panel-row">
-        <span class="sec-row-loc">${r.label}</span>
-        <span class="sec-row-code">${r.code}</span>
-        <span class="sec-row-name">${r.name}</span>
+        <span class="sec-row-loc">${poEsc(r.label)}</span>
+        <span class="sec-row-code">${poEsc(r.code)}</span>
+        <span class="sec-row-name">${poEsc(r.name)}</span>
         <span class="sec-row-qty">${r.qty.toLocaleString()}</span>
         <button class="sec-row-map" onclick="jumpToMapLoc('${r.id}','${areaName}')">Map</button>
       </div>`;
@@ -8608,8 +8610,8 @@ function openFloorPanel(areaName){
     rows.forEach(r=>{
       html+=`<div class="sec-panel-row">
         <span class="sec-row-loc">Slot ${r.slot}</span>
-        <span class="sec-row-code">${r.code}</span>
-        <span class="sec-row-name">${r.name}</span>
+        <span class="sec-row-code">${poEsc(r.code)}</span>
+        <span class="sec-row-name">${poEsc(r.name)}</span>
         <span class="sec-row-qty">${r.qty.toLocaleString()}</span>
         <button class="sec-row-map" onclick="jumpToMapLoc('${r.id}','${areaName}')">Map</button>
       </div>`;
@@ -8655,9 +8657,9 @@ function openIlocPanel(code){
     html+=`<div style="font-size:10px;color:var(--text3);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)">${locs.length} location(s) · <span style="color:var(--accent);font-weight:700">${total.toLocaleString()}</span> total units</div>`;
     locs.forEach(l=>{
       html+=`<div class="iloc-row">
-        <span class="iloc-loc">${l.label}</span>
+        <span class="iloc-loc">${poEsc(l.label)}</span>
         <span class="iloc-qty">${l.qty.toLocaleString()}</span>
-        <button class="iloc-map-btn" onclick="jumpToItemOnMap('${code}','${l.id}')">View on Map</button>
+        <button class="iloc-map-btn" onclick="jumpToItemOnMap('${jsArg(code)}','${jsArg(l.id)}')">View on Map</button>
       </div>`;
     });
   }
@@ -8801,7 +8803,7 @@ async function autoLoadIfEmpty(){
     if(!target||!hasOp(target.value)){disp.textContent='';disp.classList.remove('err');return;}
     const r=calc(target.value);
     disp.classList.toggle('err',r===null);
-    disp.innerHTML=target.value.replace(/[+−×÷]/g,m=>' '+m+' ')+' = <b>'+(r===null?'Error':fmt(r,target))+'</b>';
+    disp.innerHTML=poEsc(target.value).replace(/[+−×÷]/g,m=>' '+m+' ')+' = <b>'+(r===null?'Error':fmt(r,target))+'</b>';
   };
   const resolve=el=>{ // replace an expression in the field by its result
     if(!el||!hasOp(el.value))return true;
@@ -8935,7 +8937,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.17a';
+const APP_VERSION='2026.12.18d';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){

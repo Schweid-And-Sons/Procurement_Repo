@@ -104,7 +104,7 @@
 <body>
 <div class="strip"><div>🗑 <b id="plant-sub">GEORGIA</b><span class="sub">· Daily Waste</span></div><span class="tb-right"><button class="tb-btn theme-mini" onclick="toggleThemeMini(event)" title="Night mode">🌙</button><a class="tb-btn" id="plant-switch" href="#" title="Switch plant">⇄</a><a class="tb-btn" href="index.html?menu=1" title="Main menu">⌂ Menu</a></span></div>
 <div class="wrap">
-  <div class="head"><h1>Daily Waste <span class="ver">v 2026.12.15b</span><div class="ver" id="sync-line" style="font-weight:500;margin-top:2px"></div></h1>
+  <div class="head"><h1>Daily Waste <span class="ver">v 2026.12.18c</span><div class="ver" id="sync-line" style="font-weight:500;margin-top:2px"></div></h1>
     <div class="seg"><button id="tab-rec" class="on" onclick="setTab('rec')">Record</button><button id="tab-hist" onclick="setTab('hist')">History</button></div>
   </div>
 
@@ -181,7 +181,8 @@ if(PLANT==='NJ')document.documentElement.style.setProperty('--plant','#1d4ed8');
 document.title='Schweid & Sons · Waste Log '+PLANT;
 /* Helpers */
 const $=id=>document.getElementById(id);
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function jsArg(s){return esc(String(s==null?'':s).replace(/[\\'"<>&`]/g,''));}   // value inside onclick='…': quotes and tags removed
 const isoToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const fmtDate=iso=>{const [y,m,d]=iso.split('-');return (+m)+'/'+(+d)+'/'+y;};
 function toast(msg,err){const t=$('toast');t.textContent=msg;t.classList.toggle('err',!!err);t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600);}
@@ -228,7 +229,7 @@ function closePicker(){$('picker').classList.add('hidden');}
 function renderPicker(){
   const q=$('pick-q').value.trim().toLowerCase();
   const list=CATALOG.filter(x=>!rows.some(r=>r.c===x.c)&&(!q||x.c.toLowerCase().includes(q)||x.n.toLowerCase().includes(q))).slice(0,60);
-  $('pick-list').innerHTML=list.length?list.map(x=>`<div class="pick" onclick="addRow('${esc(x.c)}')"><span class="code">${esc(x.c)}</span><span class="desc" style="flex:1">${esc(x.n)}</span><span class="pill ${x.t.toLowerCase()}">${x.t}</span></div>`).join(''):'<div class="empty">No matches</div>';
+  $('pick-list').innerHTML=list.length?list.map(x=>`<div class="pick" onclick="addRow('${jsArg(x.c)}')"><span class="code">${esc(x.c)}</span><span class="desc" style="flex:1">${esc(x.n)}</span><span class="pill ${esc(x.t.toLowerCase())}">${esc(x.t)}</span></div>`).join(''):'<div class="empty">No matches</div>';
 }
 function addRow(c){const it=catItem(c);rows.push({c,n:it.n,t:it.t,qty:'',reason:''});closePicker();drawRows();
   setTimeout(()=>{const inp=document.querySelector('#row-'+(rows.length-1)+' .qty');if(inp)inp.focus();},60);}
@@ -337,8 +338,8 @@ function renderHistory(){
   $('h-table').innerHTML=`<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Line</th><th>Item</th><th style="text-align:right">Qty</th><th>Type</th><th>Reason</th><th></th></tr></thead><tbody>${list.map(e=>`
     <tr><td style="white-space:nowrap">${fmtDate(e.date)}</td><td style="white-space:nowrap">${esc(e.line)}</td>
     <td><div class="code">${esc(e.item)}</div><div class="desc">${esc(e.description)}</div></td>
-    <td style="text-align:right;font-weight:700">${e.qty.toLocaleString()}</td><td><span class="pill ${e.type.toLowerCase()}">${e.type}</span></td>
-    <td>${esc(e.reason)}</td><td><button class="rm" title="Delete" onclick="delEntry('${e.id}')">✕</button></td></tr>`).join('')}</tbody></table></div>`;
+    <td style="text-align:right;font-weight:700">${e.qty.toLocaleString()}</td><td><span class="pill ${esc(String(e.type||'').toLowerCase())}">${esc(e.type)}</span></td>
+    <td>${esc(e.reason)}</td><td><button class="rm" title="Delete" onclick="delEntry('${jsArg(e.id)}')">✕</button></td></tr>`).join('')}</tbody></table></div>`;
 }
 function delEntry(id){const e=loadLog().find(x=>x.id===id);if(!e)return;
   if(!confirm('Delete this waste entry?\n\n'+fmtDate(e.date)+' · '+e.line+' · '+e.item+' · '+e.qty+' '+e.type+'\nReason: '+e.reason))return;
@@ -453,7 +454,7 @@ function setTab(t){$('view-rec').classList.toggle('hidden',t!=='rec');$('view-hi
     if(!target||!hasOp(target.value)){disp.textContent='';disp.classList.remove('err');return;}
     const r=calc(target.value);
     disp.classList.toggle('err',r===null);
-    disp.innerHTML=target.value.replace(/[+−×÷]/g,m=>' '+m+' ')+' = <b>'+(r===null?'Error':fmt(r,target))+'</b>';
+    disp.innerHTML=esc(target.value).replace(/[+−×÷]/g,m=>' '+m+' ')+' = <b>'+(r===null?'Error':fmt(r,target))+'</b>';
   };
   const resolve=el=>{ // replace an expression in the field by its result
     if(!el||!hasOp(el.value))return true;

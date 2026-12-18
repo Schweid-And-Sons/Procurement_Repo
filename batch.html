@@ -7,7 +7,7 @@
 <title>Schweid & Sons · Batch Sheets</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; connect-src 'self' https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com blob: data:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; connect-src 'self' https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com blob: data:; object-src 'none'; base-uri 'self'">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
   :root{
@@ -233,7 +233,7 @@
   <!-- LIST VIEW -->
   <div id="view-list">
     <div class="bar">
-      <h1>Batch Sheets <span style="font-size:11px;font-weight:500;color:var(--text3,#8e8e93);opacity:.8">v 2026.12.15b</span></h1>
+      <h1>Batch Sheets <span style="font-size:11px;font-weight:500;color:var(--text3,#8e8e93);opacity:.8">v 2026.12.18c</span></h1>
       <input type="date" id="list-date" style="width:auto" onchange="onDateChange()">
       <button class="btn" id="btn-progress" onclick="showProgress()">📊 Line progress</button>
       <button class="btn" onclick="exportDay()">⬇ Excel (whole day)</button>
@@ -456,6 +456,7 @@ const liveBatches=()=>batches.filter(b=>b.status!=='deleted');
 /* helpers */
 function toast(msg,err){const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(err?' err':'');t.style.opacity='1';clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity='0',2800);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function jsArg(s){return esc(String(s==null?'':s).replace(/[\\'"<>&`]/g,''));}   // value inside onclick='…': quotes and tags removed
 function isoDay(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function isoToday(){return isoDay(new Date());}
 function nowTime(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
@@ -774,11 +775,11 @@ function renderList(){
   const rows=liveBatches().filter(b=>b.date===d).filter(b=>listFilter==='all'||(listFilter==='done'?b.status==='done':b.status!=='done'));
   const el=document.getElementById('batch-list');
   if(!rows.length){el.innerHTML='<div class="card empty">No batches '+(listFilter==='all'?'for this day yet.<br>Tap <b>+ New Batch</b> to start one.':'in this filter.')+'</div>';return;}
-  const card=b=>{const n=b.items.length;return `<div class="card list-card" onclick="openBatch('${b.id}')">
+  const card=b=>{const n=b.items.length;return `<div class="card list-card" onclick="openBatch('${jsArg(b.id)}')">
     <div><div style="font-weight:800;font-size:14px">${esc(b.product||'(no meat block yet)')}</div>
     <div class="muted">#${b.batchNo?esc(b.batchNo):'—'} · ${esc(b.line||'—')} · ${n} box${n===1?'':'es'} · ${fmtLbs(batchAmount(b))} lbs${b.operator?' · '+esc(b.operator):''}${b.updatedBy&&syncOn()?' · '+esc(b.updatedBy):''}</div>
     ${b.lines.length?`<div class="lines">→ ${linesTxt(b)}</div>`:''}${meatsHtml(b)}</div>
-    <span class="badge ${b.status}">${ST_TXT[b.status]}</span></div>`;};
+    <span class="badge ${esc(b.status)}">${ST_TXT[b.status]}</span></div>`;};
   const order=['need','draft','done'],title={need:'Still need add',draft:'Draft',done:'Complete'};
   el.innerHTML=order.map(s=>{const g=rows.filter(b=>b.status===s).sort((a,b)=>(a.createdAt<b.createdAt?1:-1));return g.length?`<div class="list-sec">${title[s]} · ${g.length}</div>`+g.map(card).join(''):'';}).join('');
 }
@@ -1172,7 +1173,9 @@ function loadZXing(){
   return new Promise((res,rej)=>{
     if(window.ZXing)return res();
     const s=document.createElement('script');
+    /* fixed version + integrity: the browser refuses the file if it was changed on the CDN */
     s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+    s.integrity='sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB';s.crossOrigin='anonymous';
     s.onload=()=>res();s.onerror=()=>rej(new Error('Could not load the scanner library'));
     document.head.appendChild(s);
   });
@@ -1371,7 +1374,7 @@ function exportDay(){
     if(!target||!hasOp(target.value)){disp.textContent='';disp.classList.remove('err');return;}
     const r=calc(target.value);
     disp.classList.toggle('err',r===null);
-    disp.innerHTML=target.value.replace(/[+−×÷]/g,m=>' '+m+' ')+' = <b>'+(r===null?'Error':fmt(r,target))+'</b>';
+    disp.innerHTML=esc(target.value).replace(/[+−×÷]/g,m=>' '+m+' ')+' = <b>'+(r===null?'Error':fmt(r,target))+'</b>';
   };
   const resolve=el=>{ // replace an expression in the field by its result
     if(!el||!hasOp(el.value))return true;
