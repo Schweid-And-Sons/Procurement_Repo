@@ -1962,10 +1962,13 @@ let AREAS = {
     7:{1:[1,2],2:[1,2,3,4,5,6],3:[1,2,3,4,5,6]}
   }},
   'BOX ROOM FLOOR':{type:'floor',slots:FLOOR_SLOTS},
-  'RETAIL COOLER SLEEVES RACK':{type:'rack',countAsFloor:true,sections:{   // drawn as a rack, but counted as FLOOR in the Racks / Floor totals (many small sleeve spots)
-    1:{1:[1,2,3,4,5,6],2:[1,2,3,4,5,6],3:[1,2,3,4,5,6]},
-    2:{1:[1,2,3,4,5,6],2:[1,2,3,4,5,6],3:[1,2,3,4,5,6]},
-    3:{1:[1,2,3,4,5,6],2:[1,2,3,4,5,6],3:[1,2,3,4,5,6]}
+  'RETAIL COOLER SLEEVES RACK':{type:'rack',countAsFloor:true,alwaysFull:true,sections:{
+    // drawn as a rack, but counted as FLOOR in the Racks / Floor totals (many small sleeve spots)
+    // alwaysFull: the totals never offer its spots as free space, so nobody counts on them (the map still shows what is in each one)
+    // level 3 of every section is not used: it holds materials that are not Direct Materials
+    1:{1:[1,2,3,4,5,6],2:[1,2,3,4,5,6]},
+    2:{1:[1,2,3,4,5,6],2:[1,2,3,4,5,6]},
+    3:{1:[1,2,3,4,5,6],2:[1,2,3,4,5,6]}
   }},
   'RETAIL COOLER FLOOR':{type:'floor',slots:FLOOR_SLOTS},
   'FROZEN COOLER FLOOR':{type:'floor',slots:FLOOR_SLOTS},
@@ -2094,7 +2097,8 @@ function calcStats(){
           positions.forEach(pos=>{
             if(fl)floorTotal++;else rackTotal++;
             const id=locId(an,+s,+t,pos);
-            if(inventory[id]){if(fl)floorOcc++;else rackOcc++;occItems(inventory[id]).forEach(x=>{skus.add(x.item);totalUnits+=x.qty;});}
+            if(inventory[id]){occItems(inventory[id]).forEach(x=>{skus.add(x.item);totalUnits+=x.qty;});}
+            if(inventory[id]||ad.alwaysFull){if(fl)floorOcc++;else rackOcc++;}
           });
     }else{
       for(let i=1;i<=ad.slots;i++){
@@ -2137,7 +2141,7 @@ function getRackFloorBreakdown(){
           for(const[t,positions]of Object.entries(tiers))
             positions.forEach(pos=>{
               bag[an].total++;
-              if(inventory[locId(an,+s,+t,pos)])bag[an].occ++;
+              if(ad.alwaysFull||inventory[locId(an,+s,+t,pos)])bag[an].occ++;
             });
       }
     }else{
@@ -2158,7 +2162,7 @@ function showBreakdownModal(title,rows){
     <tbody>${rows.map(r=>{
       const avail=r.total-r.occ;
       const color=avail===0?'var(--danger)':(avail===r.total?'var(--success)':'var(--warn)');
-      return `<tr><td style="font-size:11px">${poEsc(r.name)}</td><td style="text-align:right;font-weight:700;color:${color}">${avail} / ${r.total}</td></tr>`;
+      return `<tr><td style="font-size:11px">${poEsc(r.name)}</td><td style="text-align:right;font-weight:700;color:${color}">${r.full?'Full':avail+' / '+r.total}</td></tr>`;
     }).join('')}</tbody>
   </table>`;
   document.getElementById('breakdown-overlay').classList.remove('hidden');
@@ -2172,7 +2176,7 @@ function openRackBreakdown(){
 function openFloorBreakdown(){
   const{floorAreas}=getRackFloorBreakdown();
   const order=Object.keys(floorAreas);
-  const rows=order.filter(k=>floorAreas[k]).map(k=>({name:k,occ:floorAreas[k].occ,total:floorAreas[k].total}));
+  const rows=order.filter(k=>floorAreas[k]).map(k=>({name:k,occ:floorAreas[k].occ,total:floorAreas[k].total,full:!!(AREAS[k]&&AREAS[k].alwaysFull)}));
   showBreakdownModal('🟩 Floor Available — by Area',rows);
 }
 function closeBreakdownModal(e){
@@ -7433,6 +7437,11 @@ function openPoReceive(key,opt){
     <input type="file" id="po-photo-pick" accept="image/*" multiple style="display:none" onchange="poAddPhotos(this)">
     <label>Notes (BOL #, damage, short pallets…)</label>
     <textarea class="po-note" id="po-note">${poEsc(prev?prev.notes:'')}</textarea>
+    <label>📷 Note photos <span style="font-weight:400;color:var(--text3)">(how it came: broken or leaning pallet, wet, badly wrapped, wrong label… — not the BOL)</span></label>
+    <div id="po-nphotos" style="display:flex;flex-wrap:wrap;gap:10px;margin:6px 0"></div>
+    <div class="po-quick" style="margin:0 0 10px"><button type="button" class="po-btn" onclick="document.getElementById('po-nphoto-in').click()">📷 Camera</button><button type="button" class="po-btn" onclick="document.getElementById('po-nphoto-pick').click()">🖼 Browse</button></div>
+    <input type="file" id="po-nphoto-in" accept="image/*" capture="environment" style="display:none" onchange="poAddNotePhotos(this)">
+    <input type="file" id="po-nphoto-pick" accept="image/*" multiple style="display:none" onchange="poAddNotePhotos(this)">
     <label>Received by</label>
     <input type="text" id="po-by" value="${poEsc(prev&&prev.by?prev.by:by)}" placeholder="Your name" autocomplete="off">
     <div class="modal-actions"><button class="btn-primary" onclick="savePoReceipt()">Save &amp; create report</button><button class="btn-cancel" onclick="closePoModal()">Cancel</button></div>
@@ -7440,8 +7449,8 @@ function openPoReceive(key,opt){
   lines.forEach((l,i)=>poUpdDiff(i));
   document.getElementById('po-overlay').classList.remove('hidden');
   if(!lines.length)poAddExtra();
-  _poForm.photos=[];poDrawPhotos();
-  bolGet(key).then(o=>{if(_poForm&&_poForm.key===key&&o&&o.photos){_poForm.photos=o.photos.slice();poDrawPhotos();}}).catch(()=>{});
+  _poForm.photos=[];_poForm.nphotos=[];poDrawPhotos();poDrawNotePhotos();
+  bolGet(key).then(o=>{if(_poForm&&_poForm.key===key&&o){if(o.photos){_poForm.photos=o.photos.slice();poDrawPhotos();}if(o.notePhotos){_poForm.nphotos=o.notePhotos.map(p=>Object.assign({},p));poDrawNotePhotos();}}}).catch(()=>{});
 }
 /* 📷 BOL / PO photos Shipping takes a photo of each page of the signed BOL / PO.pdf"). Uploading it to the Procurement BOL folder (Month → Day) comes later with the flow. */
 const BOL_DB='wms_bol',BOL_ST='photos';
@@ -7461,6 +7470,22 @@ async function poAddPhotos(inp){const fs=[...(inp.files||[])];inp.value='';if(!_
 function poDrawPhotos(){const el=document.getElementById('po-photos');if(!el||!_poForm)return;const ps=_poForm.photos||[];
   el.innerHTML=ps.length?ps.map((p,i)=>`<div style="position:relative"><img src="${p.src}" alt="page ${i+1}" style="width:72px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--border)"><button type="button" onclick="_poForm.photos.splice(${i},1);poDrawPhotos()" aria-label="Remove photo" style="position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:12px;border:0;background:#ff3b30;color:#fff;font-weight:700">✕</button><div style="font-size:10px;text-align:center;color:var(--text3)">page ${i+1}</div></div>`).join('')
     :'<div style="font-size:12px;color:var(--text3)">No photos yet</div>';}
+/* 📷 Note photos: how the delivery came (damage, wrapping, labels). Kept apart from the BOL pages; each one can carry a short caption. In the PDF they go after the Receiving report, two per page. */
+async function poAddNotePhotos(inp){const fs=[...(inp.files||[])];inp.value='';if(!_poForm||!fs.length)return;_poForm.nphotos=_poForm.nphotos||[];
+  for(const f of fs){try{const p=await bolShrink(f);p.cap='';_poForm.nphotos.push(p);}catch(e){showToast('⚠ '+e.message,'error');}}
+  poDrawNotePhotos();}
+function poDrawNotePhotos(){const el=document.getElementById('po-nphotos');if(!el||!_poForm)return;const ps=_poForm.nphotos||[];
+  el.innerHTML=ps.length?ps.map((p,i)=>`<div style="position:relative;width:132px"><img src="${p.src}" alt="note photo ${i+1}" style="width:132px;height:100px;object-fit:cover;border-radius:10px;border:1px solid var(--border);display:block"><button type="button" onclick="_poForm.nphotos.splice(${i},1);poDrawNotePhotos()" aria-label="Remove photo" style="position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:12px;border:0;background:#ff3b30;color:#fff;font-weight:700">✕</button><input type="text" maxlength="80" value="${poEsc(p.cap||'')}" placeholder="What it shows…" oninput="_poForm.nphotos[${i}].cap=this.value" style="width:100%;box-sizing:border-box;margin-top:4px;font-size:12px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text)"></div>`).join('')
+    :'<div style="font-size:12px;color:var(--text3)">No photos yet</div>';}
+/* note photos as PDF pages: two per letter page, caption under each */
+function pdfNotePhotos(pdf,list,po,first){
+  for(let i=0;i<list.length;i+=2){if(!first)pdf.addPage('letter','p');first=false;
+    pdf.setFont('helvetica','bold');pdf.setFontSize(12);pdf.setTextColor(28,28,30);pdf.text('Note photos · PO '+String(po||''),20,32);
+    [list[i],list[i+1]].forEach((p,j)=>{if(!p)return;const top=46+j*370,W=572,H=330,k=Math.min(W/p.w,H/p.h);
+      pdf.addImage(p.src,'JPEG',20+(W-p.w*k)/2,top,p.w*k,p.h*k);
+      pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.setTextColor(60,60,67);
+      pdf.text(((i+j+1)+'. '+String(p.cap||'')).slice(0,110),20,top+H+16);});}
+  return first;}
 /* pdf" (GA didn't put the PO — now it does) 2nd truck of the same PO: _0002 (NJ) / (2) (GA). The day = the day it was received in the app. */
 const BOL_FLOW_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/18/workflows/d2a749a2e2e6402b926ae77eabc3b674/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=5rF3rLv6rzrtGYg_dX-XsBjHzlwglQo58U44XLB5Fck';   // ☁️ flow "WMS_BOL_Upload" — paste its URL here; empty = no upload, PDF by hand
 const BOL_MON=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
@@ -7474,18 +7499,19 @@ function bolInfo(r,plant){const d=new Date(r.ts||Date.now()),y=d.getFullYear(),m
   return {path:'PROCUREMENT/NJ BOLs/'+y+'/'+BOL_MON[m]+'/'+BOL_MON[m].slice(0,3)+' '+dd,
     name:v+(po?' PO '+po:'')+' '+ds+'_'+String(n).padStart(4,'0')+'.pdf'};}
 async function bolMake(key){const r=poGetR(key);let o=null;try{o=await bolGet(key);}catch(e){}
-  if(!r||!o||!o.photos||!o.photos.length)return null;
+  if(!r||!o||!((o.photos||[]).length||(o.notePhotos||[]).length))return null;
   await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>!!(window.jspdf&&window.jspdf.jsPDF));
   const pdf=new window.jspdf.jsPDF({orientation:'p',unit:'pt',format:'letter'});
   // first the BOL / PO photos (signed paper), then the Receiving report (what came, missing, extra, notes)
   let first=true;
-  o.photos.forEach(p=>{if(!first)pdf.addPage('letter','p');first=false;const W=572,H=752,k=Math.min(W/p.w,H/p.h);pdf.addImage(p.src,'JPEG',20+(W-p.w*k)/2,20,p.w*k,p.h*k);});
+  (o.photos||[]).forEach(p=>{if(!first)pdf.addPage('letter','p');first=false;const W=572,H=752,k=Math.min(W/p.w,H/p.h);pdf.addImage(p.src,'JPEG',20+(W-p.w*k)/2,20,p.w*k,p.h*k);});
   try{await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>!!window.html2canvas);
     const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;width:700px;background:#fff;';
     host.innerHTML=poReportHtml(r);document.body.appendChild(host);
     try{const c=await window.html2canvas(host.firstElementChild,{scale:2,backgroundColor:'#ffffff',logging:false});
       const W=572,h=c.height*W/c.width;if(!first)pdf.addPage('letter','p');pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',20,20,W,Math.min(h,752));first=false;}
     finally{host.remove();}}catch(e){console.warn('BOL report page',e);}
+  if((o.notePhotos||[]).length)first=pdfNotePhotos(pdf,o.notePhotos,r.po,first);
   const inf=bolInfo(r,o.plant||currentPlant);return {r,o,blob:pdf.output('blob'),name:inf.name,path:inf.path,plant:o.plant||currentPlant};}
 async function bolPdf(key){const x=await bolMake(key);if(!x){showToast('No BOL photos on this device for this PO.','error');return;}
   try{const file=new File([x.blob],x.name,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:x.name});return;}}catch(e){if(e&&e.name==='AbortError')return;}
@@ -7724,7 +7750,8 @@ function savePoReceipt(notArrived){
   const r={key:f.key,po:f.po,vendor:f.vendor,due:f.due,plant:currentPlant,ts:new Date().toISOString(),by,notes:nt,notArrived:!!notArrived,inCnt,lines};
   if(f.prev&&(f.prev.spAt||f.prev.remote))r.spPrev=f.prev.spAt||f.prev.ts;   // was in SharePoint before this edit → needs saving again
   const ph=notArrived?[]:(f.photos||[]);r.photos=ph.length;
-  if(ph.length)bolPut({key:f.key,po:f.po,vendor:f.vendor,due:f.due,plant:currentPlant,photos:ph,at:r.ts}).then(()=>{if(BOL_FLOW_URL)setTimeout(()=>bolUpload(f.key,true),300);}).catch(e=>showToast('⚠ Photos not saved on this device: '+e.message,'error'));
+  const nph=notArrived?[]:(f.nphotos||[]).map(p=>({src:p.src,w:p.w,h:p.h,at:p.at,cap:String(p.cap||'').trim().slice(0,80)}));if(nph.length)r.notePhotos=nph.length;
+  if(ph.length||nph.length)bolPut({key:f.key,po:f.po,vendor:f.vendor,due:f.due,plant:currentPlant,photos:ph,notePhotos:nph,at:r.ts}).then(()=>{if(BOL_FLOW_URL)setTimeout(()=>bolUpload(f.key,true),300);}).catch(e=>showToast('⚠ Photos not saved on this device: '+e.message,'error'));
   else bolDel(f.key).catch(()=>{});
   all[f.key]=r;saveReceipts(all);
   const s=receiptStatus(r);
@@ -7774,6 +7801,7 @@ function poReportHtml(r){
       <thead><tr style="font-size:11px;color:#8e8e93"><th style="text-align:left;padding:4px 8px">Item</th><th style="text-align:right;padding:4px 8px">Ordered<br>(Yooz)</th><th style="text-align:right;padding:4px 8px">BOL</th><th style="text-align:right;padding:4px 8px">Counted</th><th style="text-align:right;padding:4px 8px">BOL<br>vs PO</th><th style="text-align:right;padding:4px 8px">Count<br>vs BOL</th></tr></thead>
       <tbody>${rows}</tbody></table>
     ${r.notes?`<div style="margin-top:12px;font-size:12px"><b>Notes:</b> ${poEsc(r.notes)}</div>`:''}
+    ${r.notePhotos?`<div style="margin-top:6px;font-size:12px;color:#3c3c43">📷 <b>${r.notePhotos} note photo${r.notePhotos>1?'s':''}</b> — on the next page${r.notePhotos>2?'s':''}</div>`:''}
     <div style="margin-top:14px;font-size:10px;color:#8e8e93">Ordered from the Yooz PO · BOL and count recorded at the dock in the WMS.</div>
   </div>`;
 }
@@ -7784,6 +7812,7 @@ function poReportText(r){
   r.lines.forEach(l=>{const ls=lineStatus(l);if(ls==='ok'&&s!=='ok'){okN++;return;}L.push(`• ${l.code}: PO ${l.ordered!=null?l.ordered:'—'} · BOL ${l.bol!=null?l.bol:'?'} · counted ${l.counted}`+(ls==='ok'?'':` → ${LINE_TXT[ls]}`));});
   if(okN)L.push(`(${okN} other line(s) matched: PO = BOL = counted)`);
   if(r.notes)L.push('Notes: '+r.notes);
+  if(r.notePhotos)L.push(r.notePhotos+' note photo(s) in the PDF');
   return L.join('\n');
 }
 function openPoReport(key){
@@ -7796,13 +7825,13 @@ function openPoReport(key){
   document.getElementById('po-modal-body').innerHTML=`
     <div class="po-report-wrap">${poReportHtml(r)}</div>
     <div class="po-quick" style="margin-top:10px;align-items:center">${spLine}</div>
-    ${r.notArrived?'':r.photos?`<div class="po-quick" style="margin-top:8px;align-items:center"><span class="po-tag">📷 ${r.photos} BOL photo${r.photos>1?'s':''} on this device</span><button class="po-btn" onclick="bolPdf('${poEsc(key)}')">📄 BOL PDF</button>${BOL_FLOW_URL?`<button class="po-btn" onclick="bolUpload('${poEsc(key)}')">☁️ Upload</button>`:''}<span class="po-tag" id="bol-up-${poEsc(key).replace(/[^A-Za-z0-9]/g,'')}"></span></div>`:`<div class="po-hint" style="margin-top:8px">📷 No BOL photo yet — tap <b>✎ Edit count</b> → <b>📷 Camera</b> or <b>🖼 Browse</b>.</div>`}
+    ${r.notArrived?'':(r.photos||r.notePhotos)?`<div class="po-quick" style="margin-top:8px;align-items:center"><span class="po-tag">📷 ${[r.photos?r.photos+' BOL photo'+(r.photos>1?'s':''):'',r.notePhotos?r.notePhotos+' note photo'+(r.notePhotos>1?'s':''):''].filter(Boolean).join(' · ')} on this device</span><button class="po-btn" onclick="bolPdf('${poEsc(key)}')">📄 BOL PDF</button>${BOL_FLOW_URL?`<button class="po-btn" onclick="bolUpload('${poEsc(key)}')">☁️ Upload</button>`:''}<span class="po-tag" id="bol-up-${poEsc(key).replace(/[^A-Za-z0-9]/g,'')}"></span></div>`:`<div class="po-hint" style="margin-top:8px">📷 No BOL photo yet — tap <b>✎ Edit count</b> → <b>📷 Camera</b> or <b>🖼 Browse</b>.</div>`}
     <label style="margin-top:8px">Send to <span style="color:var(--text3);font-size:10px">(email of the Procurement team · separate several with commas)</span></label>
     <input type="email" id="po-sendto" value="${poEsc(poSendTo())}" placeholder="name@schweidandsons.com" autocomplete="email" onchange="poSaveSendTo(this.value)">
     <div class="po-quick" style="margin-top:8px"><button class="po-btn pri" onclick="emailPoReport()">✉ Email</button><button class="po-btn pri" style="background:#5059c9" onclick="teamsPoReport()">💬 Teams</button><button class="po-btn" onclick="downloadPoReport()">⬇ Save PDF</button><button class="po-btn" onclick="printPoReport()">🖨 Print</button></div>
     <div class="modal-actions"><button class="btn-clear" onclick="openPoReceive('${poEsc(key)}',{edit:true})">✎ Edit count</button><button class="po-btn" onclick="poClearReceipt('${poEsc(key)}')" title="Remove this report: the PO is back to To check">↺ Not checked</button>${poIsManualKey(key)?`<button class="po-btn" style="color:var(--danger)" onclick="poDeleteManual('${poEsc(baseKeyOf(key))}')">🗑 Delete (PIN)</button>`:''}${r.notArrived?'':`<button class="po-btn" onclick="openPoReceive('${poEsc(base)}|d${nextD}',{edit:true})">＋ Another delivery</button>`}<button class="btn-cancel" onclick="closePoModal()">Close</button></div>`;
   document.getElementById('po-overlay').classList.remove('hidden');
-  if(r&&r.photos)bolGet(key).then(o=>{const el=document.getElementById('bol-up-'+String(key).replace(/[^A-Za-z0-9]/g,''));if(el&&o&&o.up)el.textContent='☁️ in SharePoint';}).catch(()=>{});
+  if(r&&(r.photos||r.notePhotos))bolGet(key).then(o=>{const el=document.getElementById('bol-up-'+String(key).replace(/[^A-Za-z0-9]/g,''));if(el&&o&&o.up)el.textContent='☁️ in SharePoint';}).catch(()=>{});
 }
 async function buildPoPDF(r){
   await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>!!window.html2canvas);
@@ -7813,6 +7842,7 @@ async function buildPoPDF(r){
     const c=await window.html2canvas(host.firstElementChild,{scale:2,backgroundColor:'#ffffff',logging:false});
     const pdf=new window.jspdf.jsPDF({orientation:'p',unit:'pt',format:'letter'});
     const W=572,h=c.height*W/c.width;pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',20,20,W,Math.min(h,752));
+    if(r.notePhotos){try{const o=await bolGet(r.key);if(o&&(o.notePhotos||[]).length)pdfNotePhotos(pdf,o.notePhotos,r.po,false);}catch(e){}}
     return pdf.output('blob');
   }finally{host.remove();}
 }
@@ -8952,7 +8982,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.18g';
+const APP_VERSION='2026.12.18i';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
