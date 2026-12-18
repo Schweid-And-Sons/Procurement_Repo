@@ -9,8 +9,22 @@
 <title>Schweid & Sons WMS · NJ Direct Materials</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; connect-src 'self' https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com blob: data:; object-src 'none'; base-uri 'self'">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; connect-src 'self' https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com blob: data:; object-src 'none'; base-uri 'self'; default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src 'self'; worker-src 'self' blob:; form-action 'none'">
+<!-- SheetJS 0.20.3 kept in the repo (fixes CVE-2023-30533 and CVE-2024-22363; newer versions are not on cdnjs) -->
+<script src="lib/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT"></script>
+<script>
+/* data from Excel files and flows: a cell or field that is exactly "__proto__" would reach Object.prototype when it is used as a key → renamed before the app sees it */
+(function(){
+  function clean(v,d){d=d|0;if(typeof v==='string')return v==='__proto__'?'_proto_':v;if(!v||typeof v!=='object'||d>40)return v;
+    if(Array.isArray(v)){for(let i=0;i<v.length;i++)v[i]=clean(v[i],d+1);return v;}
+    const p=Object.getPrototypeOf(v);if(p!==Object.prototype&&p!==null)return v;
+    for(const k of Object.keys(v))v[k]=clean(v[k],d+1);return v;}
+  window.wmsClean=clean;
+  const j=Response.prototype.json;Response.prototype.json=function(){return j.call(this).then(x=>clean(x));};
+  window.wmsGuardXLSX=function(){const X=window.XLSX;if(!X||!X.utils||X.utils._wms)return;const f=X.utils.sheet_to_json;X.utils.sheet_to_json=function(){return clean(f.apply(this,arguments));};X.utils._wms=1;};
+  window.wmsGuardXLSX();
+})();
+</script>
 <style>
   
   :root {
@@ -8937,7 +8951,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.18d';
+const APP_VERSION='2026.12.18f';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
@@ -8989,8 +9003,8 @@ try{toggleActions(localStorage.getItem('wms_actions_open')==='1');}catch(e){}
     PLAN_ONLY=true;PLAN_HELPER=true;document.body.classList.add('plan-only');
     applyPlant(pi);
     window.addEventListener('message',async ev=>{
-      const m=ev.data;if(ev.source!==window.parent||!m||m.type!=='wms-plan-import')return;
-      const reply=o=>window.parent.postMessage(Object.assign({type:'wms-plan-import-done',id:m.id},o),'*');
+      const m=ev.data;if(ev.source!==window.parent||ev.origin!==location.origin||!m||m.type!=='wms-plan-import')return;
+      const reply=o=>window.parent.postMessage(Object.assign({type:'wms-plan-import-done',id:m.id},o),location.origin);
       try{
         try{await pullSharedPlan(true);}catch(x){}             // keep today's Delivered / Ready marks
         const wb=XLSX.read(m.buf,{type:'array'});
@@ -8999,7 +9013,7 @@ try{toggleActions(localStorage.getItem('wms_actions_open')==='1');}catch(e){}
         reply({ok:!(planData&&planData._pending),boxes:r.items.length,sleeves:r.sleeves.length,err:planSync.err||''});
       }catch(err){reply({ok:false,err:err.message});}
     });
-    window.parent.postMessage({type:'wms-plan-import-ready',plant:pi},'*');
+    window.parent.postMessage({type:'wms-plan-import-ready',plant:pi},location.origin);
     return;
   }
   const rd=(qs.get('reorderdata')||'').toUpperCase();
@@ -9054,21 +9068,21 @@ try{toggleActions(localStorage.getItem('wms_actions_open')==='1');}catch(e){}
       if(later.length){await Promise.all(later);const o2=build(false);o2.secs=(Date.now()-t0)/1000;send(o2);}
     };
     window.addEventListener('message',async ev=>{
-      const m=ev.data;if(ev.source!==window.parent||!m||m.type!=='wms-reorder-get')return;
+      const m=ev.data;if(ev.source!==window.parent||ev.origin!==location.origin||!m||m.type!=='wms-reorder-get')return;
       try{poAutoAssign();}catch(e){}
       const send=out=>window.parent.postMessage(Object.assign({type:'wms-reorder-data',id:m.id},out),location.origin);
       try{await collect(!!m.force,send);}catch(e){send({rows:[],err:e.message});}
     });
     // 🔄 Plan changes: read the last 2 weeks of daily plans and compare them
     window.addEventListener('message',async ev=>{
-      const m=ev.data;if(ev.source!==window.parent||!m||m.type!=='wms-reorder-changes')return;
+      const m=ev.data;if(ev.source!==window.parent||ev.origin!==location.origin||!m||m.type!=='wms-reorder-changes')return;
       let out;try{out={ok:true,hist:await planHistory()};}catch(e){out={ok:false,err:e.message};}
       window.parent.postMessage(Object.assign({type:'wms-reorder-changes-data',id:m.id},out),location.origin);
     });
     // ⬇ Export report: the raw data behind Next POs — open POs, receipts (14 days), plan by day, settings —
     // so the orders can be checked line by line in Excel. Read only.
     window.addEventListener('message',ev=>{
-      const m=ev.data;if(ev.source!==window.parent||!m||m.type!=='wms-reorder-report')return;
+      const m=ev.data;if(ev.source!==window.parent||ev.origin!==location.origin||!m||m.type!=='wms-reorder-report')return;
       const out={ok:true};
       try{const cut=ymd(new Date(Date.now()-14*864e5));
         out.rcv=Object.values(allReceipts()).filter(x=>(x.plant||currentPlant)===currentPlant&&String(x.ts||'').slice(0,10)>=cut)
@@ -9082,7 +9096,7 @@ try{toggleActions(localStorage.getItem('wms_actions_open')==='1');}catch(e){}
     });
     // saves from reorder.html (after the PIN): receiving days, or a PO marked created / with a new quantity
     window.addEventListener('message',async ev=>{
-      const m=ev.data;if(ev.source!==window.parent||!m||(m.type!=='wms-reorder-cfg'&&m.type!=='wms-reorder-mark'))return;
+      const m=ev.data;if(ev.source!==window.parent||ev.origin!==location.origin||!m||(m.type!=='wms-reorder-cfg'&&m.type!=='wms-reorder-mark'))return;
       const send=out=>window.parent.postMessage(Object.assign({type:'wms-reorder-data',id:m.id},out),location.origin);
       let err='';
       // one save at a time: marks are ONE shared record (read → change → write), two at once would lose one

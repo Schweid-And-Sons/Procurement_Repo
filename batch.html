@@ -7,8 +7,22 @@
 <title>Schweid & Sons · Batch Sheets</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; connect-src 'self' https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com blob: data:; object-src 'none'; base-uri 'self'">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self' https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com blob: data:; object-src 'none'; base-uri 'self'; default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src 'self'; worker-src 'self' blob:; form-action 'none'; media-src 'self' blob:">
+<!-- SheetJS 0.20.3 kept in the repo (fixes CVE-2023-30533 and CVE-2024-22363; newer versions are not on cdnjs) -->
+<script src="lib/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT"></script>
+<script>
+/* data from Excel files and flows: a cell or field that is exactly "__proto__" would reach Object.prototype when it is used as a key → renamed before the app sees it */
+(function(){
+  function clean(v,d){d=d|0;if(typeof v==='string')return v==='__proto__'?'_proto_':v;if(!v||typeof v!=='object'||d>40)return v;
+    if(Array.isArray(v)){for(let i=0;i<v.length;i++)v[i]=clean(v[i],d+1);return v;}
+    const p=Object.getPrototypeOf(v);if(p!==Object.prototype&&p!==null)return v;
+    for(const k of Object.keys(v))v[k]=clean(v[k],d+1);return v;}
+  window.wmsClean=clean;
+  const j=Response.prototype.json;Response.prototype.json=function(){return j.call(this).then(x=>clean(x));};
+  window.wmsGuardXLSX=function(){const X=window.XLSX;if(!X||!X.utils||X.utils._wms)return;const f=X.utils.sheet_to_json;X.utils.sheet_to_json=function(){return clean(f.apply(this,arguments));};X.utils._wms=1;};
+  window.wmsGuardXLSX();
+})();
+</script>
 <style>
   :root{
     color-scheme:light;
@@ -233,7 +247,7 @@
   <!-- LIST VIEW -->
   <div id="view-list">
     <div class="bar">
-      <h1>Batch Sheets <span style="font-size:11px;font-weight:500;color:var(--text3,#8e8e93);opacity:.8">v 2026.12.18c</span></h1>
+      <h1>Batch Sheets <span style="font-size:11px;font-weight:500;color:var(--text3,#8e8e93);opacity:.8">v 2026.12.18e</span></h1>
       <input type="date" id="list-date" style="width:auto" onchange="onDateChange()">
       <button class="btn" id="btn-progress" onclick="showProgress()">📊 Line progress</button>
       <button class="btn" onclick="exportDay()">⬇ Excel (whole day)</button>
@@ -608,8 +622,8 @@ function sendPlanToInventory(buf,name,pl){
   const id=Date.now()+'';let done=false;
   const end=(msg,err)=>{if(done)return;done=true;window.removeEventListener('message',on);clearTimeout(t);fr.remove();if(msg)toast(msg,err);};
   const on=ev=>{
-    if(ev.source!==fr.contentWindow||!ev.data)return;
-    if(ev.data.type==='wms-plan-import-ready')fr.contentWindow.postMessage({type:'wms-plan-import',id,buf,name},'*');
+    if(ev.source!==fr.contentWindow||ev.origin!==location.origin||!ev.data)return;
+    if(ev.data.type==='wms-plan-import-ready')fr.contentWindow.postMessage({type:'wms-plan-import',id,buf,name},location.origin);
     else if(ev.data.type==='wms-plan-import-done'&&ev.data.id===id){
       const r=ev.data;
       if(r.ok)end(`✓ Plan also sent to Inventory ${pl}: ${r.boxes} boxes`+(r.sleeves?`, ${r.sleeves} sleeves`:''));

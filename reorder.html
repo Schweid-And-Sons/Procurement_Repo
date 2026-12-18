@@ -7,7 +7,7 @@
 <title>Schweid & Sons · Next POs</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; connect-src 'self' https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'; connect-src 'self' https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com; object-src 'none'; base-uri 'self'; default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src 'self'; worker-src 'self' blob:; form-action 'none'">
 <style>
   :root{color-scheme:light;
     --bg:#f2f2f7;--surface:#ffffff;--surface2:#f2f2f7;--border:#e5e5ea;
@@ -324,7 +324,7 @@
 <script>(function(){try{if(localStorage.getItem('wms_theme')==='dark')document.documentElement.classList.add('theme-dark');}catch(e){}})();</script>
 <div class="strip"><div>🛒 <b id="plant-name">NEW JERSEY</b><span class="sub">· Next POs</span></div><span class="tb-right"><button class="tb-btn theme-mini" onclick="toggleThemeMini(event)" title="Night mode">🌙</button><a class="tb-btn" id="plant-switch" href="#" title="Switch plant">⇄</a><a class="tb-btn" href="index.html?menu=1" title="Main menu">⌂ Menu</a></span></div>
 <div class="wrap">
-  <div class="head"><h1>Next POs <span class="ver">v 2026.12.18a</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
+  <div class="head"><h1>Next POs <span class="ver">v 2026.12.18c</span></h1><button class="refresh" id="btn-refresh" onclick="view==='chg'?(askChg(),render()):ask(true)">⟳ Refresh</button></div>
   <div class="views"><button id="v-pos" class="vw on" onclick="setView('pos')">🛒 Orders</button><button id="v-tdy" class="vw" onclick="setView('tdy')">📝 Today's orders</button><button id="v-chg" class="vw" onclick="setView('chg')">🔄 Changes</button></div>
   <div class="status" id="status">Checking stock, plan and Yooz…</div>
   <div id="body"><div class="loading"><div class="spin"></div>Checking stock, production plan and Yooz POs…<br><span style="font-size:12px;color:var(--text3)">This can take up to a minute the first time.</span></div></div>
@@ -347,6 +347,19 @@
   </ul><div id="howEx"></div></details>
 </div>
 <iframe id="helper" title="data" style="display:none" aria-hidden="true"></iframe>
+<script>
+/* data from Excel files and flows: a cell or field that is exactly "__proto__" would reach Object.prototype when it is used as a key → renamed before the app sees it */
+(function(){
+  function clean(v,d){d=d|0;if(typeof v==='string')return v==='__proto__'?'_proto_':v;if(!v||typeof v!=='object'||d>40)return v;
+    if(Array.isArray(v)){for(let i=0;i<v.length;i++)v[i]=clean(v[i],d+1);return v;}
+    const p=Object.getPrototypeOf(v);if(p!==Object.prototype&&p!==null)return v;
+    for(const k of Object.keys(v))v[k]=clean(v[k],d+1);return v;}
+  window.wmsClean=clean;
+  const j=Response.prototype.json;Response.prototype.json=function(){return j.call(this).then(x=>clean(x));};
+  window.wmsGuardXLSX=function(){const X=window.XLSX;if(!X||!X.utils||X.utils._wms)return;const f=X.utils.sheet_to_json;X.utils.sheet_to_json=function(){return clean(f.apply(this,arguments));};X.utils._wms=1;};
+  window.wmsGuardXLSX();
+})();
+</script>
 <script>
 /* html) Read only.html) and sends the result here. This page only shows it. */
 const PLANT=(()=>{const q=(new URLSearchParams(location.search).get('plant')||'').toUpperCase();
@@ -373,7 +386,7 @@ const frame=document.getElementById('helper');
 let lastAt=0,frameOn=false,queue=[],bootT=0,bootS=null;
 function ensureFrame(){if(!frameOn){frameOn=true;bootT=Date.now();frame.src='index.html?reorderdata='+PLANT;}}
 window.addEventListener('message',ev=>{
-  if(ev.source!==frame.contentWindow)return;const m=ev.data||{};
+  if(ev.source!==frame.contentWindow||ev.origin!==location.origin)return;const m=ev.data||{};
   if(m.type==='wms-reorder-ready'){ready=true;if(rep.want){rep.want=false;sendRep();}bootS=(Date.now()-bootT)/1000;if(chg.want){chg.want=false;askChg();}if(pendingAsk!=null){const f=pendingAsk;pendingAsk=null;ask(f);}queue.splice(0).forEach(sendSave);}
   if(m.type==='wms-reorder-changes-data'&&m.id===chg.id){chg.busy=false;chg.at=Date.now();if(m.ok)chg.h=m.hist;chg.err=m.ok?'':m.err;chgBadge();if(view==='chg')renderChg();else if(view==='pos')render();return;}
   if(m.type==='wms-reorder-report-data'&&m.id===rep.id){rep.busy=false;buildReport(m).catch(e=>toast('⚠ '+e.message));return;}
@@ -1215,9 +1228,9 @@ function pbiSave(){const f=document.getElementById('pbf').value,t=document.getEl
   withPin(()=>{closeSheet();sendSave({type:'wms-reorder-cfg',cfg:c});toast('✓ Trays: T2000 '+n0(a/n)+'/day · T2100 '+n0(b/n)+'/day');});}
 
 /* Excel: the POs to create (to share) */
-const XLSX_SRC='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',XLSX_SRI='sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==';
+const XLSX_SRC='lib/xlsx.full.min.js',XLSX_SRI='sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT';   // SheetJS 0.20.3 kept in the repo
 function loadXlsx(){return new Promise((ok,bad)=>{if(window.XLSX)return ok();const sc=document.createElement('script');sc.src=XLSX_SRC;sc.integrity=XLSX_SRI;sc.crossOrigin='anonymous';sc.referrerPolicy='no-referrer';
-  sc.onload=()=>ok();sc.onerror=()=>bad(new Error('could not load the Excel tool'));document.head.appendChild(sc);});}
+  sc.onload=()=>{window.wmsGuardXLSX();ok();};sc.onerror=()=>bad(new Error('could not load the Excel tool'));document.head.appendChild(sc);});}
 /* "How it works" — a real example with today's numbers (the first item that has a PO to make) */
 function howExample(){
   const el=document.getElementById('howEx');if(!el)return;
