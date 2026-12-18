@@ -6138,6 +6138,7 @@ function renderPlanView(){
       <div class="stat"><div class="stat-num">${items.length}</div><div class="stat-lbl">Box Codes</div></div>
       <div class="stat"><div class="stat-num" style="color:var(--success)">${doneCount}/${items.length}</div><div class="stat-lbl">Ready ✓</div></div>
       <div class="stat"><div class="stat-num" style="color:var(--warn)">${totalNeeded.toLocaleString()}</div><div class="stat-lbl">Production asks</div></div>
+      ${(p=>`<div class="stat" title="Reference: each box code's asks ÷ its units per pallet${p.miss?' · '+p.miss+' code(s) without a pallet size are not counted':''}"><div class="stat-num" style="color:var(--accent)">≈ ${p.tot>=10?Math.round(p.tot).toLocaleString():(Math.round(p.tot*10)/10)}</div><div class="stat-lbl">Pallets (ref.)${p.miss?` · ${p.miss} w/o size`:''}</div></div>`)(items.reduce((a,x)=>{const it=x.it,u=refPalletUnits(it.code);if(u)a.tot+=(+it.needed||0)/u;else if(+it.needed)a.miss++;return a;},{tot:0,miss:0}))}
       <div class="stat"><div class="stat-num" style="color:${shortCount?'var(--danger)':'var(--success)'}">${shortCount?shortCount:'✓'}</div><div class="stat-lbl">${shortCount?'Short · −'+shortQty.toLocaleString():'Nothing short'}</div></div>
     </div>
     <div class="stats-subtabs" style="margin-bottom:10px">
@@ -8951,7 +8952,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.18f';
+const APP_VERSION='2026.12.18g';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
