@@ -7553,7 +7553,8 @@ async function bolDropOlder(x,nw){if(!BOL_LIST_URL)return;const L=bolListLoad(x.
   const k=nw.lastIndexOf('/'),me=bolParse({name:nw.slice(k+1),path:'/'+nw},x.plant);if(!me.po||!me.date)return;
   const gone=[];
   for(const f of L.files){if(f.name===me.name||!BOL_APPNAME[x.plant==='GA'?'GA':'NJ'].test(f.name))continue;
-    const p=bolParse(f,x.plant);if(!p.po||p.po.slice(-5)!==me.po.slice(-5)||p.n!==me.n||!p.date||p.date>=me.date)continue;
+    // same PO and same delivery number on another day (earlier or later: the arrival day can be moved both ways) → the old copy goes
+    const p=bolParse(f,x.plant);if(!p.po||p.po.slice(-5)!==me.po.slice(-5)||p.n!==me.n||!p.date||p.date===me.date)continue;
     const rel=String(f.path||'').replace(/^\/+/,'').replace(/^sites\/[^/]+\//i,'').replace(/^(Shared Documents|Documentos compartidos)\//i,'');
     const dir=rel.slice(0,rel.lastIndexOf('/'));if(!/^PROCUREMENT\//i.test(dir))continue;
     try{const res=await fetch(BOL_FLOW_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',plant:x.plant,path:dir,fileName:f.name,po:x.r.po||'',vendor:x.r.vendor||'',contentBase64:''})});
@@ -7784,7 +7785,8 @@ function savePoReceipt(notArrived){
   if(f.prev&&(f.prev.spAt||f.prev.remote))r.spPrev=f.prev.spAt||f.prev.ts;   // was in SharePoint before this edit → needs saving again
   const ph=notArrived?[]:(f.photos||[]);r.photos=ph.length;
   const nph=notArrived?[]:(f.nphotos||[]).map(p=>({src:p.src,w:p.w,h:p.h,at:p.at,cap:String(p.cap||'').trim().slice(0,80)}));if(nph.length)r.notePhotos=nph.length;
-  if(ph.length||nph.length)bolPut({key:f.key,po:f.po,vendor:f.vendor,due:f.due,plant:currentPlant,photos:ph,notePhotos:nph,at:r.ts}).then(()=>{if(BOL_FLOW_URL)setTimeout(()=>bolUpload(f.key,true),300);}).catch(e=>showToast('⚠ Photos not saved on this device: '+e.message,'error'));
+  // keep "up" (where the PDF was uploaded last time): without it the old PDF is not removed when the name or day folder changes
+  if(ph.length||nph.length)bolGet(f.key).catch(()=>null).then(o0=>bolPut(Object.assign({key:f.key,po:f.po,vendor:f.vendor,due:f.due,plant:currentPlant,photos:ph,notePhotos:nph,at:r.ts},o0&&o0.up?{up:o0.up}:{}))).then(()=>{if(BOL_FLOW_URL)setTimeout(()=>bolUpload(f.key,true),300);}).catch(e=>showToast('⚠ Photos not saved on this device: '+e.message,'error'));
   else bolDel(f.key).catch(()=>{});
   all[f.key]=r;saveReceipts(all);
   const s=receiptStatus(r);
@@ -9017,7 +9019,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.22b';
+const APP_VERSION='2026.12.22c';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
