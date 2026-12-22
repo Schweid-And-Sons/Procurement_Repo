@@ -4460,7 +4460,7 @@ function reorderRows(summary){
   const recount=(b,kind,rate,pk,dueIn)=>{if(!ch||!ch.days)return null;const ds=Object.keys(ch.days).sort();if(ds.length<2)return null;
     const c=ds[ds.length-1],a=ds[ds.length-2];if((today-new Date(c+'T00:00:00'))/864e5>4)return null;   // only if the last copy is recent
     const qa=ch.days[a][b]||0,qc=ch.days[c][b]||0;
-    const got=Object.entries(rcvD[b]||{}).reduce((s2,[k,q])=>k>a&&k<=c?s2+q:s2,0)+((fam[b]&&fam[b].rcv)||[]).filter(x=>{const k=String(x.ts).slice(0,10);return k>a&&k<=c;}).reduce((s2,x)=>s2+(+x.qty||0),0);
+    const got=Object.entries(rcvD[b]||{}).reduce((s2,[k,q])=>k>a&&k<=c?s2+q:s2,0)+((fam[b]&&fam[b].rcv)||[]).filter(x=>{const k=x.day||String(x.ts).slice(0,10);return k>a&&k<=c;}).reduce((s2,x)=>s2+(+x.qty||0),0);
     let w=0;for(let d=new Date(a+'T12:00:00');ymd(d)<c;d.setDate(d.getDate()+1))if(isWork(ymd(d)))w++;
     const exp=rate>0?rate*Math.max(w,1):0,u=qa-qc+got,tol=Math.max(exp*0.5,pk||0,qa*0.03,2);
     const pos=(dueIn||[]).filter(x=>x.late&&x.late>a&&x.late<=c);   // POs that were due in between and aren't marked received
@@ -4487,9 +4487,9 @@ function reorderRows(summary){
     const rcvBy={};recs.forEach(x=>{const k=baseKeyOf(x.key);(x.lines||[]).forEach(l=>{const q=l.counted!=null?+l.counted:l.bol!=null?+l.bol:0;
       if(!(q>0))return;const c=reoBase(l.code);rcvBy[k]=rcvBy[k]||{};rcvBy[k][c]=(rcvBy[k][c]||0)+q;});});
     const since=Date.now()-2*864e5;
-    recs.forEach(x=>{if(!(new Date(x.ts).getTime()>since))return;
+    recs.forEach(x=>{if(!(new Date(rcvAt(x)).getTime()>since))return;
       (x.lines||[]).forEach(l=>{const q=l.counted!=null?+l.counted:l.bol!=null?+l.bol:+l.ordered||0;if(!(q>0))return;
-        const fam2=fam[reoBase(l.code)];if(!fam2)return;(fam2.rcv=fam2.rcv||[]).push({po:x.po,qty:yzUnits(l.code,q),ts:x.ts});});});
+        const fam2=fam[reoBase(l.code)];if(!fam2)return;(fam2.rcv=fam2.rcv||[]).push({po:x.po,qty:yzUnits(l.code,q),ts:rcvAt(x),day:rcvDay(x)});});});
     // the PO Tracker: a PO with a received date is closed; an open one uses her estimated delivery (unless it's planner-only)
     const poNum=x=>{const m=String(x||'').match(/(\d{4,})\s*$/);return m?m[1]:String(x||'').toUpperCase();};
     const pt={};((loadPoTrack()||{}).rows||[]).filter(x=>x.plant===currentPlant).forEach(x=>{pt[x.po]=x;pt[poNum(x.po)]=x;});
@@ -4523,7 +4523,7 @@ function reorderRows(summary){
     if(a0&&c0>=ymd(new Date(today.getTime()-864e5))){
       const recs0=Object.values(allReceipts()).filter(x=>!x.notArrived&&(x.plant||currentPlant)===currentPlant);
       const gotB=b=>{let g=0;Object.entries(rcvD[b]||{}).forEach(([k,q])=>{if(k>a0&&k<=c0)g+=q;});
-        recs0.forEach(x=>{const k=String(x.ts).slice(0,10);if(k>a0&&k<=c0)(x.lines||[]).forEach(l=>{if(reoBase(l.code)!==b)return;const q=l.counted!=null?+l.counted:+l.bol||0;if(q>0)g+=toUnits(l.code,q);});});return g;};
+        recs0.forEach(x=>{const k=rcvDay(x);if(k>a0&&k<=c0)(x.lines||[]).forEach(l=>{if(reoBase(l.code)!==b)return;const q=l.counted!=null?+l.counted:+l.bol||0;if(q>0)g+=toUnits(l.code,q);});});return g;};
       const lim=ymd(new Date(today.getTime()+7*864e5)),byPo={};
       Object.entries(inc).forEach(([b,arr])=>arr.forEach(x=>{if(x.stale||x.planner)return;const d=String(x.date).slice(0,10);if(d<=a0||d>lim)return;
         if(!(b in ch.days[a0])&&!(b in ch.days[c0]))return;(byPo[x.po]=byPo[x.po]||[]).push({b,q:x.qty});}));
@@ -4646,7 +4646,7 @@ function reorderRows(summary){
           let after=useLive?sa.toISOString():new Date(from+'T09:00:00').toISOString();let got=0;
           // moved on the map today: what was received before that move is already on the screen — don't add it twice
           const mvT=(window.REO_MOVED||{})[f.base];if(useLive&&mvT&&mvT>after)after=mvT;   // received after the base (not put away in it yet)
-          try{Object.values(allReceipts()).forEach(x=>{if(x.notArrived||rcvInCnt(x)||String(x.ts||'')<=after)return;
+          try{Object.values(allReceipts()).forEach(x=>{if(x.notArrived||rcvInCnt(x)||String(rcvAt(x)||'')<=after)return;
             (x.lines||[]).forEach(l=>{if(reoBase(l.code)!==f.base)return;const q=l.counted!=null?+l.counted:l.bol!=null?+l.bol:0;if(q>0)got+=toUnits(l.code,q);});});}catch(e){}
           // boxes: the days Power BI already has (Settings → 📊 Power BI box use) are the REAL use, not the plan.
           // The file is a total for its range → per work day of the file × the work days it covers here.
@@ -4663,7 +4663,7 @@ function reorderRows(summary){
     // got after the shift started. An item missing from the copy keeps the screen's number.
     let am=null;if(!est&&ch&&ch.days&&ch.days[ymd(today)]&&Object.prototype.hasOwnProperty.call(ch.days[ymd(today)],f.base)){   // rule 1
       const after=String((ch.ats&&ch.ats[ymd(today)])||window.REO_SHIFT_AT||ymd(today)+'T09:00:00');let got=0;
-      try{Object.values(allReceipts()).forEach(x=>{if(x.notArrived||rcvInCnt(x)||!after||String(x.ts||'')<=after)return;
+      try{Object.values(allReceipts()).forEach(x=>{if(x.notArrived||rcvInCnt(x)||!after||String(rcvAt(x)||'')<=after)return;
         (x.lines||[]).forEach(l=>{if(reoBase(l.code)!==f.base)return;const q=l.counted!=null?+l.counted:l.bol!=null?+l.bol:0;if(q>0)got+=toUnits(l.code,q);});});}catch(e){}
       am={copy:Math.round(+ch.days[ymd(today)][f.base]||0),got:Math.round(got),screen:Math.round(f.stock)};f.stock=am.copy+am.got;}
     const _bb=boxBrand(f.base),r={ltOdd,brand:/^(Schweid|Burger Maker)/.test(_bb)?'':_bb,brandAll:_bb,nick:boxNick(f.base),am,est,kind,iu,capped,ltSrc,pbi:pbT?Object.assign({},pbT,{from:PBI.from,to:PBI.to,days:PBI.days,age:PBI.age,old:PBI.old,up:PBI.up,at:PBI.at,by:PBI.by,planTo:Hd>0?ymd(new Date(today.getTime()+(Hd-1)*864e5)):''}):null,vKey:vK,holBuf,packBy:{SONIC:(packFor(f.base,'SONIC')||{}).p||0,PCA:(packFor(f.base,'PCA')||{}).p||0},rcvNew:f.rcv||[],pdone,sched,late:coming.filter(x=>x.late).concat(staleLate).map(x=>({po:x.po,eta:x.late,qty:x.qty,sup:x.sup,wl:x.wl,stale:!!x.stale,partial:!!x.partial,early:x.early||'',ord:x.ord||0,rec:x.rec||0})),
@@ -5278,6 +5278,9 @@ function invCheck(){
   return out.length?`<span class="lv-warn">${out.join(' · ')}</span>`:'';
 }
 function isoDay(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+/* receiving: the day the truck arrived (chosen in the form) can be earlier than the day it was written down (ts) */
+function rcvDay(x){return (x&&x.arrived)||(x&&x.ts?isoDay(new Date(x.ts)):'');}
+function rcvAt(x){if(x&&x.arrived&&x.ts&&x.arrived<isoDay(new Date(x.ts)))return new Date(x.arrived+'T12:00:00').toISOString();return x?x.ts:'';}
 
 // planners correct the file mostly early in the morning: look for a newer file every 15 min from 5 to 10 AM, then every hour
 const planMorning=()=>{const h=new Date().getHours();return h>=5&&h<10;};
@@ -6952,7 +6955,7 @@ function reoSupStats(){const out={};
   try{((loadLeadTime()||{}).rows||[]).filter(r=>r.plant===currentPlant&&!r.manual).forEach(r=>{const v=potVendor(r.vendor);const o=out[v]=out[v]||{v,pos:0,ot:0,otN:0,lt:0,ltN:0,p90:0,items:0,short:0,rcv:0};
       o.items++;o.pos+=+r.pos||0;if(r.onTime!=null){o.ot+=(+r.onTime)*(+r.pos||1);o.otN+=(+r.pos||1);}if(r.ltAvg){o.lt+=(+r.ltAvg)*(+r.pos||1);o.ltN+=(+r.pos||1);}o.p90=Math.max(o.p90,+r.lt||0);});
     const since=new Date(Date.now()-30*864e5).toISOString();
-    Object.values(allReceipts()).filter(r=>!r.notArrived&&(r.plant||currentPlant)===currentPlant&&String(r.ts)>=since).forEach(r=>{const v=potVendor(r.vendor);const o=out[v];if(!o)return;
+    Object.values(allReceipts()).filter(r=>!r.notArrived&&(r.plant||currentPlant)===currentPlant&&String(rcvAt(r))>=since).forEach(r=>{const v=potVendor(r.vendor);const o=out[v];if(!o)return;
       o.rcv++;const st=receiptStatus(r);if(st==='diff'||st==='bol')o.short++;});}catch(e){}
   return Object.values(out).map(o=>({v:o.v,pos:o.pos,items:o.items,onTime:o.otN?Math.round(o.ot/o.otN):null,days:o.ltN?Math.round(o.lt/o.ltN*10)/10:null,p90:o.p90,rcv:o.rcv,short:o.short})).sort((a,b)=>b.pos-a.pos);}
 function reoMarkStats(){const m=loadReoMarks(),since=Date.now()-7*864e5,out={created:0,pending:0,edited:0,by:{}};
@@ -7054,6 +7057,7 @@ function poRowsToReceipts(rows){
     const r=g[key]||(g[key]={key,po:get('Title')||'',vendor:get('Vendor')||'',plant,due:get('DueDate')?toYmd(new Date(get('DueDate'))):'',
       ts,by:get('ReceivedBy')||'',notes:get('Notes')||'',notArrived:/not arrived/i.test(get('Status')||''),lines:[],remote:true,spAt:ts});
     if(/cleared/i.test(get('Status')||'')&&String(ts)>=String(r._clr||'')){r._clr=String(ts);}   // "back to not checked" row
+    {const m=String(r.notes||'').match(/\s*·?\s*📅 Arrived (\d{4}-\d{2}-\d{2})/);if(m){r.arrived=m[1];r.notes=r.notes.replace(m[0],'').trim();}}
     if(String(ts)>String(r.ts)){r.ts=ts;r.spAt=ts;}
     if(/cleared/i.test(get('Status')||''))return;
     const n=v=>v===null||v===undefined||v===''?null:+v;
@@ -7391,7 +7395,7 @@ function poReportCard(r,canDiscard){
   const s=receiptStatus(r);const dn=deliveryOf(r.key);
   const src=isPending(r)?'<span class="po-tag warn">⏳ not shared yet (automatic)</span>':isGhost(r)?'<span class="po-tag warn">⚠ not in SharePoint anymore</span>':'<span class="po-tag">☁ SharePoint</span>';
   return `<div class="po-card" onclick="openPoReport('${poEsc(r.key)}')"><div class="po-main"><div class="po-t">${poEsc(r.po)} · ${poEsc(r.vendor)}${dn>1?' · delivery '+dn:''}</div>
-    <div class="po-l">${src} Checked ${new Date(r.ts).toLocaleString('en-US',{month:'numeric',day:'numeric',year:'2-digit',hour:'numeric',minute:'2-digit'})}${r.by?' by '+poEsc(r.by):''} · ${r.lines.length} line(s)</div></div>${canDiscard?`<button class="po-btn bad" style="margin-right:6px" onclick="event.stopPropagation();discardLocalReceipt('${poEsc(r.key)}')">🗑 Discard</button>`:''}<span class="po-st ${s}">${ST_LABEL[s]}</span></div>`;
+    <div class="po-l">${src} ${r.arrived&&!r.notArrived&&r.arrived!==isoDay(new Date(r.ts))?'Arrived '+fmtDay(r.arrived)+' · recorded':'Checked'} ${new Date(r.ts).toLocaleString('en-US',{month:'numeric',day:'numeric',year:'2-digit',hour:'numeric',minute:'2-digit'})}${r.by?' by '+poEsc(r.by):''} · ${r.lines.length} line(s)</div></div>${canDiscard?`<button class="po-btn bad" style="margin-right:6px" onclick="event.stopPropagation();discardLocalReceipt('${poEsc(r.key)}')">🗑 Discard</button>`:''}<span class="po-st ${s}">${ST_LABEL[s]}</span></div>`;
 }
 function poFindResultsHtml(){
   const f=_poFind;if(f.loading)return '<div class="po-empty">Searching…</div>';
@@ -7464,6 +7468,8 @@ function openPoReceive(key,opt){
     <div class="po-quick" style="margin:0 0 10px"><button type="button" class="po-btn" onclick="document.getElementById('po-nphoto-in').click()">📷 Camera</button><button type="button" class="po-btn" onclick="document.getElementById('po-nphoto-pick').click()">🖼 Browse</button></div>
     <input type="file" id="po-nphoto-in" accept="image/*" capture="environment" style="display:none" onchange="poAddNotePhotos(this)">
     <input type="file" id="po-nphoto-pick" accept="image/*" multiple style="display:none" onchange="poAddNotePhotos(this)">
+    <label>Arrived on <span style="font-weight:400;color:var(--text3)">(the day the truck came — change it if it is being written down later)</span></label>
+    <input type="date" id="po-arr" required value="${poEsc((prev&&prev.arrived)||(prev&&prev.ts?isoDay(new Date(prev.ts)):isoDay(new Date())))}" max="${isoDay(new Date())}" min="${isoDay(new Date(Date.now()-30*864e5))}">
     <label>Received by</label>
     <input type="text" id="po-by" value="${poEsc(prev&&prev.by?prev.by:by)}" placeholder="Your name" autocomplete="off">
     <div class="modal-actions"><button class="btn-primary" onclick="savePoReceipt()">Save &amp; create report</button><button class="btn-cancel" onclick="closePoModal()">Cancel</button></div>
@@ -7512,7 +7518,7 @@ function pdfNotePhotos(pdf,list,po,first){
 const BOL_FLOW_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/18/workflows/d2a749a2e2e6402b926ae77eabc3b674/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=5rF3rLv6rzrtGYg_dX-XsBjHzlwglQo58U44XLB5Fck';   // ☁️ flow "WMS_BOL_Upload" — paste its URL here; empty = no upload, PDF by hand
 const BOL_MON=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 const bolVendorName=v=>{let k=reoVendorKey(v)||'';if(k==='CRYOVAC'||/SEALED AIR/i.test(v||''))k='SEALED AIR';return k.split(/\s+/).slice(0,2).join(' ')||'PO';};
-function bolInfo(r,plant){const d=new Date(r.ts||Date.now()),y=d.getFullYear(),m=d.getMonth(),dd=d.getDate(),n=deliveryOf(r.key)||1;
+function bolInfo(r,plant){const d=r.arrived?new Date(r.arrived+'T12:00:00'):new Date(r.ts||Date.now()),y=d.getFullYear(),m=d.getMonth(),dd=d.getDate(),n=deliveryOf(r.key)||1;
   const po=String(r.po||'').replace(/[\\/:*?"<>|#%]/g,'').trim(),v=bolVendorName(r.vendor);
   if(plant==='GA'){const ds=String(m+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0')+'-'+y;
     return {path:"PROCUREMENT/Direct Material Bol's GA/"+y+'/'+BOL_MON[m].slice(0,1)+BOL_MON[m].slice(1,3).toLowerCase()+' '+y+'/'+ds,
@@ -7765,11 +7771,16 @@ function savePoReceipt(notArrived){
   // a truck unloaded BEFORE the morning count but written down here later is already in that count —
   // Next POs must not add it again (PO 28512 was counted twice). Asked when today's count copy exists, or after 9 AM (a PC may not have the copy loaded).
   let inCnt=false,nt=notes.replace(/\s*·?\s*✓ Already in the morning count\.?/g,'').trim();
-  try{const ch0=loadCntHist(),nw=new Date();if(!notArrived&&((ch0&&ch0.days&&ch0.days[ymd(nw)])||nw.getHours()>=9))
+  const todayD=isoDay(new Date());let arrived=((document.getElementById('po-arr')||{}).value||'').trim()||todayD;
+  if(arrived>todayD){showToast('The arrival day cannot be in the future.','error');return;}
+  if(arrived<isoDay(new Date(Date.now()-30*864e5))){showToast('The arrival day can be at most 30 days back.','error');return;}
+  if(!notArrived&&arrived<todayD)inCnt=true;   // came on an earlier day → today's morning count already has it
+  else try{const ch0=loadCntHist(),nw=new Date();if(!notArrived&&((ch0&&ch0.days&&ch0.days[ymd(nw)])||nw.getHours()>=9))
     inCnt=confirm("Was this truck already on the floor when this morning's count was done?\n\nOK = yes, it is already in the count (Next POs won't add it again)\nCancel = no, it came after the count");}catch(e){}
   if(inCnt)nt=(nt?nt+' · ':'')+'✓ Already in the morning count';
   const all=loadReceipts();
-  const r={key:f.key,po:f.po,vendor:f.vendor,due:f.due,plant:currentPlant,ts:new Date().toISOString(),by,notes:nt,notArrived:!!notArrived,inCnt,lines};
+  const r={key:f.key,po:f.po,vendor:f.vendor,due:f.due,plant:currentPlant,ts:new Date().toISOString(),by,notes:nt,notArrived:!!notArrived,inCnt,lines,arrived};
+  {const was=f.prev?rcvDay(f.prev):'';if(was&&was!==arrived)r.arrivedPrev=was;else if(f.prev&&f.prev.arrivedPrev&&f.prev.arrivedPrev!==arrived)r.arrivedPrev=f.prev.arrivedPrev;}
   if(f.prev&&(f.prev.spAt||f.prev.remote))r.spPrev=f.prev.spAt||f.prev.ts;   // was in SharePoint before this edit → needs saving again
   const ph=notArrived?[]:(f.photos||[]);r.photos=ph.length;
   const nph=notArrived?[]:(f.nphotos||[]).map(p=>({src:p.src,w:p.w,h:p.h,at:p.at,cap:String(p.cap||'').trim().slice(0,80)}));if(nph.length)r.notePhotos=nph.length;
@@ -7817,7 +7828,8 @@ function poReportHtml(r){
     <div style="font-size:11px;color:#8e8e93;letter-spacing:.04em">SCHWEID &amp; SONS · ${r.plant} · DIRECT MATERIALS</div>
     <div style="font-size:20px;font-weight:800;margin:4px 0 2px">Receiving Report</div>
     <div style="font-size:13px;color:#3c3c43">PO <b>${poEsc(r.po)}</b> · ${poEsc(r.vendor)} · due ${fmtDay(r.due)}${dn>1?' · <b>delivery '+dn+'</b> (ordered = what was still pending)':''}</div>
-    <div style="font-size:12px;color:#8e8e93;margin-top:2px">Checked ${when}${r.by?' · by '+poEsc(r.by):''}</div>
+    <div style="font-size:12px;color:#8e8e93;margin-top:2px">${r.notArrived?'':`<b style="color:#3c3c43">Arrived ${fmtDay(rcvDay(r))}</b> · `}recorded ${when}${r.by?' · by '+poEsc(r.by):''}</div>
+    ${r.arrivedPrev&&!r.notArrived?`<div style="font-size:11px;color:#ff9500;margin-top:2px">Arrival date changed from ${fmtDay(r.arrivedPrev)} to ${fmtDay(rcvDay(r))}</div>`:''}
     <div style="margin:12px 0;padding:10px 12px;border-radius:10px;font-weight:700;font-size:13px;color:${col};background:${col}14">${head}</div>
     <table style="width:100%;border-collapse:collapse;font-size:13px">
       <thead><tr style="font-size:11px;color:#8e8e93"><th style="text-align:left;padding:4px 8px">Item</th><th style="text-align:right;padding:4px 8px">Ordered<br>(Yooz)</th><th style="text-align:right;padding:4px 8px">BOL</th><th style="text-align:right;padding:4px 8px">Counted</th><th style="text-align:right;padding:4px 8px">BOL<br>vs PO</th><th style="text-align:right;padding:4px 8px">Count<br>vs BOL</th></tr></thead>
@@ -7829,7 +7841,7 @@ function poReportHtml(r){
 }
 function poReportText(r){
   const s=receiptStatus(r);
-  const L=[`Receiving Report · ${r.plant} · PO ${r.po}${deliveryOf(r.key)>1?' (delivery '+deliveryOf(r.key)+')':''} · ${r.vendor}`,`Checked ${new Date(r.ts).toLocaleString('en-US')}${r.by?' by '+r.by:''}`,ST_LABEL[s]];
+  const L=[`Receiving Report · ${r.plant} · PO ${r.po}${deliveryOf(r.key)>1?' (delivery '+deliveryOf(r.key)+')':''} · ${r.vendor}`,`${r.notArrived?'':'Arrived '+fmtDay(rcvDay(r))+' · '}recorded ${new Date(r.ts).toLocaleString('en-US')}${r.by?' by '+r.by:''}${r.arrivedPrev&&!r.notArrived?' (arrival date changed from '+fmtDay(r.arrivedPrev)+')':''}`,ST_LABEL[s]];
   let okN=0;
   r.lines.forEach(l=>{const ls=lineStatus(l);if(ls==='ok'&&s!=='ok'){okN++;return;}L.push(`• ${l.code}: PO ${l.ordered!=null?l.ordered:'—'} · BOL ${l.bol!=null?l.bol:'?'} · counted ${l.counted}`+(ls==='ok'?'':` → ${LINE_TXT[ls]}`));});
   if(okN)L.push(`(${okN} other line(s) matched: PO = BOL = counted)`);
@@ -7884,7 +7896,8 @@ function poPayload(r){
     lines:[{item:'CLEARED',description:'Report put back to not checked',ordered:0,bol:0,counted:0,bolVsPo:0,countVsBol:0,lineStatus:'Cleared'}]};
   const st=receiptStatus(r);
   return {receiptKey:r.plant+'|'+r.key,plant:r.plant,po:r.po,vendor:r.vendor,due:(r.due||String(r.ts).slice(0,10))+'T12:00:00Z',checkedAt:r.ts,receivedBy:r.by||'',
-    status:ST_LABEL[st].replace(/^[^A-Za-z]+/,''),notes:r.notes||'',device:poDevice(),notArrived:!!r.notArrived,
+    // the arrival day travels inside Notes ("📅 Arrived 2026-12-21") so the SharePoint list and flow stay as they are
+    status:ST_LABEL[st].replace(/^[^A-Za-z]+/,''),notes:(r.notes||'')+(r.arrived&&!r.notArrived&&r.arrived!==isoDay(new Date(r.ts))?((r.notes?' · ':'')+'📅 Arrived '+r.arrived):''),device:poDevice(),notArrived:!!r.notArrived,
     lines:r.lines.map(l=>{const it=ITEMS.find(x=>x.code===l.code);return {item:l.code,description:it?it.name:(l.desc||''),
       // the flow's schema wants numbers — an empty value (extra line: nothing ordered) went as null → HTTP 400
       // TriggerInputSchemaMismatch. Send 0; "Not on PO" in lineStatus tells it was an extra line.
@@ -9004,7 +9017,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.22a';
+const APP_VERSION='2026.12.22b';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
@@ -9318,7 +9331,8 @@ try{toggleActions(localStorage.getItem('wms_actions_open')==='1');}catch(e){}
 
 <script>
 /* dots on the calendar (Receiving search by date): days with POs due */
-window.dpConfig=function(){
+window.dpConfig=function(inp){
+  if(inp&&inp.id==='po-arr')return {title:'Day the truck arrived'};
   const by={};try{poGroups().forEach(g=>{if(g.due)by[g.due]=1;});}catch(e){}
   return {title:'PO due date',dots:k=>by[k]?['#007aff']:[],legend:[{c:'#007aff',l:'POs due'}]};
 };
