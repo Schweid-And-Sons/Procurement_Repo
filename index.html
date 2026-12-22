@@ -4242,6 +4242,8 @@ async function loadCntHistFromFlow(){
 }
 // ✓ a receipt already inside the morning count (asked when saved; kept in the notes so every device knows)
 function rcvInCnt(x){return !!(x&&(x.inCnt||/Already in the morning count/i.test(String(x.notes||''))));}
+/* "already in the morning count" is its own checkbox now; older reports kept it as text inside Notes → strip it for display */
+function rcvNotes(x){return String((x&&x.notes)||'').replace(/\s*·?\s*✓ Already in the morning count\.?/g,'').replace(/^\s*·\s*/,'').trim();}
 /* who each box is for (box catalog, Dec 2026) — shown next to the box so a shortage says which customer it hits */
 const BOX_BRAND={BX1000:'Schweid & Sons',BX1003:"Rancher's Select",BX1050:'Schweid & Sons',BX1075:'Burger Maker',BX1100:'Schweid & Sons',BX1200:'Schweid & Sons',
   BX1300:'Schweid & Sons',BX1350:'Schweid & Sons',BX1400:'Schweid & Sons',BX1850:'Burger Maker',BX2003:'Burger Maker',BX2050:'Schweid & Sons',
@@ -7057,7 +7059,8 @@ function poRowsToReceipts(rows){
     const r=g[key]||(g[key]={key,po:get('Title')||'',vendor:get('Vendor')||'',plant,due:get('DueDate')?toYmd(new Date(get('DueDate'))):'',
       ts,by:get('ReceivedBy')||'',notes:get('Notes')||'',notArrived:/not arrived/i.test(get('Status')||''),lines:[],remote:true,spAt:ts});
     if(/cleared/i.test(get('Status')||'')&&String(ts)>=String(r._clr||'')){r._clr=String(ts);}   // "back to not checked" row
-    {const m=String(r.notes||'').match(/\s*·?\s*📅 Arrived (\d{4}-\d{2}-\d{2})/);if(m){r.arrived=m[1];r.notes=r.notes.replace(m[0],'').trim();}}
+    {const m=String(r.notes||'').match(/\s*·?\s*📅 Arrived (\d{4}-\d{2}-\d{2})/);if(m){r.arrived=m[1];r.notes=r.notes.replace(m[0],'').trim();}
+     if(/Already in the morning count/i.test(r.notes||'')){r.inCnt=true;r.notes=rcvNotes(r);}}
     if(String(ts)>String(r.ts)){r.ts=ts;r.spAt=ts;}
     if(/cleared/i.test(get('Status')||''))return;
     const n=v=>v===null||v===undefined||v===''?null:+v;
@@ -7115,6 +7118,13 @@ const BOL_LIST_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment
 const BOL_LIST_KEY=p=>'wms_bol_list_'+p,BOL_OK_KEY='wms_bol_confirm';
 let _bolListAt={},_bolListBusy=false;
 function bolListLoad(p){try{return JSON.parse(localStorage.getItem(BOL_LIST_KEY(p||currentPlant)))||null;}catch(e){return null;}}
+/* right after an upload the folder list is updated on this device, so the card shows "BOL received" at once
+   (the full list, with the link to open the PDF, comes back a little later) */
+function bolListLocal(p,add,gone){const L=bolListLoad(p)||{at:0,files:[]};L.files=L.files||[];
+  const nm=x=>x.slice(x.lastIndexOf('/')+1);
+  if(gone)L.files=L.files.filter(f=>f.name!==nm(gone));
+  if(add&&!L.files.some(f=>f.name===nm(add)))L.files.push({name:nm(add),path:'/Shared Documents/'+add,link:'',created:new Date().toISOString()});
+  try{localStorage.setItem(BOL_LIST_KEY(p),JSON.stringify(L));}catch(e){}}
 function bolOkLoad(){try{return JSON.parse(localStorage.getItem(BOL_OK_KEY))||{};}catch(e){return {};}}
 function bolOkSet(name,po){const o=bolOkLoad();if(po==null)delete o[name];else o[name]=po;try{localStorage.setItem(BOL_OK_KEY,JSON.stringify(o));}catch(e){}renderPoView(true);}
 function bolFolders(plant){const out=[],d=new Date();
@@ -7462,14 +7472,15 @@ function openPoReceive(key,opt){
     <input type="file" id="po-photo-in" accept="image/*" capture="environment" style="display:none" onchange="poAddPhotos(this)">
     <input type="file" id="po-photo-pick" accept="image/*" multiple style="display:none" onchange="poAddPhotos(this)">
     <label>Notes (BOL #, damage, short pallets…)</label>
-    <textarea class="po-note" id="po-note">${poEsc(prev?prev.notes:'')}</textarea>
+    <textarea class="po-note" id="po-note">${poEsc(prev?rcvNotes(prev):'')}</textarea>
     <label>📷 Note photos <span style="font-weight:400;color:var(--text3)">(how it came: broken or leaning pallet, wet, badly wrapped, wrong label… — not the BOL)</span></label>
     <div id="po-nphotos" style="display:flex;flex-wrap:wrap;gap:10px;margin:6px 0"></div>
     <div class="po-quick" style="margin:0 0 10px"><button type="button" class="po-btn" onclick="document.getElementById('po-nphoto-in').click()">📷 Camera</button><button type="button" class="po-btn" onclick="document.getElementById('po-nphoto-pick').click()">🖼 Browse</button></div>
     <input type="file" id="po-nphoto-in" accept="image/*" capture="environment" style="display:none" onchange="poAddNotePhotos(this)">
     <input type="file" id="po-nphoto-pick" accept="image/*" multiple style="display:none" onchange="poAddNotePhotos(this)">
     <label>Arrived on <span style="font-weight:400;color:var(--text3)">(the day the truck came — change it if it is being written down later)</span></label>
-    <input type="date" id="po-arr" required value="${poEsc((prev&&prev.arrived)||(prev&&prev.ts?isoDay(new Date(prev.ts)):isoDay(new Date())))}" max="${isoDay(new Date())}" min="${isoDay(new Date(Date.now()-30*864e5))}">
+    <input type="date" id="po-arr" required onchange="if(this.value&&this.value<isoDay(new Date())){const c=document.getElementById('po-incnt');if(c)c.checked=true;}" value="${poEsc((prev&&prev.arrived)||(prev&&prev.ts?isoDay(new Date(prev.ts)):isoDay(new Date())))}" max="${isoDay(new Date())}" min="${isoDay(new Date(Date.now()-30*864e5))}">
+    <label style="display:flex;align-items:center;gap:10px;font-weight:600;margin:10px 0 4px;cursor:pointer"><input type="checkbox" id="po-incnt" style="width:22px;height:22px;flex:none" ${prev&&rcvInCnt(prev)?'checked':''} onchange="this.dataset.touched='1'"> Already in this morning's count <span style="font-weight:400;color:var(--text3);font-size:12px">(it was on the floor when the count was done — Next POs won't add it again)</span></label>
     <label>Received by</label>
     <input type="text" id="po-by" value="${poEsc(prev&&prev.by?prev.by:by)}" placeholder="Your name" autocomplete="off">
     <div class="modal-actions"><button class="btn-primary" onclick="savePoReceipt()">Save &amp; create report</button><button class="btn-cancel" onclick="closePoModal()">Cancel</button></div>
@@ -7569,6 +7580,8 @@ async function bolUpload(key,quiet){if(!BOL_FLOW_URL){if(!quiet)showToast('☁�
     const old=x.o.up&&x.o.up.path,nw=x.path+'/'+x.name;
     if(old&&old!==nw){const k=old.lastIndexOf('/');fetch(BOL_FLOW_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',plant:x.plant,path:old.slice(0,k),fileName:old.slice(k+1),po:x.r.po||'',vendor:x.r.vendor||'',contentBase64:''})}).catch(()=>{});}
     x.o.up={at:new Date().toISOString(),path:nw};await bolPut(x.o);
+    bolListLocal(x.plant,nw,old&&old!==nw?old:null);if(currentView==='po')renderPoView(true);
+    setTimeout(()=>{try{bolListRefresh(true);}catch(e){}},20000);
     bolDropOlder(x,nw).catch(()=>{});
     showToast('☁️ BOL saved in SharePoint · '+x.name,'success');try{if(typeof openPoReport==='function'&&document.getElementById('po-overlay')&&!document.getElementById('po-overlay').classList.contains('hidden'))openPoReport(key);}catch(e){}
     return true;}
@@ -7771,14 +7784,16 @@ function savePoReceipt(notArrived){
   try{if(by)localStorage.setItem('wms_receiver_name',by);}catch(e){}
   // a truck unloaded BEFORE the morning count but written down here later is already in that count —
   // Next POs must not add it again (PO 28512 was counted twice). Asked when today's count copy exists, or after 9 AM (a PC may not have the copy loaded).
-  let inCnt=false,nt=notes.replace(/\s*·?\s*✓ Already in the morning count\.?/g,'').trim();
+  const cb=document.getElementById('po-incnt');
+  let inCnt=!!(cb&&cb.checked),nt=notes.replace(/\s*·?\s*✓ Already in the morning count\.?/g,'').trim();
   const todayD=isoDay(new Date());let arrived=((document.getElementById('po-arr')||{}).value||'').trim()||todayD;
   if(arrived>todayD){showToast('The arrival day cannot be in the future.','error');return;}
   if(arrived<isoDay(new Date(Date.now()-30*864e5))){showToast('The arrival day can be at most 30 days back.','error');return;}
   if(!notArrived&&arrived<todayD)inCnt=true;   // came on an earlier day → today's morning count already has it
-  else try{const ch0=loadCntHist(),nw=new Date();if(!notArrived&&((ch0&&ch0.days&&ch0.days[ymd(nw)])||nw.getHours()>=9))
+  // asked only on a new report when the box was left as it was; on an edit the checkbox decides (unchecking it sticks)
+  else if(!inCnt&&!f.prev&&!(cb&&cb.dataset.touched))try{const ch0=loadCntHist(),nw=new Date();if(!notArrived&&((ch0&&ch0.days&&ch0.days[ymd(nw)])||nw.getHours()>=9))
     inCnt=confirm("Was this truck already on the floor when this morning's count was done?\n\nOK = yes, it is already in the count (Next POs won't add it again)\nCancel = no, it came after the count");}catch(e){}
-  if(inCnt)nt=(nt?nt+' · ':'')+'✓ Already in the morning count';
+  if(notArrived)inCnt=false;
   const all=loadReceipts();
   const r={key:f.key,po:f.po,vendor:f.vendor,due:f.due,plant:currentPlant,ts:new Date().toISOString(),by,notes:nt,notArrived:!!notArrived,inCnt,lines,arrived};
   {const was=f.prev?rcvDay(f.prev):'';if(was&&was!==arrived)r.arrivedPrev=was;else if(f.prev&&f.prev.arrivedPrev&&f.prev.arrivedPrev!==arrived)r.arrivedPrev=f.prev.arrivedPrev;}
@@ -7836,7 +7851,8 @@ function poReportHtml(r){
     <table style="width:100%;border-collapse:collapse;font-size:13px">
       <thead><tr style="font-size:11px;color:#8e8e93"><th style="text-align:left;padding:4px 8px">Item</th><th style="text-align:right;padding:4px 8px">Ordered<br>(Yooz)</th><th style="text-align:right;padding:4px 8px">BOL</th><th style="text-align:right;padding:4px 8px">Counted</th><th style="text-align:right;padding:4px 8px">BOL<br>vs PO</th><th style="text-align:right;padding:4px 8px">Count<br>vs BOL</th></tr></thead>
       <tbody>${rows}</tbody></table>
-    ${r.notes?`<div style="margin-top:12px;font-size:12px"><b>Notes:</b> ${poEsc(r.notes)}</div>`:''}
+    ${rcvNotes(r)?`<div style="margin-top:12px;font-size:12px"><b>Notes:</b> ${poEsc(rcvNotes(r))}</div>`:''}
+    ${rcvInCnt(r)&&!r.notArrived?`<div style="margin-top:6px;font-size:12px;color:#34c759">✓ Already in the morning count</div>`:''}
     ${r.notePhotos?`<div style="margin-top:6px;font-size:12px;color:#3c3c43">📷 <b>${r.notePhotos} note photo${r.notePhotos>1?'s':''}</b> — on the next page${r.notePhotos>2?'s':''}</div>`:''}
     <div style="margin-top:14px;font-size:10px;color:#8e8e93">Ordered from the Yooz PO · BOL and count recorded at the dock in the WMS.</div>
   </div>`;
@@ -7847,7 +7863,8 @@ function poReportText(r){
   let okN=0;
   r.lines.forEach(l=>{const ls=lineStatus(l);if(ls==='ok'&&s!=='ok'){okN++;return;}L.push(`• ${l.code}: PO ${l.ordered!=null?l.ordered:'—'} · BOL ${l.bol!=null?l.bol:'?'} · counted ${l.counted}`+(ls==='ok'?'':` → ${LINE_TXT[ls]}`));});
   if(okN)L.push(`(${okN} other line(s) matched: PO = BOL = counted)`);
-  if(r.notes)L.push('Notes: '+r.notes);
+  if(rcvNotes(r))L.push('Notes: '+rcvNotes(r));
+  if(rcvInCnt(r)&&!r.notArrived)L.push('✓ Already in the morning count');
   if(r.notePhotos)L.push(r.notePhotos+' note photo(s) in the PDF');
   return L.join('\n');
 }
@@ -7899,7 +7916,7 @@ function poPayload(r){
   const st=receiptStatus(r);
   return {receiptKey:r.plant+'|'+r.key,plant:r.plant,po:r.po,vendor:r.vendor,due:(r.due||String(r.ts).slice(0,10))+'T12:00:00Z',checkedAt:r.ts,receivedBy:r.by||'',
     // the arrival day travels inside Notes ("📅 Arrived 2026-12-21") so the SharePoint list and flow stay as they are
-    status:ST_LABEL[st].replace(/^[^A-Za-z]+/,''),notes:(r.notes||'')+(r.arrived&&!r.notArrived&&r.arrived!==isoDay(new Date(r.ts))?((r.notes?' · ':'')+'📅 Arrived '+r.arrived):''),device:poDevice(),notArrived:!!r.notArrived,
+    status:ST_LABEL[st].replace(/^[^A-Za-z]+/,''),notes:[rcvNotes(r),rcvInCnt(r)&&!r.notArrived?'✓ Already in the morning count':'',r.arrived&&!r.notArrived&&r.arrived!==isoDay(new Date(r.ts))?'📅 Arrived '+r.arrived:''].filter(Boolean).join(' · '),device:poDevice(),notArrived:!!r.notArrived,
     lines:r.lines.map(l=>{const it=ITEMS.find(x=>x.code===l.code);return {item:l.code,description:it?it.name:(l.desc||''),
       // the flow's schema wants numbers — an empty value (extra line: nothing ordered) went as null → HTTP 400
       // TriggerInputSchemaMismatch. Send 0; "Not on PO" in lineStatus tells it was an extra line.
@@ -9019,7 +9036,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.22c';
+const APP_VERSION='2026.12.22d';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
