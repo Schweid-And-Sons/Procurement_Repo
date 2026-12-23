@@ -130,7 +130,7 @@
 <body>
 <div class="strip"><div>🗑 <b id="plant-sub">GEORGIA</b><span class="sub">· Daily Waste</span></div><span class="tb-right"><button class="tb-btn theme-mini" onclick="toggleThemeMini(event)" title="Night mode">🌙</button><a class="tb-btn" id="plant-switch" href="#" title="Switch plant">⇄</a><a class="tb-btn" href="index.html?menu=1" title="Main menu">⌂ Menu</a></span></div>
 <div class="wrap">
-  <div class="head"><h1>Daily Waste <span class="ver">v 2026.12.23a</span><div class="ver" id="sync-line" style="font-weight:500;margin-top:2px"></div></h1>
+  <div class="head"><h1>Daily Waste <span class="ver">v 2026.12.23b</span><div class="ver" id="sync-line" style="font-weight:500;margin-top:2px"></div></h1>
     <div class="seg"><button id="tab-rec" class="on" onclick="setTab('rec')">Record</button><button id="tab-hist" onclick="setTab('hist')">History</button></div>
   </div>
 
@@ -291,14 +291,17 @@ function wphFolder(plant,date){const [y,m]=String(date).split('-');return 'PROCU
 function wphName(g,i){return g.date+' '+String(g.line||'').replace(/[^A-Za-z0-9 -]/g,'').trim()+' '+g.gid+'_'+(i+1)+'.jpg';}
 let wphBusy=false;
 async function wphPush(){if(!WASTE_PHOTO_URL||wphBusy)return;wphBusy=true;
-  try{for(const g of await wphAll()){
-      if(g.gone){for(let i=0;i<(g.n||0);i++){const r=await fetch(WASTE_PHOTO_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',plant:g.plant,path:wphFolder(g.plant,g.date),fileName:wphName(g,i)})});if(!r.ok&&r.status!==404)throw new Error('HTTP '+r.status);}
+  // each group on its own: one failing group never blocks the others
+  try{for(const g of await wphAll()){try{
+      if(g.gone){   // a delete that fails (file already removed by hand → "NotFound") is not retried: the file is gone either way
+        for(let i=0;i<(g.n||0);i++){try{await fetch(WASTE_PHOTO_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',plant:g.plant,path:wphFolder(g.plant,g.date),fileName:wphName(g,i)})});}catch(e){if(!navigator.onLine)throw e;}}
         const d=await wphDb();await new Promise(ok=>{const t=d.transaction(WPH_ST,'readwrite');t.objectStore(WPH_ST).delete(g.gid);t.oncomplete=ok;t.onerror=ok;});continue;}
       if(g.up||!g.photos)continue;
       for(let i=(g.done||0);i<g.photos.length;i++){
         const r=await fetch(WASTE_PHOTO_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'upload',plant:g.plant,path:wphFolder(g.plant,g.date),fileName:wphName(g,i),content:g.photos[i].split(',')[1]})});
         if(!r.ok)throw new Error('HTTP '+r.status);g.done=i+1;await wphPut(g);}
-      g.up=true;await wphPut(g);}
+      g.up=true;await wphPut(g);
+    }catch(e){}}
   }catch(e){}finally{wphBusy=false;}}
 /* reason as stored in SharePoint ↔ in the app */
 function wphTag(e){return e.pn?' · 📷'+e.pn+' '+e.gid:'';}
