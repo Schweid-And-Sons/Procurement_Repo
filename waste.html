@@ -113,12 +113,24 @@
     .rec-table tr{position:relative;}
     .qty,.type{width:100%;}
   }
+  .wph{margin-top:14px}
+  .wph label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  .wph-list{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+  .wph-list .ph{position:relative}
+  .wph-list img{width:96px;height:96px;object-fit:cover;border-radius:12px;border:1px solid var(--border,#d1d1d6);display:block}
+  .wph-list .x{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:12px;border:0;background:#ff3b30;color:#fff;font-weight:700;cursor:pointer}
+  .wph-btns{display:flex;gap:8px}.wph-btns .btn{flex:1;margin:0}
+  .ph-chip{border:0;border-radius:10px;padding:4px 8px;font:600 12px inherit;font-family:inherit;background:rgba(0,122,255,.12);color:#007aff;cursor:pointer;white-space:nowrap}
+  .ph-ov{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;overflow:auto}
+  .ph-ov img{max-width:100%;max-height:70vh;border-radius:12px}
+  .ph-ov .cap{color:#fff;font-size:13px;text-align:center}
+  .ph-ov button{border:0;border-radius:12px;padding:10px 18px;font:600 15px inherit;font-family:inherit;background:#fff;color:#000;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="strip"><div>🗑 <b id="plant-sub">GEORGIA</b><span class="sub">· Daily Waste</span></div><span class="tb-right"><button class="tb-btn theme-mini" onclick="toggleThemeMini(event)" title="Night mode">🌙</button><a class="tb-btn" id="plant-switch" href="#" title="Switch plant">⇄</a><a class="tb-btn" href="index.html?menu=1" title="Main menu">⌂ Menu</a></span></div>
 <div class="wrap">
-  <div class="head"><h1>Daily Waste <span class="ver">v 2026.12.18e</span><div class="ver" id="sync-line" style="font-weight:500;margin-top:2px"></div></h1>
+  <div class="head"><h1>Daily Waste <span class="ver">v 2026.12.23a</span><div class="ver" id="sync-line" style="font-weight:500;margin-top:2px"></div></h1>
     <div class="seg"><button id="tab-rec" class="on" onclick="setTab('rec')">Record</button><button id="tab-hist" onclick="setTab('hist')">History</button></div>
   </div>
 
@@ -138,8 +150,15 @@
         <input type="search" id="pick-q" placeholder="Search code or description…" oninput="renderPicker()" autocomplete="off">
         <div class="pick-list" id="pick-list"></div>
       </div>
+      <div class="wph">
+        <label>📷 Photos <span style="font-weight:400;color:var(--text3)">(optional · up to 4 — the damaged material, how it came, or the paper form)</span></label>
+        <div id="wph-list" class="wph-list"></div>
+        <div class="wph-btns"><button type="button" class="btn" onclick="$('wph-cam').click()">📷 Camera</button><button type="button" class="btn" onclick="$('wph-pick').click()">🖼 Browse</button></div>
+        <input type="file" id="wph-cam" accept="image/*" capture="environment" style="display:none" onchange="wphAdd(this)">
+        <input type="file" id="wph-pick" accept="image/*" multiple style="display:none" onchange="wphAdd(this)">
+      </div>
       <div class="actions">
-        <div class="hint">Only rows with a quantity are saved. Reason is required for each one.</div>
+        <div class="hint">Only rows with a quantity are saved. Reason is required for each one. Photos go with every row saved together.</div>
         <button class="btn ok big" id="save-btn" onclick="saveWaste()">Save waste</button>
       </div>
     </div>
@@ -183,6 +202,7 @@ const CATALOG_GA=[{"c": "BX1000-4", "n": "SS B-1", "t": "Boxes"}, {"c": "BX1000P
 const CATALOG_NJ=[{"c": "BX1000-1", "n": "SS B-1 Sonic", "t": "Boxes"}, {"c": "BX1000PCA-1", "n": "SS B-1 PCA", "t": "Boxes"}, {"c": "BX1003-1", "n": "Ranchers Select", "t": "Boxes"}, {"c": "BX1025-1", "n": "B-1 Fresh Plain", "t": "Boxes"}, {"c": "BX1050-1", "n": "SS B1-IQF", "t": "Boxes"}, {"c": "BX1075-1", "n": "B-1 IQF Plain", "t": "Boxes"}, {"c": "BX1100-1", "n": "SS B-25", "t": "Boxes"}, {"c": "BX1200-1", "n": "SS CAB 10lb", "t": "Boxes"}, {"c": "BX1300-1", "n": "SS 4/5 Loaf", "t": "Boxes"}, {"c": "BX1350-1", "n": "SS IQF 20LB", "t": "Boxes"}, {"c": "BX1400-1", "n": "SS LRG Fresh 10#", "t": "Boxes"}, {"c": "BX1850-1", "n": "6 PACK Master Sonic", "t": "Boxes"}, {"c": "BX1850PCA-1", "n": "6 PACK Master PCA", "t": "Boxes"}, {"c": "BX1875-1", "n": "Retail Carton 6 Bricks Sonic", "t": "Boxes"}, {"c": "BX1875PCA-1", "n": "Retail Carton 6 Bricks PCA", "t": "Boxes"}, {"c": "BX1900-1", "n": "Retail Carton 4 Trays", "t": "Boxes"}, {"c": "BX2003-1", "n": "Ranchers Select 20lb Loaf", "t": "Boxes"}, {"c": "BX2050-1", "n": "SSB8 IQF", "t": "Boxes"}, {"c": "BX2075-1", "n": "Honor Foods Colony Lane IQF", "t": "Boxes"}, {"c": "BX2300-1", "n": "SS Fresh 20LB", "t": "Boxes"}, {"c": "BX3000-1", "n": "CATTLEMAN 10lb", "t": "Boxes"}, {"c": "BX3050-1", "n": "CATTLEMAN 10# IQF", "t": "Boxes"}, {"c": "BX3100-1", "n": "CATTLEMAN 20LB 4/5 loaf", "t": "Boxes"}, {"c": "BX3150-1", "n": "CATTLEMAN 10# 2/5 Bulk", "t": "Boxes"}, {"c": "BX3125-1", "n": "Plain white 4/5 Loaf", "t": "Boxes"}, {"c": "BX3200-1", "n": "Harvest Value IQF", "t": "Boxes"}, {"c": "BX3300-1", "n": "Fresh Stockyard", "t": "Boxes"}, {"c": "BX5LBS-1", "n": "5 LB Sample Box S&S Branded", "t": "Boxes"}, {"c": "BXFSSPLAIN-1", "n": "20 LB Sample Box S&S Branded", "t": "Boxes"}, {"c": "BX1900PCA-1", "n": "Retail Carton 4 Trays PCA", "t": "Boxes"}, {"c": "BX7500PCA-1", "n": "Five Guys Box PCA", "t": "Boxes"}, {"c": "BX7600PCA-1", "n": "Five Guys FGE Preformed PCA", "t": "Boxes"}, {"c": "BX7700PCA-1", "n": "Five Guys Fresh 3.7oz 1/2 Patty L7", "t": "Boxes"}, {"c": "BX6500-1", "n": "Prairie Creek Distinctions", "t": "Boxes"}, {"c": "BX6550-1", "n": "Prairie Creek Originals", "t": "Boxes"}, {"c": "BX7500-1", "n": "Five Guys Box", "t": "Boxes"}, {"c": "BX7600-1", "n": "Five Guys FGE Preformed", "t": "Boxes"}, {"c": "BX7800-1", "n": "Fuddrucker", "t": "Boxes"}, {"c": "BX7900-1", "n": "Burger Fi", "t": "Boxes"}, {"c": "BX8200-1", "n": "Ranchers Select Large", "t": "Boxes"}, {"c": "F1000-1", "n": "Forming 641 L2&4 366M", "t": "Film"}, {"c": "F1000ABX-1", "n": "Forming 641 L2&4 366M (ABX)", "t": "Film"}, {"c": "F1060-1", "n": "Lidding Film 1060 1332M", "t": "Film"}, {"c": "F1300-1", "n": "Non-Forming 635 L2&4 1219M", "t": "Film"}, {"c": "F1300ABX-1", "n": "Non-Forming 635 L2&4 (ABX)", "t": "Film"}, {"c": "F1400-1", "n": "361 Forming L3&6&7 457M", "t": "Film"}, {"c": "F1750-1", "n": "Non-Forming 345 L3&6&7 914M", "t": "Film"}, {"c": "F1850-1", "n": "Non-Forming 345 Black L3", "t": "Film"}, {"c": "F1900-1", "n": "362 Forming L3 457M", "t": "Film"}, {"c": "E1650060-1", "n": "355mm x5250 Anti Fog Lidding", "t": "Film"}];
 /* SharePoint (list WMS_Waste, one row per entry): paste the two flow URLs. Empty = entries stay on this device. */
 const WASTE_SAVE_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/19/workflows/c95e6bcd35fc4dabaffd2c1ad4101170/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=DaAl_gI9Ig_XGK_Kr279KIeguWRa8bca8PUwLmTFmjI';   // flow WMS_Waste_Save
+const WASTE_PHOTO_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/31/workflows/f81e00d3026e40e5ab78c98a323d399a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=TPzsMSZWJJb_4wGZkv1_EWqZgN_CRsABO8EaW_3UQZs';   // flow WMS_Waste_Photo (upload / delete a photo in PROCUREMENT/Waste Photos/{NJ|GA}/year/month)
 const WASTE_READ_URL='https://defaultd0d1844c28494508898ecaf141a34f.fc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/06/workflows/ea38b31ad41f49c0a132ecfaa088d1e7/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=tFhL1kQwa6Jxk-ptp6Nf2_qpJN0nvBPRGfCc3VACk1E';   // flow WMS_Waste_Read
 const CATALOG=PLANT==='NJ'?CATALOG_NJ:CATALOG_GA;
 const LOG_KEY='waste_log_'+PLANT.toLowerCase();
@@ -248,6 +268,49 @@ function renderPicker(){
 function addRow(c){const it=catItem(c);rows.push({c,n:it.n,t:it.t,qty:'',reason:''});closePicker();drawRows();
   setTimeout(()=>{const inp=document.querySelector('#row-'+(rows.length-1)+' .qty');if(inp)inp.focus();},60);}
 
+/* 📷 Photos: shrunk on the device (≈200 KB), kept in IndexedDB, uploaded one by one to SharePoint by the flow; retried if there's no internet.
+   Every row saved together shares one photo group (gid). SharePoint only gets the files — the list row carries "📷n gid" at the end of Reason. */
+let wph=[];
+const WPH_DB='wms_waste_photos',WPH_ST='g';
+function wphDb(){return new Promise((ok,bad)=>{if(!window.indexedDB)return bad(new Error('no IndexedDB'));const q=indexedDB.open(WPH_DB,1);
+  q.onupgradeneeded=()=>q.result.createObjectStore(WPH_ST,{keyPath:'gid'});q.onsuccess=()=>ok(q.result);q.onerror=()=>bad(q.error);});}
+async function wphGet(gid){const d=await wphDb();return new Promise(ok=>{const t=d.transaction(WPH_ST).objectStore(WPH_ST).get(gid);t.onsuccess=()=>ok(t.result||null);t.onerror=()=>ok(null);});}
+async function wphPut(o){const d=await wphDb();return new Promise((ok,bad)=>{const t=d.transaction(WPH_ST,'readwrite');t.objectStore(WPH_ST).put(o);t.oncomplete=()=>ok();t.onerror=()=>bad(t.error);});}
+async function wphAll(){const d=await wphDb();return new Promise(ok=>{const t=d.transaction(WPH_ST).objectStore(WPH_ST).getAll();t.onsuccess=()=>ok(t.result||[]);t.onerror=()=>ok([]);});}
+function wphShrink(file){return new Promise((ok,bad)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.72));};
+  im.onerror=()=>{URL.revokeObjectURL(u);bad(new Error('could not read the photo'));};im.src=u;});}
+async function wphAdd(inp){const fs=[...(inp.files||[])];inp.value='';
+  for(const f of fs){if(wph.length>=4){toast('Up to 4 photos','err');break;}try{wph.push(await wphShrink(f));}catch(e){toast(e.message,'err');}}
+  wphDraw();}
+function wphDraw(){const el=$('wph-list');if(!el)return;
+  el.innerHTML=wph.length?wph.map((src,i)=>`<div class="ph"><img src="${src}" alt="photo ${i+1}"><button type="button" class="x" aria-label="Remove photo" onclick="wph.splice(${i},1);wphDraw()">✕</button></div>`).join(''):'<div class="hint" style="margin:0">No photos</div>';}
+const WPH_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function wphFolder(plant,date){const [y,m]=String(date).split('-');return 'PROCUREMENT/Waste Photos/'+plant+'/'+y+'/'+WPH_MON[(+m||1)-1];}
+function wphName(g,i){return g.date+' '+String(g.line||'').replace(/[^A-Za-z0-9 -]/g,'').trim()+' '+g.gid+'_'+(i+1)+'.jpg';}
+let wphBusy=false;
+async function wphPush(){if(!WASTE_PHOTO_URL||wphBusy)return;wphBusy=true;
+  try{for(const g of await wphAll()){
+      if(g.gone){for(let i=0;i<(g.n||0);i++){const r=await fetch(WASTE_PHOTO_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',plant:g.plant,path:wphFolder(g.plant,g.date),fileName:wphName(g,i)})});if(!r.ok&&r.status!==404)throw new Error('HTTP '+r.status);}
+        const d=await wphDb();await new Promise(ok=>{const t=d.transaction(WPH_ST,'readwrite');t.objectStore(WPH_ST).delete(g.gid);t.oncomplete=ok;t.onerror=ok;});continue;}
+      if(g.up||!g.photos)continue;
+      for(let i=(g.done||0);i<g.photos.length;i++){
+        const r=await fetch(WASTE_PHOTO_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'upload',plant:g.plant,path:wphFolder(g.plant,g.date),fileName:wphName(g,i),content:g.photos[i].split(',')[1]})});
+        if(!r.ok)throw new Error('HTTP '+r.status);g.done=i+1;await wphPut(g);}
+      g.up=true;await wphPut(g);}
+  }catch(e){}finally{wphBusy=false;}}
+/* reason as stored in SharePoint ↔ in the app */
+function wphTag(e){return e.pn?' · 📷'+e.pn+' '+e.gid:'';}
+function wphSplit(reason){const m=String(reason||'').match(/\s*·\s*📷(\d+) (g[a-z0-9]+)\s*$/);return m?{reason:reason.slice(0,m.index),pn:+m[1],gid:m[2]}:{reason:reason||''};}
+async function wphShow(gid){const e=loadLog().find(x=>x.gid===gid);if(!e)return;const g=await wphGet(gid).catch(()=>null);
+  const ov=document.createElement('div');ov.className='ph-ov';ov.onclick=ev=>{if(ev.target===ov)ov.remove();};
+  const folder=wphFolder(e.plant||PLANT,e.date);
+  if(g&&g.photos&&g.photos.length){let i=0;const draw=()=>{ov.innerHTML=`<img src="${g.photos[i]}" alt="photo ${i+1}"><div class="cap">${i+1} / ${g.photos.length} · ${esc(fmtDate(e.date))} · ${esc(e.line)}${g.up?' · in SharePoint':' · uploading…'}</div>
+      <div style="display:flex;gap:8px">${g.photos.length>1?'<button data-a="p">‹</button><button data-a="n">›</button>':''}<button data-a="c">Close</button></div>`;};
+    ov.addEventListener('click',ev=>{const a=ev.target.dataset&&ev.target.dataset.a;if(a==='p')i=(i+g.photos.length-1)%g.photos.length;if(a==='n')i=(i+1)%g.photos.length;if(a==='c'){ov.remove();return;}if(a)draw();});draw();}
+  else ov.innerHTML=`<div class="cap" style="max-width:420px;line-height:1.5">📷 ${e.pn} photo${e.pn>1?'s':''} taken on another device.<br>They are in SharePoint, folder<br><b>${esc(folder)}</b><br>files ending in <b>${esc(gid)}_1.jpg</b>…</div><button onclick="this.parentElement.remove()">Close</button>`;
+  document.body.appendChild(ov);}
 async function saveWaste(){
   const date=$('w-date').value,line=$('w-line').value;
   if(!date){toast('Pick a date','err');return;}
@@ -258,13 +321,15 @@ async function saveWaste(){
   if(miss.length){miss.forEach(x=>{const inp=document.querySelector('#row-'+x.i+' .c-reason input');if(inp)inp.classList.add('miss');});
     toast('Reason is required for every row with a quantity','err');const f=document.querySelector('.miss');if(f)f.focus();return;}
   const ts=new Date().toISOString();
-  const entries=filled.map(({r})=>({id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),plant:PLANT,date,line,item:r.c,description:r.n,qty:parseFloat(r.qty),type:r.t,reason:r.reason.trim(),ts,by:wasteBy(),synced:false}));
+  const gid=wph.length?'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5):'',pn=wph.length;
+  if(pn){try{await wphPut({gid,plant:PLANT,date,line,photos:wph.slice(),at:ts});}catch(e){toast('Could not keep the photos on this device','err');}}
+  const entries=filled.map(({r})=>({...(pn?{gid,pn}:{}),id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),plant:PLANT,date,line,item:r.c,description:r.n,qty:parseFloat(r.qty),type:r.t,reason:r.reason.trim(),ts,by:wasteBy(),synced:false}));
   const log=loadLog();log.unshift(...entries);saveLog(log);
-  rows.forEach(r=>{r.qty='';r.reason='';});
+  rows.forEach(r=>{r.qty='';r.reason='';});wph=[];wphDraw();
   rows=rows.filter(r=>(LINE_MATERIALS[line]||[]).includes(r.c));
   drawRows();
-  toast('Saved '+entries.length+' waste line(s) · '+line+' · '+fmtDate(date));
-  pushPending();
+  toast('Saved '+entries.length+' waste line(s) · '+line+' · '+fmtDate(date)+(pn?' · 📷 '+pn:''));
+  pushPending();wphPush();
 }
 /* SharePoint sync Each entry = one row in WMS_Waste (Title = entry id). Save = create or update that row; a deleted entry is kept in SharePoint with IsDeleted = Yes (audit trail) and hidden in the app. */
 const sync={busy:false,at:0,err:''};
@@ -277,7 +342,7 @@ async function pushPending(){
     for(const e of pend){
       const res=await fetch(WASTE_SAVE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         id:e.id,plant:e.plant,date:e.date,line:e.line,item:e.item,description:e.description||'',qty:+e.qty||0,type:e.type,
-        reason:e.reason||'',by:e.by||'',ts:e.ts,deleted:!!e.deleted})});
+        reason:(e.reason||'')+wphTag(e),by:e.by||'',ts:e.ts,deleted:!!e.deleted})});
       if(!res.ok)throw new Error('HTTP '+res.status);
       saveLog(loadLog().map(x=>x.id===e.id&&x.ts===e.ts?{...x,synced:true}:x));
     }
@@ -298,7 +363,7 @@ async function pullRemote(a,b){
     const remote=new Map();
     rows.forEach(r=>{const id=r.Title;if(!id)return;
       remote.set(id,{id,plant:r.Plant||PLANT,date:String(r.DayDate||'').slice(0,10),line:r.Line||'',item:r.Item||'',description:r.ItemDesc||'',
-        qty:+r.Qty||0,type:r.MatType||'',reason:r.Reason||'',by:r.RecordedBy||'',ts:r.RecordedAt||'',deleted:r.IsDeleted===true||r.IsDeleted==='true',synced:true});});
+        qty:+r.Qty||0,type:r.MatType||'',...wphSplit(r.Reason),by:r.RecordedBy||'',ts:r.RecordedAt||'',deleted:r.IsDeleted===true||r.IsDeleted==='true',synced:true});});
     const local=loadLog(),out=[],seen=new Set();
     local.forEach(e=>{const r=remote.get(e.id);seen.add(e.id);
       if(!e.synced&&(!r||String(e.ts)>=String(r.ts))){out.push(e);return;}   // my change not uploaded yet
@@ -321,7 +386,7 @@ function syncLine(){
     :pend?`☁ Uploading ${pend}…`
     :`☁ Shared with every ${PLANT} device${sync.at?' · '+new Date(sync.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):''} · <a href="#" onclick="syncNow();return false">⟳</a>`;
 }
-async function syncNow(){await pushPending();await pullRemote();}
+async function syncNow(){await pushPending();wphPush();await pullRemote();}
 setInterval(()=>{if(document.visibilityState==='visible')syncNow();},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow();});
 window.addEventListener('pageshow',e=>{if(e.persisted)syncNow();});   // iPad restoring the page from memory: refresh right away
@@ -353,21 +418,23 @@ function renderHistory(){
     <tr><td style="white-space:nowrap">${fmtDate(e.date)}</td><td style="white-space:nowrap">${esc(e.line)}</td>
     <td><div class="code">${esc(e.item)}</div><div class="desc">${esc(e.description)}</div></td>
     <td style="text-align:right;font-weight:700">${e.qty.toLocaleString()}</td><td><span class="pill ${esc(String(e.type||'').toLowerCase())}">${esc(e.type)}</span></td>
-    <td>${esc(e.reason)}</td><td><button class="rm" title="Delete" onclick="delEntry('${jsArg(e.id)}')">✕</button></td></tr>`).join('')}</tbody></table></div>`;
+    <td>${esc(e.reason)}${e.pn&&e.gid?` <button class="ph-chip" onclick="wphShow('${jsArg(e.gid)}')">📷 ${e.pn}</button>`:''}</td><td><button class="rm" title="Delete" onclick="delEntry('${jsArg(e.id)}')">✕</button></td></tr>`).join('')}</tbody></table></div>`;
 }
 function delEntry(id){const e=loadLog().find(x=>x.id===id);if(!e)return;
   if(!confirm('Delete this waste entry?\n\n'+fmtDate(e.date)+' · '+e.line+' · '+e.item+' · '+e.qty+' '+e.type+'\nReason: '+e.reason))return;
   if(WASTE_SAVE_URL)saveLog(loadLog().map(x=>x.id===id?{...x,deleted:true,ts:new Date().toISOString(),synced:false}:x));   // kept in SharePoint as deleted
   else saveLog(loadLog().filter(x=>x.id!==id));
+  if(e.gid&&!loadLog().some(x=>x.gid===e.gid&&x.id!==id&&!x.deleted))   // last row of that photo group → its photos go too
+    wphGet(e.gid).then(g=>wphPut(Object.assign(g||{gid:e.gid,plant:e.plant||PLANT,date:e.date,line:e.line},{gone:true,n:e.pn||((g&&g.photos)||[]).length,photos:null}))).then(wphPush).catch(()=>{});
   renderHistory();toast('Entry deleted');pushPending();}
 function exportExcel(){
   if(typeof XLSX==='undefined'){toast('Excel library not loaded — check the connection','err');return;}
   const list=filtered();if(!list.length){toast('Nothing to export for this period','err');return;}
   const [a,b]=range();
   const rowsX=[['Schweid & Sons · '+PLANT+' · Daily Waste Log'],['Period: '+fmtDate(a)+(a===b?'':' – '+fmtDate(b))+($('h-line').value?'   |   '+$('h-line').value:'   |   All lines')],[],
-    ['Date','Production Line','Item','Description','Quantity','Type','Reason','Recorded at','Recorded by']];
-  list.forEach(e=>rowsX.push([fmtDate(e.date),e.line,e.item,e.description,e.qty,e.type,e.reason,new Date(e.ts).toLocaleString('en-US'),e.by||'']));
-  const ws=XLSX.utils.aoa_to_sheet(rowsX);ws['!cols']=[{wch:11},{wch:14},{wch:14},{wch:42},{wch:9},{wch:8},{wch:40},{wch:20},{wch:16}];
+    ['Date','Production Line','Item','Description','Quantity','Type','Reason','Recorded at','Recorded by','Photos']];
+  list.forEach(e=>rowsX.push([fmtDate(e.date),e.line,e.item,e.description,e.qty,e.type,e.reason,new Date(e.ts).toLocaleString('en-US'),e.by||'',e.pn?e.pn+' · '+wphFolder(e.plant||PLANT,e.date)+' · '+e.gid:'']));
+  const ws=XLSX.utils.aoa_to_sheet(rowsX);ws['!cols']=[{wch:11},{wch:14},{wch:14},{wch:42},{wch:9},{wch:8},{wch:40},{wch:20},{wch:16},{wch:48}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Waste');
   XLSX.writeFile(wb,'Waste_'+PLANT+'_'+a+(a===b?'':'_to_'+b)+'.xlsx');
 }
