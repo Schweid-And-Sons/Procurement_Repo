@@ -2196,9 +2196,9 @@ function occHas(occ,code){return !!code&&occItems(occ).some(x=>x.item===code);}
 function occTotalQty(occ){return occItems(occ).reduce((a,x)=>a+x.qty,0);}
 function occExtraCount(occ){return occ&&Array.isArray(occ.extras)?occ.extras.length:0;}
 function occTip(occ){return occItems(occ).map(x=>x.item+' · '+x.qty.toLocaleString()).join('  +  ')+(occ&&occ.from?'  (was: '+occ.from+')':'');}
-function getItemSummary(){
+function getItemSummary(inv){
   const s={};
-  for(const[id,data]of Object.entries(inventory)){
+  for(const[id,data]of Object.entries(inv||inventory)){
     occItems(data).forEach(x=>{
       if(!s[x.item])s[x.item]={qty:0,locs:[],mix:[]};
       s[x.item].qty+=x.qty;
@@ -4222,6 +4222,21 @@ const CNT_HIST_DAYS=35;
 const cntFetch={busy:false,err:'',tried:0};
 function cntHistKey(){return 'wms_cnthist_'+currentPlant;}
 function loadCntHist(){try{return JSON.parse(localStorage.getItem(cntHistKey())||'null');}catch(e){return null;}}
+/* Daily Plan stock = the MORNING count only. The afternoon count is a pre-count for the next day and End of Month is not a
+   production count, so once the morning is closed the plan keeps reading the morning copy (with its locations).
+   The copy is kept when this device starts the next count, or read from the calendar copies in SharePoint. */
+function morningKey(){return 'wms_morninginv_'+currentPlant;}
+function loadMorningInv(){try{return JSON.parse(localStorage.getItem(morningKey())||'null');}catch(e){return null;}}
+function saveMorningInv(day,data,at){try{localStorage.setItem(morningKey(),JSON.stringify({day,at:at||new Date().toISOString(),data}));}catch(e){}}
+let _mornAsk=0;
+function planInventory(){
+  const today=isoToday();
+  if(!(live&&live.on&&live.rec)||live.rec.turno==='pre9'||live.rec.day!==today)return {inv:inventory,src:'live'};
+  const m=loadMorningInv();
+  if(m&&m.day===today&&m.data)return {inv:m.data,src:'morning',at:m.at};
+  if(Date.now()-_mornAsk>120000){_mornAsk=Date.now();loadCntHistFromFlow().then(()=>{const m2=loadMorningInv();if(m2&&m2.day===isoToday()&&currentView==='plan')render();});}
+  return {inv:inventory,src:'missing'};
+}
 function cntHistOld(){const h=loadCntHist();if(!h||!h.at)return true;const at=new Date(h.at),n=new Date(),ten=new Date();ten.setHours(10,0,0,0);
   if(ymd(at)!==ymd(n))return true;return n>=ten&&at<ten;}
 async function loadCntHistFromFlow(){
@@ -4234,6 +4249,7 @@ async function loadCntHistFromFlow(){
     raw.map(normalizeSyncRecord).filter(r=>r.plant===currentPlant&&syncShiftRank(r)===0).forEach(r=>{   // morning copies only
       const dp=syncDateParts(r.date);if(!dp)return;const k=syncDayKey(dp);if(k<cut)return;
       const p0=pick[k];if(!p0||(r.at&&p0.at?r.at>p0.at:r.id>p0.id))pick[k]=r;});   // two morning copies of a day (saved by hand + by itself) → the newest
+    {const td=isoToday(),m0=pick[td];if(m0&&m0.data){const cur=loadMorningInv();if(!cur||cur.day!==td||!cur.at||(m0.at&&m0.at>cur.at))saveMorningInv(td,m0.data,m0.at);}}
     const days={},ats={};
     Object.entries(pick).forEach(([k,r])=>{const t={};Object.values(r.data||{}).forEach(occ=>occItems(occ).forEach(x=>{
       const b=reoBase(x.item);t[b]=(t[b]||0)+toUnits(x.item,+x.qty||0);}));days[k]=t;ats[k]=r.at||'';});
@@ -5547,6 +5563,7 @@ async function liveStartShift(turno,silent){
     if(!confirm(msg))return;
     await livePull(true,true);
   }
+  if(live.rec&&live.rec.turno==='pre9'&&live.rec.day===day&&turno!=='pre9')saveMorningInv(day,JSON.parse(JSON.stringify(inventory)));   // the plan keeps this morning count
   if(live.rec){try{await liveFreezeCopy();}catch(e){}}
   const now=new Date().toISOString();
   live.rec={day,turno,startedAt:now};
@@ -5988,8 +6005,8 @@ function togglePlanDone(kind,code){
 
 function exportPlanWorkFile(){
   if(!planData||!planData.items.length){showToast('No plan to export.','error');return;}
-  const summary=getItemSummary();
-  const rows=[['Code','Description','Needed','Delivered','Remaining','Stock (at export time)','Stock After (at export time)','Ready']];
+  const pinv=planInventory(),summary=getItemSummary(pinv.inv);
+  const rows=[['Code','Description','Needed','Delivered','Remaining',pinv.src==='morning'?'Stock (morning count)':'Stock (at export time)',pinv.src==='morning'?'Stock After (morning count)':'Stock After (at export time)','Ready']];
   planData.items.forEach(it=>{
     const stockQty=planStock(it.code,summary).qty;
     rows.push([it.code,it.desc,it.needed,it.delivered,it.needed-it.delivered,stockQty,stockQty-it.needed,it.done?'YES':'']);
@@ -6093,7 +6110,7 @@ function renderPlanView(){
         :`<div class="log-empty">No Daily Plan for today yet.${stale?`<br><span style="font-size:12px;color:var(--text3)">(The last plan on this device is from ${pDay?fmtDay(pDay):'an earlier day'} — not shown.)</span>`:''}<br>Tap <b>⬆ Load plan file</b> and pick today's ${currentPlant} file (${currentPlant==='GA'?'GA daily .xlsb':'NJ .xlsx'}) — or load it in Batch, same result.<br>It is loaded once and shared with every ${currentPlant} device — Inventory (boxes &amp; sleeves) and Batch (meat blocks).<div id="plan-sync-line" style="margin-top:6px">${planSyncText()}</div></div>`}`;
     return;
   }
-  const summary=getItemSummary();
+  const pinv=planInventory(),summary=getItemSummary(pinv.inv);window._planInvSrc=pinv;
   // no more "Delivered". Each box: what production asks · what we have · what is left after giving it all.
   // Negative = we are short. Short boxes always go first (no substitute on top); a substitute shows what it can really
   // spare = its stock − what today's plan needs of it.
@@ -6134,6 +6151,7 @@ function renderPlanView(){
       <input type="file" id="plan-workfile-input" accept=".xlsx" style="display:none" onchange="importPlanWorkFile(this)">
     </div>
     <div class="plan-meta" id="plan-sync-line" style="color:var(--accent)">${planSyncText()}</div>
+    ${(p=>p&&p.src==='morning'?`<div class="plan-meta" style="color:var(--accent)">📦 Stock = this morning's count${p.at?' (closed '+new Date(p.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+')':''}. The afternoon / End of Month count does not change the plan.</div>`:p&&p.src==='missing'?`<div class="plan-meta" style="color:var(--warn)">⏳ Reading this morning's count copy… meanwhile the stock shown is the current count.</div>`:'')(window._planInvSrc)}
     <div class="plan-meta">Source: ${poEsc(planData.source)} · Loaded: ${importedDate}${planData.meta&&planData.meta.day?' · Day: '+poEsc(planData.meta.day):''}${planData.meta&&planData.meta.linePriority?' · Line Priority: '+poEsc(planData.meta.linePriority):''}</div>
     ${planData.meta&&planData.meta.source==='schedule'?`<div class="plan-meta" style="color:var(--accent)">ℹ︎ Box totals calculated from the schedule data ("${poEsc(planData.meta.scheduleSheet)}": orders with a Line Priority) because the Box Total pivot was empty — same rule as the pivot.</div>`:''}
     ${planData.meta&&planData.meta.crossCheck?`<div class="plan-alert">⚠ ${poEsc(planData.meta.crossCheck)}</div>`:''}
@@ -9036,7 +9054,7 @@ async function autoLoadIfEmpty(){
   document.addEventListener('input',off);document.addEventListener('focusout',off);
 })();
 /* App version — change on every delivery so the device shows which build it loaded. */
-const APP_VERSION='2026.12.23a';
+const APP_VERSION='2026.12.23b';
 document.querySelectorAll('.app-ver-num').forEach(e=>e.textContent=APP_VERSION);
 /* Keep dialogs above the on-screen keyboard (Safari shrinks the visual viewport, not the layout one). */
 (function(){
